@@ -135,7 +135,7 @@ window.BdayEngine = (() => {
     { label: '04 · WISH SKY',        top: [5, 10, 28],  bot: [10, 19, 44], orbA: [244, 196, 112], orbB: [74, 122, 220],  accent: [246, 208, 136] },
     { label: '05 · BDAY ARCADE',     top: [24, 10, 36], bot: [12, 6, 22],  orbA: [244, 136, 178], orbB: [156, 104, 236], accent: [248, 164, 192] },
     { label: '06 · THIS OR THAT',    top: [28, 12, 24], bot: [14, 8, 18],  orbA: [242, 164, 128], orbB: [198, 92, 138],  accent: [244, 182, 148] },
-    { label: '07 · OPEN WHEN',       top: [12, 14, 26], bot: [18, 11, 22], orbA: [192, 168, 236], orbB: [226, 180, 126], accent: [212, 192, 244] },
+    { label: '07 · SQUAD WISHES',    top: [12, 14, 26], bot: [18, 11, 22], orbA: [192, 168, 236], orbB: [226, 180, 126], accent: [212, 192, 244] },
     { label: '08 · PHOTO BOOTH',     top: [22, 16, 12], bot: [12, 9, 10],  orbA: [234, 176, 114], orbB: [176, 124, 96],  accent: [240, 194, 136] },
     { label: '09 · VINYL LOUNGE',    top: [7, 22, 20],  bot: [6, 13, 15],  orbA: [222, 186, 116], orbB: [56, 158, 138],  accent: [126, 218, 194] },
     { label: '10 · VAULT & FINALE',  top: [26, 10, 18], bot: [12, 8, 16],  orbA: [250, 210, 138], orbB: [216, 116, 142], accent: [250, 214, 148] }

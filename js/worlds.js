@@ -278,8 +278,8 @@
   const photoStories = [
     { img: 'assets/mem-01-chai.jpg', meta: 'FRAME 01 / 04 · PORTRA 400 · BLUE HOUR', title: 'Two Cups of Cha & Three Hours', body: 'Bishal kono plan lage na — ek cup gorom cha ar ekta quiet evening table, shekhanei amader shobcheye bhalo kotha-gulo hoy.' },
     { img: 'assets/mem-02-twilight.jpg', meta: 'FRAME 02 / 04 · ANAMORPHIC 35MM · TWILIGHT', title: 'Rooftop Evenings & City Lights', body: 'Shobcheye memorable din-gulo konodin calendar-e lekha thake na — hothat 5 minute-e banano plan, thanda hawa, ar shondhar aloy endless adda.' },
-    { img: 'assets/mem-03-analog.jpg', meta: 'FRAME 03 / 04 · ANALOG ARCHIVE · GOLDEN HOUR', title: 'Inside Jokes & Analog Moments', body: 'Kichu laughter ache jegulo onno keu shunle kichui bujhbe na, kintu amra ek second-ei hashte hashte shesh. Happy Birthday to my favorite storyteller.' },
-    { img: 'assets/mem-04-lanterns.jpg', meta: 'FRAME 04 / 04 · BIRTHDAY NIGHT · 2027', title: 'Every Chapter Still Unwritten', body: 'Notun bochor-ta jeno shudhu peace, growth, ar tomar silent dream-gulo reality howar golpo hoy. Always cheering loudest from your corner.' }
+    { img: 'assets/mem-03-analog.jpg', meta: 'FRAME 03 / 04 · ANALOG ARCHIVE · GOLDEN HOUR', title: 'Inside Jokes & Analog Moments', body: 'Kichu laughter ache jegulo onno keu shunle kichui bujhbe na, kintu amader pura squad ek second-ei hashte hashte shesh. Happy Birthday to our favorite storyteller.' },
+    { img: 'assets/mem-04-lanterns.jpg', meta: 'FRAME 04 / 04 · BIRTHDAY NIGHT · 2027', title: 'Every Chapter Still Unwritten', body: 'Notun bochor-ta jeno shudhu peace, growth, ar tomar silent dream-gulo reality howar golpo hoy. We are all cheering loudest from your corner.' }
   ];
 
   const lightbox = document.getElementById('storyLightbox');
@@ -465,8 +465,8 @@
       title: 'VIP Birthday Treat Voucher',
       subtitle: 'Unlocked in the December 29 Birthday Arcade',
       lines: [
-        'Redeemable for 1x Kacchi, Aesthetic Cafe Coffee,',
-        'or Dessert of Your Choice — Zero Excuses!',
+        'Redeemable for Kacchi, Aesthetic Cafe Coffee,',
+        'or Dessert With The Whole Squad — Zero Excuses!',
         `Verified Arcade High Score: ${Math.max(score, bestScore)} Points`
       ],
       footerCode: 'VALID FROM DECEMBER 29, 2026 · NON-EXPIRING'
@@ -902,12 +902,11 @@
      6. ACT 06 — "OPEN WHEN…" 6-CAPSULE EMOTIONAL VAULT
      ------------------------------------------------------------------------ */
   const CAPSULES = [
-    { tag: 'CAPSULE 01', title: 'Open when you feel overwhelmed', body: 'Breathe in slowly. Tumi ekhono obdi tomar shob tough day 100% survive kore ashcho — ei din-tao pass hoye jabe. Nijeke eto pressure dio na, one step at a time. Ami always ekta text dure achi.' },
-    { tag: 'CAPSULE 02 · SECRET INSIDE', title: 'Open when you can’t sleep at 2 AM', body: 'Raat 2tar overthinking kokhono true hoy na — oigulo shudhu tired brain-er drama. Phone-ta rakho, ek glass pani khao, ar mone rekho: tomorrow is a fresh canvas. (Psst… Secret Vault Digit #3 is “1” ✨)', clue: true },
-    { tag: 'CAPSULE 03', title: 'Open when you miss our random adda', body: 'Drop everything and send me “CHA?” right now. Zero formal planning needed — best therapy session-ta 15 minute-er notice-ei shuru kora jay.' },
-    { tag: 'CAPSULE 04', title: 'Open when you doubt yourself', body: 'Jodi tumi nijeke amar chokh diye ekbar dekhte parte, tahole konodin self-doubt korte na. You are smarter, kinder, and way stronger than you give yourself credit for.' },
-    { tag: 'CAPSULE 05', title: 'Open on a rainy Dhaka evening', body: 'Janala khule brishtir shobdo shuno, Vinyl Lounge-e giye Rooftop Rain slider-ta on koro, ar ek cup gorom cha nao. You deserve peaceful, slow evenings like this.' },
-    { tag: 'CAPSULE 06', title: 'Open when you hit a big win in 2027', body: 'I KNEW IT!! Told you this was your year! Celebrate loudly, take a photo of this exact moment, ar treat-ta kintu amakei age dite hobe!' }
+    { tag: 'FRIEND 01 · BIRTHDAY WISH', title: 'From The Late-Night Storyteller', body: 'Happy Birthday!! Tumi chara amader hangouts literally incomplete lage. Wishing you endless laughs, zero stress, ar 2027-e shobcheye boro success. (Replace with Friend 1’s real name & note!)' },
+    { tag: 'FRIEND 02 · SECRET CLUE INSIDE', title: 'From The 2 AM Group-Chat Chaos', body: 'Raat 2tay group chat-e sobcheye best energy tomar! Stay chaotic, stay iconic, ar birthday treat kintu double lagbe. (Psst… Secret Vault Digit #3 is “1”)', clue: true },
+    { tag: 'FRIEND 03 · BIRTHDAY WISH', title: 'From The Permanent Cha Partner', body: 'Ek cup gorom cha ar tomar shathe 3 ghonta adda — undefeated therapy. May this year bring you peaceful mornings, great food, and unforgettable trips with the gang!' },
+    { tag: 'FRIEND 04 · BIRTHDAY WISH', title: 'From The Hype Squad Captain', body: 'Always proud of the person you are becoming. Never doubt yourself for a second — amra shobai always tomar pashe achi. Keep shining brighter than ever!' },
+    { tag: 'FRIEND 05 · BIRTHDAY WISH', title: 'From The Roast & Sweet One', body: 'Normally shudhu roast kori, kintu ajke tomar birthday bole bolchi — genuinely one of the best friends anyone could ask for. Happy Birthday, legend!' }
   ];
   const capModal = document.getElementById('capsuleModal');
   const openedCaps = new Set();
@@ -922,8 +921,8 @@
       capModal.classList.add('open');
       E.haptic(12); E.playChimePing();
       openedCaps.add(idx);
-      if (c.clue) E.unlockClue(3, '1', '2 AM Capsule');
-      if (openedCaps.size >= 2) E.earnStamp('capsules', 'OPEN-WHEN CAPSULES');
+      if (c.clue) E.unlockClue(3, '1', 'Squad Wishes');
+      if (openedCaps.size >= 2) E.earnStamp('capsules', 'SQUAD WISHES WALL');
     });
   });
   document.getElementById('capModalClose').addEventListener('click', () => capModal.classList.remove('open'));
