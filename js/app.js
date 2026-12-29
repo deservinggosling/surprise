@@ -719,8 +719,10 @@
   })();
 
   /* ------------------------------------------------------------------------
-     4. SCENE 2 — CLASSIC CLEAN WALNUT VINYL TURNTABLE (RESTORED!)
+     4. SCENE 7 — CLASSIC CLEAN WALNUT VINYL TURNTABLE (HANDOFF TO LYRIC MP4!)
      ------------------------------------------------------------------------ */
+  let TumiCinema = null;
+
   (() => {
     const root = document.querySelector('[data-root="record"]');
     const ui = document.querySelector('[data-ui="record"]');
@@ -746,55 +748,49 @@
 
     const recordDir = el('p', { class: 'direction', text: 'One last thing for a cold December night — drop the needle for “Tumi”.' });
     const startBtn = el('button', { type: 'button', class: 'tape', text: 'Drop the needle — Tumi 🎵' });
-    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Open rainy lyric video →' });
+    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Open animated lyric video →' });
     dock.append(recordDir, el('div', { class: 'dock__row' }, startBtn, skipBtn));
 
     let autoGlideTimer = 0;
+    let needleDropped = false;
 
-    function syncVisual(playing) {
-      const spinning = playing && Audio.getTrack() === 'finale';
+    function syncVisual(spinning) {
       turntable.classList.toggle('is-playing', spinning);
       vinylDisc.classList.toggle('is-spinning', spinning);
     }
-    Audio.onChange(({ playing }) => syncVisual(playing));
 
     function startOrAdvance() {
       clearTimeout(autoGlideTimer);
-      const onFinale = Audio.isPlaying() && Audio.getTrack() === 'finale';
-      if (!onFinale) {
+      if (!needleDropped) {
+        needleDropped = true;
         Audio.unlock();
+        Audio.useTrack('finale', false); // Ensure zero duplicate MP3 audio!
         Audio.sfx('crackle');
         haptic([14, 22, 10]);
-        Audio.duck(1, 200);
-        Audio.useTrack('finale', true, true);
         syncVisual(true);
-        recordDir.textContent = 'Now spinning: Tumi — Level Five. Stepping into the rain…';
-        startBtn.textContent = 'Watch the rainy lyric video →';
+        // Start MP4 synchronously inside user gesture -> 0ms gap, 100% mobile unmuted autoplay!
+        if (TumiCinema) TumiCinema.startFromNeedle();
+        recordDir.textContent = 'Needle dropped — Limu puts her headphones on… entering the dream.';
+        startBtn.textContent = 'Watch animated lyric video →';
         skipBtn.hidden = true;
         autoGlideTimer = setTimeout(() => {
-          if (currentScene === 'record' && Audio.isPlaying() && Audio.getTrack() === 'finale') {
+          if (currentScene === 'record') {
             goScene('night', { via: 'dip' });
           }
-        }, 2300);
+        }, 1700);
       } else {
         goScene('night', { via: 'dip' });
       }
     }
 
-    turntable.addEventListener('click', () => {
-      const onFinale = Audio.isPlaying() && Audio.getTrack() === 'finale';
-      if (!onFinale) startOrAdvance();
-      else {
-        clearTimeout(autoGlideTimer);
-        Audio.toggle();
-      }
-    });
+    turntable.addEventListener('click', startOrAdvance);
     startBtn.addEventListener('click', startOrAdvance);
     skipBtn.addEventListener('click', () => {
       clearTimeout(autoGlideTimer);
+      needleDropped = true;
       Audio.unlock();
-      Audio.duck(1, 200);
-      if (Audio.getTrack() !== 'finale' || !Audio.isPlaying()) Audio.useTrack('finale', true, true);
+      Audio.useTrack('finale', false);
+      if (TumiCinema) TumiCinema.startFromNeedle();
       goScene('night', { via: 'dip' });
     });
 
@@ -802,22 +798,19 @@
       root, ui,
       enter() {
         clearTimeout(autoGlideTimer);
+        needleDropped = false;
         setChrome('on');
-        musicBtn.hidden = false;
+        musicBtn.hidden = true;
         if (rainBtn) rainBtn.hidden = false;
         if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('warm', 1000);
-        // Switch cleanly to "Tumi" by Level Five — ready for Limu to drop the needle!
-        if (Audio.getTrack() !== 'finale') {
-          Audio.useTrack('finale', false);
-        }
-        const on = Audio.isPlaying() && Audio.getTrack() === 'finale';
-        syncVisual(on);
-        recordDir.textContent = on
-          ? 'Tumi — Level Five is spinning. Step into the rainy night?'
-          : 'One last thing for a cold December night — drop the needle for “Tumi”.';
-        startBtn.textContent = on ? 'Watch the rainy lyric video →' : 'Drop the needle — Tumi 🎵';
-        skipBtn.hidden = on;
+        // Silence Shizuka track cleanly so "Tumi" animated MP4 owns the audio cleanly
+        Audio.useTrack('finale', false);
+        if (TumiCinema) TumiCinema.preload();
+        syncVisual(false);
+        recordDir.textContent = 'One last thing for a cold December night — drop the needle for “Tumi”.';
+        startBtn.textContent = 'Drop the needle — Tumi 🎵';
+        skipBtn.hidden = false;
       },
       exit() { clearTimeout(autoGlideTimer); }
     };
@@ -2875,7 +2868,7 @@
         PeakAPI.unwriteSign(1050);
         Room.set({ moon: 0.3, warm: 0, festoon: 0, candle: 0, spill: 0, spot: 0 }, 1300);
         Audio.hush(1600);
-        Audio.preloadTrack('finale');
+        if (TumiCinema) TumiCinema.preload();
 
         cTimers.push(setTimeout(() => {
           setShotState('gone', false);
@@ -2924,55 +2917,73 @@
   })();
 
   /* ------------------------------------------------------------------------
-     9B. SCENE 8 — ANIMATED RAINY COLD NIGHT LYRICAL VIDEO ("TUMI" — LEVEL FIVE)
+     9B. SCENE 8 — PURE ANTIK MAHMUD 2D ANIMATED LYRIC VIDEO ("TUMI" · LEVEL FIVE)
      ------------------------------------------------------------------------ */
   (() => {
-    const RN = window.RainNight;
     const root = document.querySelector('[data-root="night"]');
     const ui = document.querySelector('[data-ui="night"]');
-    if (!RN || !root || !ui) return;
+    if (!root || !ui) return;
     const dock = ui.querySelector('.dock');
-    const LYRICS = RN.LYRICS || [];
 
-    const canvas = el('canvas', { class: 'night-canvas', 'aria-label': 'Animated rainy December night lyric video' });
-    root.appendChild(canvas);
+    const CHAPTERS = [
+      [0,     'ACT 01 · BEDROOM HEADPHONES DREAM'],
+      [30.0,  'ACT 02 · MIDNIGHT MURIR TIN BUS'],
+      [60.1,  'ACT 03 · DHAKA ROOFTOP & CHA'],
+      [76.0,  'ACT 04 · RAINY STREETLAMP WALK'],
+      [106.8, 'ACT 05 · GUITAR SOLO & RIVER BRIDGE'],
+      [138.6, 'ACT 06 · MIDNIGHT TONG CHA STALL'],
+      [170.5, 'ACT 07 · DHAKA RICKSHAW IN RAIN'],
+      [180.7, 'ACT 08 · ALO JOLE & BLOSSOM RAIN'],
+      [208.2, 'ACT 09 · PRE-DAWN WAKE UP · LIMU 🌸']
+    ];
 
-    // Center-stage Animated Lyric Video Stage (exact synced Bangla + Banglish!)
-    const prevLyricEl = el('p', { class: 'lyric-prev' });
-    const bnLyricEl = el('p', { class: 'lyric-bn', text: '♪   ·   ·   ·   ♪' });
-    const enLyricEl = el('p', { class: 'lyric-en', text: 'Tumi — Level Five · acoustic guitar & cold rain' });
-    const pulseFillEl = el('div', { class: 'lyric-pulse__fill' });
-    const activeLyricBox = el('div', { class: 'lyric-active' },
-      bnLyricEl,
-      enLyricEl,
-      el('div', { class: 'lyric-pulse' }, pulseFillEl)
+    const videoEl = el('video', {
+      class: 'night-video',
+      src: CFG.lyricVideoSrc || 'assets/tumi-lyric-video.mp4',
+      poster: CFG.lyricPosterSrc || 'assets/tumi-poster.jpg',
+      preload: 'metadata',
+      playsinline: '',
+      'webkit-playsinline': ''
+    });
+    videoEl.playsInline = true;
+
+    const playBadge = el('button', { type: 'button', class: 'night-play-badge', 'aria-label': 'Play animated lyric video' },
+      el('span', { class: 'night-play-badge__ring', text: '▶', 'aria-hidden': 'true' }),
+      el('span', { class: 'night-play-badge__lbl', text: 'Tap to play “Tumi”' })
     );
-    const nextLyricEl = el('p', { class: 'lyric-next' });
-    const lyricStage = el('div', { class: 'lyric-stage is-inst' }, prevLyricEl, activeLyricBox, nextLyricEl);
-    ui.insertBefore(lyricStage, dock);
 
-    // Compact Rainy Scene + Seekable Song Bar Dock
-    const metaEl = el('div', { class: 'night-meta', text: 'SCENE 01 / 30 · DEC 29 BEGINS' });
-    const lineEl = el('p', { class: 'night-line', text: '' });
+    const screenBox = el('div', { class: 'night-screen' }, videoEl, playBadge);
+    const cinemaWrap = el('div', { class: 'night-cinema' },
+      el('p', { class: 'night-eyebrow', text: 'ANIMATED DREAM FILM · TUMI — LEVEL FIVE · DEC 29 🌸' }),
+      screenBox
+    );
+    root.appendChild(cinemaWrap);
 
+    const metaEl = el('div', { class: 'night-meta', text: CHAPTERS[0][1] });
     const songTimeEl = el('span', { text: '00:00 / 03:57' });
     const songFillEl = el('div', { class: 'night-song__fill' });
-    const seekTrack = el('div', { class: 'night-seek', title: 'Tap to seek song' },
+    const seekTrack = el('div', { class: 'night-seek', title: 'Tap to seek video' },
       el('div', { class: 'night-song__bar' }, songFillEl)
     );
     const songBox = el('div', { class: 'night-song' },
       el('div', { class: 'night-song__row' },
-        el('span', { text: '♪ Tumi — Level Five' }),
+        el('span', { text: '♪ Tumi — Level Five (Pure 2D)' }),
         songTimeEl
       ),
       seekTrack
     );
 
-    const prevBtn = el('button', { type: 'button', class: 'night-pill', text: '‹ Scene' });
-    const autoBtn = el('button', { type: 'button', class: 'night-pill', text: 'Auto: On' });
-    const nextBtn = el('button', { type: 'button', class: 'night-pill', text: 'Scene ›' });
+    const playBtn = el('button', { type: 'button', class: 'night-pill', text: '▶ Play' });
+    const fsBtn = el('button', { type: 'button', class: 'night-pill', text: '⛶ Fullscreen' });
+    const dlLink = el('a', {
+      class: 'night-pill night-pill--dl',
+      href: CFG.lyricVideoSrc || 'assets/tumi-lyric-video.mp4',
+      download: 'Happy-Birthday-Limu-Tumi.mp4',
+      text: '⬇ Download MP4'
+    });
+    const replayBtn = el('button', { type: 'button', class: 'night-pill', text: '↺ Replay' });
     const backBtn = el('button', { type: 'button', class: 'night-pill', text: '← Vinyl' });
-    dock.append(metaEl, lineEl, songBox, el('div', { class: 'night-ctrl-row' }, prevBtn, autoBtn, nextBtn, backBtn));
+    dock.append(metaEl, songBox, el('div', { class: 'night-ctrl-row' }, playBtn, fsBtn, dlLink, replayBtn, backBtn));
 
     const fmtMMSS = sec => {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -2980,30 +2991,58 @@
       return `${m < 10 ? '0' + m : m}:${r < 10 ? '0' + r : r}`;
     };
 
-    RN.init(canvas, (sc, idx, total) => {
-      const num = idx + 1;
-      metaEl.textContent = `SCENE ${num < 10 ? '0' + num : num} / ${total} · ${sc.title}`;
-      lineEl.textContent = sc.line;
-    });
+    function getChapter(sec) {
+      let lbl = CHAPTERS[0][1];
+      for (let i = CHAPTERS.length - 1; i >= 0; i--) {
+        if (sec >= CHAPTERS[i][0]) { lbl = CHAPTERS[i][1]; break; }
+      }
+      return lbl;
+    }
 
-    // Seek anywhere in "Tumi" by tapping the progress bar -> lyrics & scenes snap instantly!
-    seekTrack.addEventListener('pointerdown', e => {
-      const r = seekTrack.getBoundingClientRect();
-      if (!r.width) return;
-      const pct = clamp((e.clientX - r.left) / r.width, 0, 0.995);
-      const p = Audio.getProgress && Audio.getProgress();
-      const dur = (p && p.dur) || 237.2;
-      Audio.seek(pct * dur);
-      if (RN.isAuto()) RN.goTo(Math.min(RN.getCount() - 1, Math.floor(pct * RN.getCount())));
-      syncLyrics();
+    function updateHud() {
+      const cur = videoEl.currentTime || 0;
+      const dur = (isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 237.27;
+      const pct = clamp(cur / dur, 0, 1);
+      songTimeEl.textContent = `${fmtMMSS(cur)} / ${fmtMMSS(dur)}`;
+      songFillEl.style.transform = `scaleX(${pct.toFixed(4)})`;
+      metaEl.textContent = getChapter(cur);
+      const paused = videoEl.paused || videoEl.ended;
+      playBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
+      playBadge.hidden = !paused;
+    }
+
+    function togglePlay() {
+      Audio.useTrack('finale', false);
+      if (videoEl.paused || videoEl.ended) {
+        if (videoEl.ended) videoEl.currentTime = 0;
+        videoEl.muted = false;
+        videoEl.volume = 1;
+        const pr = videoEl.play();
+        if (pr && pr.catch) pr.catch(() => {});
+      } else {
+        videoEl.pause();
+      }
+      updateHud();
+      haptic(8);
+    }
+
+    screenBox.addEventListener('click', togglePlay);
+    playBtn.addEventListener('click', togglePlay);
+    replayBtn.addEventListener('click', () => {
+      Audio.useTrack('finale', false);
+      videoEl.currentTime = 0;
+      videoEl.muted = false;
+      const pr = videoEl.play();
+      if (pr && pr.catch) pr.catch(() => {});
+      updateHud();
       haptic(8);
     });
-
-    prevBtn.addEventListener('click', () => { RN.prev(); haptic(8); });
-    nextBtn.addEventListener('click', () => { RN.next(); haptic(8); });
-    autoBtn.addEventListener('click', () => {
-      const on = RN.toggleAuto();
-      autoBtn.textContent = on ? 'Auto: On' : 'Scene Hold';
+    fsBtn.addEventListener('click', () => {
+      try {
+        if (videoEl.requestFullscreen) videoEl.requestFullscreen();
+        else if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
+        else if (screenBox.requestFullscreen) screenBox.requestFullscreen();
+      } catch (_) {}
       haptic(8);
     });
     backBtn.addEventListener('click', () => {
@@ -3011,93 +3050,57 @@
       goScene('record', { via: 'dip' });
     });
 
-    // Swipe left/right on rainy canvas to browse all 30 scenarios manually
-    let nx = 0, ndown = false;
-    canvas.addEventListener('pointerdown', e => { nx = e.clientX; ndown = true; });
-    canvas.addEventListener('pointerup', e => {
-      if (!ndown || currentScene !== 'night') return;
-      ndown = false;
-      const dx = e.clientX - nx;
-      if (dx < -40) { RN.next(); haptic(8); }
-      else if (dx > 40) { RN.prev(); haptic(8); }
+    seekTrack.addEventListener('pointerdown', e => {
+      const r = seekTrack.getBoundingClientRect();
+      if (!r.width) return;
+      const pct = clamp((e.clientX - r.left) / r.width, 0, 0.995);
+      const dur = (isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 237.27;
+      videoEl.currentTime = pct * dur;
+      updateHud();
+      haptic(8);
     });
 
-    let lastLyricIdx = -1;
-    let syncTimer = 0;
+    ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata'].forEach(ev => {
+      videoEl.addEventListener(ev, updateHud);
+    });
 
-    function findLyricIdx(t) {
-      for (let i = LYRICS.length - 1; i >= 0; i--) {
-        if (t >= LYRICS[i].s) return i;
+    // Shared bridge invoked directly inside Scene 7 Vinyl needle-drop tap!
+    TumiCinema = {
+      preload() {
+        try { videoEl.load(); } catch (_) {}
+      },
+      startFromNeedle() {
+        try {
+          videoEl.currentTime = 0;
+          videoEl.muted = false;
+          videoEl.volume = 1;
+          const pr = videoEl.play();
+          if (pr && pr.catch) pr.catch(() => {});
+        } catch (_) {}
       }
-      return 0;
-    }
-
-    function syncLyrics() {
-      const p = Audio.getProgress && Audio.getProgress();
-      const cur = p ? p.cur : 0;
-      const dur = p ? p.dur : 237.2;
-      const pct = p ? p.pct : 0;
-      songTimeEl.textContent = `${fmtMMSS(cur)} / ${fmtMMSS(dur)}`;
-      songFillEl.style.transform = `scaleX(${pct.toFixed(4)})`;
-
-      if (!LYRICS.length) return;
-      const li = findLyricIdx(cur);
-      const item = LYRICS[li];
-      const span = Math.max(0.5, (item.e || (item.s + 6)) - item.s);
-      const linePct = clamp((cur - item.s) / span, 0, 1);
-      pulseFillEl.style.transform = `scaleX(${linePct.toFixed(3)})`;
-
-      if (li !== lastLyricIdx) {
-        lastLyricIdx = li;
-        lyricStage.classList.toggle('is-inst', !!item.inst);
-        const prevItem = li > 0 ? LYRICS[li - 1] : null;
-        const nextItem = li < LYRICS.length - 1 ? LYRICS[li + 1] : null;
-        prevLyricEl.textContent = prevItem && !prevItem.inst ? prevItem.bn : '';
-        bnLyricEl.textContent = item.bn || '';
-        enLyricEl.textContent = item.en || '';
-        nextLyricEl.textContent = nextItem && !nextItem.inst ? nextItem.bn : (nextItem ? nextItem.en : '');
-
-        stopAnims(activeLyricBox);
-        anim(activeLyricBox, [
-          { opacity: 0, translate: '0 12px', scale: '0.98' },
-          { opacity: 1, translate: '0 0', scale: '1' }
-        ], { duration: 460, easing: 'cubic-bezier(0.22,0.8,0.24,1)' });
-      }
-    }
+    };
 
     scenes.night = {
       root, ui,
       enter() {
         FX.clear();
         setChrome('dim');
-        musicBtn.hidden = false;
+        musicBtn.hidden = true; // Video carries Tumi audio cleanly (zero echo!)
         if (rainBtn) rainBtn.hidden = false;
         if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('black', 400);
+        Audio.useTrack('finale', false);
 
-        // Ensure "Tumi" by Level Five is active at full lush volume + gentle midnight rain!
-        Audio.duck(1, 1200);
-        if (Audio.getTrack() !== 'finale') {
-          Audio.useTrack('finale', true, true);
-        } else if (!Audio.isPlaying()) {
-          Audio.startMusic(false);
+        if (videoEl.paused) {
+          videoEl.muted = false;
+          const pr = videoEl.play();
+          if (pr && pr.catch) pr.catch(() => {});
         }
-        if (!Audio.isRainOn()) Audio.setRain(true, 1.2);
-
-        autoBtn.textContent = 'Auto: On';
-        lastLyricIdx = -1;
-        const p = Audio.getProgress && Audio.getProgress();
-        const startSc = p && p.pct > 0.02 ? Math.min(RN.getCount() - 1, Math.floor(p.pct * RN.getCount())) : 0;
-        RN.start(startSc);
-        syncLyrics();
-        clearInterval(syncTimer);
-        // Lightweight 100ms lyric & progress sync (zero per-frame DOM thrash!)
-        syncTimer = setInterval(syncLyrics, 100);
+        updateHud();
       },
       exit() {
-        RN.stop();
-        clearInterval(syncTimer);
-        syncTimer = 0;
+        try { videoEl.pause(); } catch (_) {}
+        updateHud();
       }
     };
   })();
