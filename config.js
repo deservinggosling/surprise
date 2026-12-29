@@ -14,6 +14,22 @@ window.BDAY_CONFIG = {
   from: "Nobel",
   dateLine: "DEC 29, 2026",
 
+  // VIP Backstage Gate — Special Login (case-insensitive, trimmed automatically)
+  auth: {
+    enabled: true,
+    username: "limu",
+    password: "dec29",
+    badge: "VIP BACKSTAGE PASS · DEC 29",
+    heading: "Private Room. Limu Only.",
+    sub: "Locked by Nobel. Enter your special pass to step inside.",
+    hintText: "Hint: Username = your nickname · Password = month (3 letters) + date",
+    roasts: [
+      "Wrong pass, intruder! Try again — bestie check failed.",
+      "Nope! Nijer naam ar birthday date vule geli naki?",
+      "Still locked! Tap 'Need a hint?' below, legend."
+    ]
+  },
+
   // Optional: drop a real MP3 into assets/ (e.g. "assets/song.mp3") to play it
   // instead of the built-in warm music-box / Rhodes birthday soundtrack
   musicSrc: "",

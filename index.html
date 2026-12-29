@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Shantell+Sans:wght,BNCE,INFM@700,30,100&family=Shrikhand&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=limu2" />
+  <link rel="stylesheet" href="styles.css?v=limu3" />
 </head>
-<body data-scene="dark">
+<body data-scene="login">
   <!-- 1. Lightweight GPU-Friendly Living Room Lighting -->
   <div class="room" aria-hidden="true">
     <i class="room__base"></i>
@@ -43,6 +43,7 @@
       </div>
     </div>
 
+    <section class="scene scene--login" data-root="login" hidden></section>
     <section class="scene scene--dark" data-root="dark" hidden></section>
     <section class="scene scene--record" data-root="record" hidden></section>
     <section class="scene scene--projector" data-root="projector" hidden></section>
@@ -57,6 +58,7 @@
 
   <!-- 5. Scene UI Layer -->
   <div class="ui-layer">
+    <div class="scene-ui scene-ui--login" data-ui="login" hidden></div>
     <div class="scene-ui scene-ui--dark" data-ui="dark" hidden><div class="dock"></div></div>
     <div class="scene-ui scene-ui--record" data-ui="record" hidden><div class="dock"></div></div>
     <div class="scene-ui scene-ui--projector" data-ui="projector" hidden><div class="dock"></div></div>
@@ -79,10 +81,10 @@
   <div class="dimmer" id="dimmer" aria-hidden="true"></div>
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" hidden></div>
 
-  <script src="config.js?v=limu2"></script>
-  <script src="js/audio.js?v=limu2"></script>
-  <script src="js/fx.js?v=limu2"></script>
-  <script src="js/marquee.js?v=limu2"></script>
-  <script src="js/app.js?v=limu2"></script>
+  <script src="config.js?v=limu3"></script>
+  <script src="js/audio.js?v=limu3"></script>
+  <script src="js/fx.js?v=limu3"></script>
+  <script src="js/marquee.js?v=limu3"></script>
+  <script src="js/app.js?v=limu3"></script>
 </body>
 </html>

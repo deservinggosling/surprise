@@ -496,6 +496,163 @@ p { margin: 0; }
 .ghost:hover { color: var(--c-wick); text-decoration-color: var(--c-tungsten); }
 
 /* ==========================================================================
+   SCENE 0 — VIP BACKSTAGE LOGIN GATE (DARK-ROOM MATCHING, ZERO LAG)
+   ========================================================================== */
+.scene-ui--login {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--sp-7) + env(safe-area-inset-top, 0px)) var(--gutter) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+}
+.gate-card {
+  position: relative;
+  width: min(92vw, 404px);
+  padding: clamp(26px, 6vw, 36px) clamp(20px, 5.5vw, 32px) clamp(22px, 5vw, 28px);
+  border-radius: 10px;
+  background: linear-gradient(165deg, rgba(22, 25, 44, 0.94) 0%, rgba(12, 14, 28, 0.97) 100%);
+  border: 1px solid rgba(var(--rgb-tungsten), 0.24);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(var(--rgb-wick), 0.08);
+  text-align: left;
+  transition: transform 320ms var(--ease-out), opacity 320ms var(--ease-out);
+}
+.gate-card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 78px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-1.8deg);
+  clip-path: var(--tear);
+  background: linear-gradient(rgba(255, 255, 255, 0.22), transparent), rgba(232, 87, 123, 0.88);
+}
+.gate-card.is-shake { animation: gateShake 360ms ease-in-out; }
+@keyframes gateShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  45% { transform: translateX(7px); }
+  70% { transform: translateX(-5px); }
+  88% { transform: translateX(3px); }
+}
+.gate-card.is-unlocked {
+  border-color: rgba(var(--rgb-tungsten), 0.65);
+  box-shadow: 0 0 42px rgba(var(--rgb-tungsten), 0.22), 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+.gate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 11px/1.2 var(--font-script);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-tungsten);
+  margin-bottom: 10px;
+}
+.gate-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-surprise);
+  box-shadow: 0 0 8px var(--c-surprise);
+}
+.gate-card.is-unlocked .gate-dot {
+  background: #7ee787;
+  box-shadow: 0 0 10px #7ee787;
+}
+.gate-title {
+  margin: 0 0 6px;
+  font: 700 clamp(1.45rem, 5vw, 1.85rem)/1.14 var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  color: var(--c-wick);
+}
+.gate-sub {
+  font: italic 400 var(--step--1)/1.45 var(--font-script);
+  color: var(--c-smoke);
+  margin-bottom: 20px;
+}
+.gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gate-label {
+  font: 700 11px/1.2 var(--font-script);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-smoke);
+}
+.gate-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.gate-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(157, 161, 188, 0.28);
+  background: rgba(8, 10, 22, 0.86);
+  color: var(--c-wick);
+  font: 400 16px/1.2 var(--font-script);
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.gate-input--pw { padding-right: 68px; }
+.gate-input::placeholder { color: rgba(157, 161, 188, 0.45); }
+.gate-input:focus {
+  border-color: var(--c-tungsten);
+  box-shadow: 0 0 0 3px rgba(var(--rgb-tungsten), 0.14);
+}
+.gate-eye {
+  position: absolute;
+  right: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--c-smoke);
+  font: 700 11px/1 var(--font-script);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.gate-eye:hover { color: var(--c-wick); }
+.gate-error {
+  min-height: 20px;
+  font: italic 400 13px/1.4 var(--font-script);
+  color: #ff8aa6;
+  margin-top: 2px;
+}
+.gate-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.gate-actions .tape { width: 100%; }
+.gate-hint-box {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px dashed rgba(var(--rgb-tungsten), 0.34);
+  background: rgba(var(--rgb-tungsten), 0.07);
+  font: italic 400 12.5px/1.45 var(--font-script);
+  color: var(--c-wick);
+  text-align: center;
+}
+
+/* ==========================================================================
    SCENE 1 — DARK MOONLIT ROOM + CONNECTED BRASS PULL-CORD
    ========================================================================== */
 .scene-ui--dark {

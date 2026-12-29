@@ -205,6 +205,7 @@
   const scenes = {};
 
   const SLATES = {
+    login: 'VIP BACKSTAGE GATE',
     dark: 'INT. MIDNIGHT ROOM',
     record: '01 · THE RECORD',
     projector: '02 · 35MM MEMORIES',
@@ -286,6 +287,149 @@
     document.documentElement.setAttribute('data-audio', playing ? 'on' : 'off');
   });
   musicBtn.addEventListener('click', () => Audio.toggle());
+
+  /* ------------------------------------------------------------------------
+     2B. SCENE 0 — VIP BACKSTAGE LOGIN GATE
+     ------------------------------------------------------------------------ */
+  (() => {
+    const root = document.querySelector('[data-root="login"]');
+    const ui = document.querySelector('[data-ui="login"]');
+    const auth = CFG.auth || { enabled: false };
+
+    const userInput = el('input', {
+      type: 'text',
+      class: 'gate-input',
+      id: 'gateUser',
+      placeholder: 'Enter special username',
+      autocomplete: 'off',
+      autocapitalize: 'none',
+      spellcheck: 'false',
+      enterkeyhint: 'next',
+      required: true
+    });
+    const passInput = el('input', {
+      type: 'password',
+      class: 'gate-input gate-input--pw',
+      id: 'gatePass',
+      placeholder: 'Enter secret passcode',
+      autocomplete: 'off',
+      autocapitalize: 'none',
+      spellcheck: 'false',
+      enterkeyhint: 'go',
+      required: true
+    });
+    const eyeBtn = el('button', { type: 'button', class: 'gate-eye', text: 'Show', 'aria-label': 'Show or hide passcode' });
+    const errEl = el('p', { class: 'gate-error', role: 'alert' });
+    const submitBtn = el('button', { type: 'submit', class: 'tape', text: 'Unlock the room →' });
+    const hintBtn = el('button', { type: 'button', class: 'ghost', text: 'Need a hint?' });
+    const hintBox = el('p', { class: 'gate-hint-box', text: auth.hintText || '', hidden: true });
+
+    const form = el('form', { class: 'gate-form', novalidate: true },
+      el('div', { class: 'gate-field' },
+        el('label', { class: 'gate-label', for: 'gateUser', text: 'Username' }),
+        userInput
+      ),
+      el('div', { class: 'gate-field' },
+        el('label', { class: 'gate-label', for: 'gatePass', text: 'Secret Passcode' }),
+        el('div', { class: 'gate-input-wrap' }, passInput, eyeBtn)
+      ),
+      errEl,
+      el('div', { class: 'gate-actions' }, submitBtn, hintBtn, hintBox)
+    );
+
+    const card = el('div', { class: 'gate-card' },
+      el('div', { class: 'gate-badge' }, el('span', { class: 'gate-dot' }), auth.badge || 'VIP ACCESS'),
+      el('h1', { class: 'gate-title', text: auth.heading || `Private Room. ${CFG.name} Only.` }),
+      el('p', { class: 'gate-sub', text: auth.sub || `Locked by ${CFG.from}. Enter your pass to step inside.` }),
+      form
+    );
+    ui.appendChild(card);
+
+    let fails = 0, unlocked = false;
+
+    eyeBtn.addEventListener('click', () => {
+      const showing = passInput.type === 'text';
+      passInput.type = showing ? 'password' : 'text';
+      eyeBtn.textContent = showing ? 'Show' : 'Hide';
+    });
+
+    hintBtn.addEventListener('click', () => {
+      hintBox.hidden = !hintBox.hidden;
+      hintBtn.textContent = hintBox.hidden ? 'Need a hint?' : 'Hide hint';
+    });
+
+    userInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); passInput.focus(); }
+    });
+    [userInput, passInput].forEach(inp => {
+      inp.addEventListener('input', () => { if (errEl.textContent) errEl.textContent = ''; });
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (unlocked) return;
+      Audio.unlock();
+
+      const u = userInput.value.trim().toLowerCase();
+      const p = passInput.value.trim().toLowerCase();
+      const expU = String(auth.username || 'limu').trim().toLowerCase();
+      const expP = String(auth.password || 'dec29').trim().toLowerCase();
+
+      if (u === expU && p === expP) {
+        unlocked = true;
+        errEl.textContent = '';
+        userInput.blur();
+        passInput.blur();
+        Audio.sfx('clunk', 0.7);
+        Audio.playNote(523.25, 0.35, 0.055);
+        setTimeout(() => Audio.playNote(659.25, 0.45, 0.055), 110);
+        haptic([14, 24, 18]);
+        card.classList.add('is-unlocked');
+        submitBtn.textContent = `Welcome, ${CFG.name} ✓`;
+        submitBtn.disabled = true;
+        setTimeout(() => {
+          goScene('dark', { via: 'dip' });
+        }, 620);
+      } else {
+        Audio.sfx('click', 0.9);
+        haptic([24, 30, 24]);
+        const roasts = auth.roasts && auth.roasts.length ? auth.roasts : ['Wrong pass! Try again.'];
+        errEl.textContent = !u || !p
+          ? 'Username ar passcode duitai dao age!'
+          : roasts[fails % roasts.length];
+        fails++;
+        if (fails >= 3 && hintBox.hidden) {
+          hintBox.hidden = false;
+          hintBtn.textContent = 'Hide hint';
+        }
+        card.classList.remove('is-shake');
+        void card.offsetWidth;
+        card.classList.add('is-shake');
+      }
+    });
+
+    scenes.login = {
+      root, ui,
+      enter() {
+        unlocked = false;
+        fails = 0;
+        setChrome('off');
+        Room.cue('dark', 0);
+        Room.place({ moon: { x: '18%', y: '10%', w: '46%', h: '22%' } });
+        card.classList.remove('is-unlocked', 'is-shake');
+        submitBtn.textContent = 'Unlock the room →';
+        submitBtn.disabled = false;
+        errEl.textContent = '';
+        hintBox.hidden = true;
+        hintBtn.textContent = 'Need a hint?';
+        userInput.value = '';
+        passInput.value = '';
+        passInput.type = 'password';
+        eyeBtn.textContent = 'Show';
+        anim(card, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(0.22,0.8,0.24,1)' });
+      }
+    };
+  })();
 
   /* ------------------------------------------------------------------------
      3. SCENE 1 — DARK ROOM + CONNECTED BRASS PULL-CORD
@@ -2351,5 +2495,5 @@
   // Expose subtle debug hook for QA inspection
   window.__THEATRE = { goScene, getScene: () => currentScene };
 
-  goScene('dark', { via: 'cut', force: true });
+  goScene(CFG.auth && CFG.auth.enabled ? 'login' : 'dark', { via: 'cut', force: true });
 })();
