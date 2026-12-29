@@ -21,7 +21,7 @@ window.StageFX = (() => {
   const SMOKE = [157, 161, 188];
 
   let cv = null, g = null, dpr = 1, W = 0, H = 0, rafId = null, lastTs = 0;
-  let parts = [], lightSrc = null, keep = null, halo = null;
+  let parts = [], pendingBursts = [], lightSrc = null, keep = null, halo = null;
   const colCache = {};
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -121,11 +121,23 @@ window.StageFX = (() => {
     }
     if (p.kind === 'fw') {
       p.px = p.x; p.py = p.y;
-      p.vy += 190 * s;
-      p.vx *= 0.985;
+      p.vy += 175 * s;
+      p.vx *= 0.982;
+      p.vy *= 0.988;
       p.x += p.vx * s;
       p.y += p.vy * s;
       return p.age < p.life;
+    }
+    if (p.kind === 'rocket') {
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx * s;
+      p.y += p.vy * s;
+      p.vy += 260 * s;
+      if (p.y <= p.ty || p.vy >= -40 || p.age >= p.life) {
+        pendingBursts.push({ x: p.x, y: p.y, color: p.color, onBurst: p.onBurst });
+        return false;
+      }
+      return true;
     }
     if (p.kind === 'mote') {
       p.x += p.vx * s; p.y += p.vy * s;
@@ -244,6 +256,14 @@ window.StageFX = (() => {
       if (grp.fadeLeft <= 0) grp.dead = true;
     });
     parts = parts.filter(p => !(p.grp && p.grp.dead));
+    if (pendingBursts.length) {
+      const due = pendingBursts;
+      pendingBursts = [];
+      due.forEach(b => {
+        burstShell(b.x, b.y, b.color);
+        if (b.onBurst) { try { b.onBurst(); } catch (_) {} }
+      });
+    }
 
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1;
@@ -252,7 +272,7 @@ window.StageFX = (() => {
     g.globalCompositeOperation = 'source-over';
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
-      if (p.kind === 'spark' || p.kind === 'fw' || p.kind === 'ember') continue;
+      if (p.kind === 'spark' || p.kind === 'fw' || p.kind === 'ember' || p.kind === 'rocket') continue;
       const a = p.grp && p.grp.fadeMs ? Math.max(0, p.grp.fadeLeft / p.grp.fadeMs) : 1;
       draw(p, a);
     }
@@ -261,7 +281,7 @@ window.StageFX = (() => {
     g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
-      if (p.kind !== 'spark' && p.kind !== 'fw' && p.kind !== 'ember') continue;
+      if (p.kind !== 'spark' && p.kind !== 'fw' && p.kind !== 'ember' && p.kind !== 'rocket') continue;
       const a = p.grp && p.grp.fadeMs ? Math.max(0, p.grp.fadeLeft / p.grp.fadeMs) : 1;
       if (p.kind === 'spark') {
         const k = 1 - p.age / p.life;
@@ -269,11 +289,19 @@ window.StageFX = (() => {
         g.strokeStyle = k > 0.5 ? '#FFF1D6' : '#FFB25B';
         g.lineWidth = 1.5;
         g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.x, p.y); g.stroke();
+      } else if (p.kind === 'rocket') {
+        g.globalAlpha = a * 0.95;
+        g.strokeStyle = '#FFE4A8';
+        g.lineWidth = 2.2;
+        g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.x, p.y); g.stroke();
+        g.drawImage(halo, p.x - 10, p.y - 10, 20, 20);
       } else if (p.kind === 'fw') {
         const k = 1 - p.age / p.life;
         const kk = keepK(p.x, p.y);
         if (kk <= 0.01) continue;
-        g.globalAlpha = a * k * kk;
+        // Twinkle slightly near the end of each star trail
+        const tw = k < 0.35 ? (0.45 + 0.55 * Math.sin(p.age * 0.045 + p.tw)) : 1;
+        g.globalAlpha = a * k * kk * tw;
         g.strokeStyle = p.color;
         g.lineWidth = p.r;
         g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.x, p.y); g.stroke();
@@ -312,6 +340,44 @@ window.StageFX = (() => {
     list.forEach(p => { p.grp = grp; parts.push(p); });
     ensureLoop();
     return grp.handle;
+  }
+
+  function burstShell(tx, ty, color) {
+    const palette = ['#FFF1D6', '#FFB25B', '#E8577B', '#64AEEA', '#FFD166'];
+    const c1 = color || palette[Math.floor(Math.random() * palette.length)];
+    const c2 = palette[(palette.indexOf(c1) + 2) % palette.length];
+    const outerN = room(24);
+    const list = [];
+    // Outer chrysanthemum ring
+    for (let i = 0; i < outerN; i++) {
+      const a = (i / Math.max(1, outerN)) * TWO_PI + (Math.random() - 0.5) * 0.14;
+      const sp = 125 + Math.random() * 145;
+      list.push({
+        kind: 'fw', age: 0, life: 780 + Math.random() * 480,
+        x: tx, y: ty, px: tx, py: ty,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        r: 1.7 + Math.random() * 1.3,
+        color: i % 4 === 0 ? '#FFF1D6' : c1,
+        tw: Math.random() * 6
+      });
+    }
+    // Inner golden core ring
+    const innerN = room(10);
+    for (let i = 0; i < innerN; i++) {
+      const a = (i / Math.max(1, innerN)) * TWO_PI;
+      const sp = 52 + Math.random() * 46;
+      list.push({
+        kind: 'fw', age: 0, life: 520 + Math.random() * 280,
+        x: tx, y: ty, px: tx, py: ty,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        r: 1.4,
+        color: i % 2 === 0 ? '#FFF1D6' : c2,
+        tw: Math.random() * 6
+      });
+    }
+    // Brief bright center flash ember
+    if (room(1)) list.push({ kind: 'ember', age: 0, life: 280, x: tx, y: ty });
+    return add(list, makeGroup());
   }
 
   return {
@@ -360,25 +426,27 @@ window.StageFX = (() => {
       }
       return add(list, makeGroup());
     },
-    firework(x, y) {
+    firework(x, y, color) {
       const tx = x ?? W * (0.14 + Math.random() * 0.72);
-      const ty = y ?? H * (0.12 + Math.random() * 0.24);
-      const palette = ['#FFF1D6', '#FFB25B', '#E8577B', '#64AEEA'];
-      const c1 = palette[Math.floor(Math.random() * palette.length)];
-      const n = room(22);
-      const list = [];
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * TWO_PI + (Math.random() - 0.5) * 0.18;
-        const sp = 95 + Math.random() * 195;
-        list.push({
-          kind: 'fw', age: 0, life: 680 + Math.random() * 460,
-          x: tx, y: ty, px: tx, py: ty,
-          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-          r: 1.5 + Math.random() * 1.4,
-          color: i % 3 === 0 ? '#FFF1D6' : c1
-        });
-      }
-      return add(list, makeGroup());
+      const ty = y ?? H * (0.12 + Math.random() * 0.28);
+      return burstShell(tx, ty, color);
+    },
+    rocket(tx, ty, onBurst) {
+      if (!room(1)) return;
+      const xEnd = tx ?? W * (0.14 + Math.random() * 0.72);
+      const yEnd = ty ?? H * (0.12 + Math.random() * 0.26);
+      const xStart = xEnd + (Math.random() - 0.5) * 70;
+      const yStart = H + 8;
+      const flight = 0.52 + Math.random() * 0.16;
+      const vx = (xEnd - xStart) / flight;
+      const vy = (yEnd - yStart - 0.5 * 260 * flight * flight) / flight;
+      const palette = ['#FFB25B', '#E8577B', '#64AEEA', '#FFD166', '#FFF1D6'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      return add([{
+        kind: 'rocket', age: 0, life: (flight + 0.12) * 1000,
+        x: xStart, y: yStart, px: xStart, py: yStart,
+        vx, vy, ty: yEnd, color, onBurst
+      }], makeGroup());
     },
     sparks(x, y, count = 18) {
       const n = room(count), list = [];
@@ -425,6 +493,7 @@ window.StageFX = (() => {
     },
     clear() {
       parts = [];
+      pendingBursts = [];
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       if (g) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
     }

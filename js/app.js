@@ -2244,31 +2244,64 @@
       <path d="M54 71 C56 62 58 62 60 71 C62 62 64 62 66 71" class="curtain-filament" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </g>`;
 
+    const skyHit = el('div', { style: { position: 'absolute', inset: '0', pointerEvents: 'auto', cursor: 'pointer' }, title: 'Tap sky for fireworks' });
     const lampEl = svgEl('svg', { class: 'curtain-lamp', viewBox: '0 0 120 300', 'aria-hidden': 'true' });
     lampEl.innerHTML = LAMP_SVG;
-    root.appendChild(lampEl);
+    root.append(skyHit, lampEl);
     const lGlow = lampEl.querySelector('.curtain-glow');
     const lBulb = lampEl.querySelector('.curtain-bulb');
     const lLit = lampEl.querySelector('.curtain-lit');
 
-    const dirEl = el('p', { class: 'direction curtain-wait', text: 'One light stays on.' });
+    const dirEl = el('p', { class: 'direction curtain-wait', text: 'One light stays on — tap the sky for fireworks.' });
     const titleEl = el('h2', { class: 'display display--curtain curtain-title curtain-wait', text: `Happy Birthday, ${CFG.name}.` });
     const playbillEl = el('p', { class: 'label curtain-wait' });
     const noteEl = el('p', { class: 'note curtain-wait', text: CFG.curtainNote });
     const bill = el('div', { class: 'curtain-bill' }, dirEl, titleEl, playbillEl, noteEl);
 
     const replayBtn = el('button', { type: 'button', class: 'tape', text: 'Start from the top', hidden: true });
+    const fwBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Fireworks 🎆', hidden: true });
     const readBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Read all wishes', hidden: true });
     const relightBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Light candles again', hidden: true });
     const miniBtn = el('button', { type: 'button', class: 'ghost', text: 'Bonus: catch a falling star', hidden: true });
     const acts = el('div', { class: 'curtain-acts' },
       el('div', { class: 'dock__row' }, replayBtn),
-      el('div', { class: 'dock__row' }, readBtn, relightBtn),
+      el('div', { class: 'dock__row' }, fwBtn, readBtn, relightBtn),
       miniBtn
     );
     dock.append(bill, acts);
 
-    let cTimers = [], spotPos = null;
+    let cTimers = [], fwLoop = 0, spotPos = null;
+
+    function launchOne(tx, ty, sound = true) {
+      FX.rocket(tx, ty, () => {
+        if (currentScene !== 'curtain') return;
+        if (sound) Audio.sfx('pop', 0.55);
+        haptic(8);
+      });
+    }
+
+    function launchFinaleVolley(count = 6) {
+      const W = window.innerWidth || 390, H = window.innerHeight || 844;
+      const slots = [0.2, 0.8, 0.5, 0.32, 0.68, 0.5];
+      for (let i = 0; i < count; i++) {
+        cTimers.push(setTimeout(() => {
+          if (currentScene !== 'curtain') return;
+          const x = W * (slots[i % slots.length] + (Math.random() - 0.5) * 0.1);
+          const y = H * (0.12 + Math.random() * 0.24);
+          launchOne(x, y, true);
+        }, i * 360));
+      }
+    }
+
+    skyHit.addEventListener('pointerdown', e => {
+      if (currentScene !== 'curtain') return;
+      const H = window.innerHeight || 844;
+      launchOne(e.clientX, Math.min(e.clientY, H * 0.48), true);
+    });
+    fwBtn.addEventListener('click', () => {
+      Audio.fanfare();
+      launchFinaleVolley(6);
+    });
 
     function layoutLamp() {
       const W = window.innerWidth || 390, H = window.innerHeight || 844;
@@ -2419,17 +2452,19 @@
       enter() {
         cTimers.forEach(clearTimeout);
         cTimers = [];
+        clearInterval(fwLoop);
+        fwLoop = 0;
         setChrome('dim');
         [lampEl, lGlow, lBulb, lLit].forEach(n => { n.style.opacity = '0'; });
         [dirEl, titleEl, playbillEl, noteEl].forEach(n => n.classList.add('curtain-wait'));
-        [replayBtn, readBtn, relightBtn, miniBtn].forEach(n => { n.hidden = true; });
+        [replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(n => { n.hidden = true; });
 
         playbillEl.textContent = `${CFG.dateLine} · WISH MADE AT ${fmtTime(wishTime)} · ${CFG.from.toUpperCase()}`;
 
         // 1. Marquee switches off backwards, room falls to quiet moonlight, song softens
         PeakAPI.unwriteSign(1050);
         Room.set({ moon: 0.3, warm: 0, festoon: 0, candle: 0, spill: 0, spot: 0 }, 1300);
-        Audio.duck(0.25, 1600);
+        Audio.duck(0.32, 1600);
 
         cTimers.push(setTimeout(() => {
           setShotState('gone', false);
@@ -2452,16 +2487,31 @@
           }, delay));
         };
         revealLine(dirEl, 2150);
-        revealLine(titleEl, 2600);
-        revealLine(playbillEl, 3000);
-        revealLine(noteEl, 3250);
+        revealLine(titleEl, 2550);
+        revealLine(playbillEl, 2950);
+        revealLine(noteEl, 3200);
+
+        // 3. GRAND FINALE FIREWORKS SHOW!
+        cTimers.push(setTimeout(() => {
+          if (currentScene !== 'curtain') return;
+          Audio.fanfare();
+          launchFinaleVolley(6);
+        }, 2600));
 
         cTimers.push(setTimeout(() => {
-          [replayBtn, readBtn, relightBtn, miniBtn].forEach(b => showFade(b, true));
+          [replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(b => showFade(b, true));
           layoutLamp();
-        }, 3600));
+          // Gentle ambient sky fireworks every ~2.6s while she stays on the finale
+          fwLoop = setInterval(() => {
+            if (currentScene === 'curtain' && overlayEl.hidden) launchOne(null, null, false);
+          }, 2600);
+        }, 3550));
       },
-      exit() { cTimers.forEach(clearTimeout); },
+      exit() {
+        cTimers.forEach(clearTimeout);
+        clearInterval(fwLoop);
+        fwLoop = 0;
+      },
       resize() { if (currentScene === 'curtain') layoutLamp(); }
     };
   })();
