@@ -546,10 +546,10 @@
       ui.style.setProperty('--dark-wire-y', wy.toFixed(1) + 'px');
 
       const moon = land
-        ? { x: '27%', y: '16%', w: '30%', h: '48%' }
+        ? { x: '26%', y: '14%', w: '30%', h: '46%' }
         : wide
-          ? { x: '31%', y: '12%', w: '25%', h: '36%' }
-          : { x: '14%', y: '9%', w: '46%', h: '19%' };
+          ? { x: '27%', y: '12%', w: '26%', h: '34%' }
+          : { x: '10%', y: '9.5%', w: '46%', h: '18.5%' };
       Room.place({ moon });
 
       cordLen = hang.offsetHeight || 300;
@@ -601,9 +601,23 @@
       }
 
       seqTimers.push(setTimeout(() => {
-        Room.cue('warm', 1600);
+        Room.cue('warm', 1200);
         Room.flickerOn();
         if (lemonBtn) lemonBtn.hidden = false;
+        // Spawn 5 delicate falling 🌸 petals once as the warm lights flicker on!
+        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const W = window.innerWidth || 390, H = window.innerHeight || 844;
+          [0.14, 0.34, 0.56, 0.74, 0.88].forEach((fx, idx) => {
+            const pt = el('span', { class: 'room-petal', text: '🌸', style: { left: Math.round(W * fx) + 'px' } });
+            document.body.appendChild(pt);
+            const drift = (idx % 2 ? 1 : -1) * (24 + idx * 7);
+            anim(pt, [
+              { opacity: 0, transform: 'translate3d(0, -10px, 0) rotate(0deg)' },
+              { opacity: 0.85, transform: `translate3d(${drift * 0.4}px, ${Math.round(H * 0.28)}px, 0) rotate(${drift * 2}deg)`, offset: 0.35 },
+              { opacity: 0, transform: `translate3d(${drift}px, ${Math.round(H * 0.72)}px, 0) rotate(${drift * 5}deg)` }
+            ], { duration: 2900 + idx * 360, delay: idx * 140, easing: 'ease-out' }).then(() => pt.remove());
+          });
+        }
       }, 140));
 
       seqTimers.push(setTimeout(() => {
@@ -818,101 +832,65 @@
 
     const R = CFG.reel || {};
     const cert = R.certificate || {};
-    const stats = R.stats || {};
-    const rec = R.receipt || {};
+    const fc = R.forecast || {};
     const vch = R.voucher || {};
 
-    // Slide 0: Opening 35mm Cinema Title Card (Zero generic photos!)
+    // Slide 0: Opening 35mm Cinema Title Card (Soft, Aesthetic & Wholesome!)
     const titleFrame = el('div', { class: 'proj-frame proj-frame--reel' },
       el('div', { class: 'reel-inner' },
         el('p', { class: 'reel-eyebrow', text: R.openingTag || 'NOW SHOWING · DEC 29 EDITION' }),
         el('div', { class: 'reel-crest', text: '🌸', 'aria-hidden': 'true' }),
         el('p', { class: 'reel-big-name', text: CFG.name }),
-        el('p', { class: 'proj-sub', text: R.openingSub || `A Midnight Bestie Reel · Directed by ${CFG.from}` })
+        el('p', { class: 'proj-sub', text: R.openingSub || `A Soft Midnight Reel · From ${CFG.from}` })
       )
     );
 
     // Slide 1: Official Bestie Certificate
-    const CHA_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5v-5Z"/><path d="M16 11h2.2a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8 6c0-1.4 1.2-1.8 1.2-3M12 6c0-1.4 1.2-1.8 1.2-3"/></svg>';
+    const STAR_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l2.2 6.2L20 11.5l-5.8 2.3L12 20l-2.2-6.2L4 11.5l5.8-2.3Z"/></svg>';
     const MOON_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z"/></svg>';
     const certFrame = el('div', { class: 'proj-frame proj-frame--reel' },
       el('div', { class: 'reel-inner' },
         el('p', { class: 'reel-eyebrow', text: cert.eyebrow || 'OFFICIAL BESTIE ARCHIVE · REEL 01' }),
-        el('div', { class: 'reel-icons', html: CHA_ICON + '<span>✦</span>' + MOON_ICON, 'aria-hidden': 'true' }),
-        el('h3', { class: 'reel-title', text: cert.title || 'Certified Chaos & Unpaid Therapist' }),
+        el('div', { class: 'reel-icons', html: MOON_ICON + '<span>🌸</span>' + STAR_ICON, 'aria-hidden': 'true' }),
+        el('h3', { class: 'reel-title', text: cert.title || 'Heart of Gold & Safe-Space Bestie' }),
         el('span', { class: 'reel-awardee', text: cert.awardee || (CFG.name + ' 🌸') }),
         el('p', { class: 'reel-copy', text: cert.detail || '' }),
         el('span', { class: 'reel-stamp', text: cert.stamp || `VERIFIED BY ${CFG.from.toUpperCase()}` })
       )
     );
 
-    // Slide 2: Live Animated Blueprint Stats
-    const statRows = (stats.items || []).map((it, idx) => el('div', { class: 'stat-row' },
-      el('div', { class: 'stat-meta' },
-        el('span', { text: it.label }),
-        el('span', { class: 'stat-val', text: it.value })
-      ),
-      el('div', { class: 'stat-track' },
-        el('div', {
-          class: 'stat-fill stat-fill--' + (it.color || 'gold'),
-          style: { '--pct': (clamp(it.pct || 80, 8, 100) / 100).toFixed(2), '--sd': (idx * 130) + 'ms' }
-        })
+    // Slide 2: 2027 Forecast Card (Soft, Aesthetic Celestial Prediction!)
+    const fcRows = (fc.items || []).map((it, idx) => el('div', {
+      class: 'forecast-row',
+      style: { '--fd': (idx * 120) + 'ms' }
+    },
+      el('span', { class: 'forecast-ico', text: it.icon || '✨', 'aria-hidden': 'true' }),
+      el('div', { class: 'forecast-txt' },
+        el('div', { class: 'forecast-head', text: it.head || '' }),
+        el('div', { class: 'forecast-body', text: it.text || '' })
       )
     ));
-    const statsFrame = el('div', { class: 'proj-frame proj-frame--reel proj-frame--stats' },
+    const forecastFrame = el('div', { class: 'proj-frame proj-frame--reel proj-frame--forecast' },
       el('div', { class: 'reel-inner' },
-        el('p', { class: 'reel-eyebrow', text: stats.eyebrow || 'DIAGNOSTIC SHEET · REEL 02' }),
-        el('h3', { class: 'reel-title', text: stats.title || `${CFG.name} — Live Bestie Specs` }),
-        el('div', { class: 'stats-list' }, statRows)
+        el('p', { class: 'reel-eyebrow', text: fc.eyebrow || '2027 FORECAST · REEL 02' }),
+        el('h3', { class: 'reel-title', text: fc.title || 'What’s Waiting for You in 2027' }),
+        el('div', { class: 'forecast-list' }, fcRows)
       )
     );
 
-    // Slide 3: Printed Thermal Memory Receipt
-    const BARCODE = (() => {
-      const bars = [2, 1, 3, 1, 2, 2, 1, 3, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2, 1, 2, 3, 1, 2, 1, 1, 3, 2, 2, 1];
-      let x = 2, out = '';
-      bars.forEach((w, i) => {
-        if (i % 2 === 0) out += `<rect x="${x}" y="0" width="${w * 2}" height="18" fill="#1B1720"/>`;
-        x += w * 2 + 1.5;
-      });
-      return `<svg class="receipt-barcode" viewBox="0 0 ${Math.ceil(x + 2)} 18" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
-    })();
-    const receiptFrame = el('div', { class: 'proj-frame proj-frame--reel' },
-      el('div', { class: 'reel-inner' },
-        el('div', { class: 'receipt-paper' },
-          el('div', { class: 'receipt-head' },
-            el('div', { class: 'receipt-store', text: rec.store || `${CFG.from.toUpperCase()} & ${CFG.name.toUpperCase()}` }),
-            el('div', { class: 'receipt-meta', text: rec.meta || CFG.dateLine })
-          ),
-          el('div', { class: 'receipt-rows' },
-            (rec.items || []).map(it => el('div', { class: 'receipt-row' },
-              el('span', { text: it.name }),
-              el('b', { text: it.price })
-            ))
-          ),
-          el('div', { class: 'receipt-total' },
-            el('span', { text: rec.totalLabel || 'TOTAL' }),
-            el('span', { text: rec.totalValue || 'PRICELESS' })
-          ),
-          el('div', { html: BARCODE }),
-          el('div', { class: 'receipt-foot', text: rec.footer || 'STUCK AS BESTIES FOREVER' })
-        )
-      )
-    );
-
-    // Slide 4: Interactive Scratch-to-Reveal Birthday Treat Voucher
+    // Slide 3: Interactive Scratch-to-Reveal Open Birthday Treat Voucher
     const foilCanvas = el('canvas', { class: 'voucher-foil', 'aria-label': 'Scratch gold foil to reveal voucher' });
     const revealBtn = el('button', { type: 'button', class: 'ghost voucher-reveal-btn', text: 'Tap to scratch cleanly ✨' });
     const ticketEl = el('div', { class: 'voucher-ticket' },
-      el('span', { class: 'voucher-badge', text: vch.badge || 'OFFICIAL BIRTHDAY PASS' }),
-      el('div', { class: 'voucher-prize', text: vch.prize || '1× FREE CHA + SNACKS TREAT' }),
+      el('span', { class: 'voucher-badge', text: vch.badge || 'OFFICIAL BIRTHDAY TREAT PASS' }),
+      el('div', { class: 'voucher-prize', text: vch.prize || 'ANYTHING YOU WANT 🌸' }),
       el('div', { class: 'voucher-terms', text: vch.terms || `On ${CFG.from} · Valid Anytime` }),
       el('span', { class: 'voucher-code', text: vch.code || 'PASS: LIMU-DEC29' }),
       foilCanvas
     );
     const voucherFrame = el('div', { class: 'proj-frame proj-frame--reel proj-frame--voucher' },
       el('div', { class: 'reel-inner' },
-        el('p', { class: 'reel-eyebrow', text: vch.eyebrow || 'SCRATCH TO REVEAL · REEL 04' }),
+        el('p', { class: 'reel-eyebrow', text: vch.eyebrow || 'SCRATCH TO REVEAL · REEL 03' }),
         ticketEl,
         revealBtn
       )
@@ -1030,12 +1008,11 @@
 
     const reelFrames = [
       { el: titleFrame, caption: '' },
-      { el: certFrame, caption: cert.caption || 'First up — your official lifetime bestie certification.' },
-      { el: statsFrame, caption: stats.caption || 'Scientifically accurate stats — zero lies detected.' },
-      { el: receiptFrame, caption: rec.caption || 'Keep the receipt — proof you owe a birthday treat too.' },
-      { el: voucherFrame, caption: vch.caption || 'Rub the gold foil on the wall to unlock your treat pass!', interactive: true }
+      { el: certFrame, caption: cert.caption || 'First up — your official bestie certificate, Limu.' },
+      { el: forecastFrame, caption: fc.caption || 'Claiming only peaceful days & gentle wins for your 2027.' },
+      { el: voucherFrame, caption: vch.caption || 'Rub the gold foil on the wall to unlock your open treat pass!', interactive: true }
     ];
-    const TOTAL_REELS = reelFrames.length - 1; // 4 slides after opening title card
+    const TOTAL_REELS = reelFrames.length - 1; // 3 focused reels after opening title card
 
     const beamEl = el('div', { class: 'proj-beam' });
     const hitEl = el('div', { class: 'proj-hit', title: 'Tap or swipe for next slide' });
@@ -1043,7 +1020,7 @@
     machineEl.innerHTML = machineSvg();
     const lensNodes = Array.from(machineEl.querySelectorAll('.proj-lens'));
 
-    const wallEl = el('div', { class: 'proj-wall' }, beamEl, titleFrame, certFrame, statsFrame, receiptFrame, voucherFrame, hitEl, machineEl);
+    const wallEl = el('div', { class: 'proj-wall' }, beamEl, titleFrame, certFrame, forecastFrame, voucherFrame, hitEl, machineEl);
     root.appendChild(wallEl);
 
     const capEl = el('p', { class: 'caption', hidden: true });
@@ -1167,7 +1144,7 @@
       haptic(12);
       const old = shown;
       old.style.opacity = '0';
-      if (old === statsFrame) statsFrame.classList.remove('is-live');
+      if (old === forecastFrame) forecastFrame.classList.remove('is-live');
       setLamp(0.55);
 
       const target = reelFrames[to].el;
@@ -1180,9 +1157,9 @@
         shown = target;
         syncControls();
         startDust();
-        if (target === statsFrame) {
-          void statsFrame.offsetWidth;
-          statsFrame.classList.add('is-live');
+        if (target === forecastFrame) {
+          void forecastFrame.offsetWidth;
+          forecastFrame.classList.add('is-live');
         }
         if (target === voucherFrame) {
           void voucherFrame.offsetWidth;
@@ -1218,7 +1195,7 @@
         if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('house', 1100);
         reelFrames.forEach(rf => { rf.el.style.opacity = '0'; });
-        statsFrame.classList.remove('is-live');
+        forecastFrame.classList.remove('is-live');
         setLamp(0);
         syncControls();
         setTimeout(() => {
@@ -1233,7 +1210,7 @@
       },
       exit() {
         stopDust();
-        statsFrame.classList.remove('is-live');
+        forecastFrame.classList.remove('is-live');
       },
       resize() {
         if (currentScene !== 'projector') return;
@@ -2296,8 +2273,8 @@
         el('p', { class: 'letter-signoff', text: CFG.letterSignoff }),
         el('p', { class: 'letter-stamp', text: `${CFG.dateLine} · Wish made at ${fmtTime(wishTime)}` }),
         el('div', { class: 'letter-voucher' },
-          el('div', { class: 'letter-voucher__tag', text: (vch.badge || 'OFFICIAL BIRTHDAY PASS') + (voucherClaimed ? ' · ✓ UNLOCKED' : '') }),
-          el('div', { class: 'letter-voucher__prize', text: vch.prize || '1× FREE CHA + SNACKS TREAT' }),
+          el('div', { class: 'letter-voucher__tag', text: (vch.badge || 'OFFICIAL BIRTHDAY TREAT PASS') + (voucherClaimed ? ' · ✓ UNLOCKED' : '') }),
+          el('div', { class: 'letter-voucher__prize', text: vch.prize || 'ANYTHING YOU WANT 🌸' }),
           el('div', { class: 'letter-voucher__meta', text: `${vch.terms || 'On Nobel · Valid Anytime'} · ${vch.code || 'PASS: LIMU-DEC29'}` })
         )
       );
@@ -2387,10 +2364,10 @@
       cx.textAlign = 'center';
       cx.font = '700 24px "Courier Prime", monospace';
       cx.fillStyle = '#B83355';
-      cx.fillText((vch.badge || 'OFFICIAL BIRTHDAY PASS') + (voucherClaimed ? ' · ✓ UNLOCKED' : ''), WIDTH / 2, vy + 30);
+      cx.fillText((vch.badge || 'OFFICIAL BIRTHDAY TREAT PASS') + (voucherClaimed ? ' · ✓ UNLOCKED' : ''), WIDTH / 2, vy + 30);
       cx.font = '700 42px "Shantell Sans", sans-serif';
       cx.fillStyle = '#1B1720';
-      cx.fillText(vch.prize || '1× FREE CHA + SNACKS TREAT', WIDTH / 2, vy + 82);
+      cx.fillText(vch.prize || 'ANYTHING YOU WANT 🌸', WIDTH / 2, vy + 82);
       cx.font = 'italic 400 25px "Courier Prime", monospace';
       cx.fillStyle = '#5c5266';
       cx.fillText(`${vch.terms || 'On Nobel · Valid Anytime'} · ${vch.code || 'PASS: LIMU-DEC29'}`, WIDTH / 2, vy + 150);

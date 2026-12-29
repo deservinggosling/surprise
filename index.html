@@ -17,13 +17,100 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Shantell+Sans:wght@700&family=Shrikhand&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=limu8" />
+  <link rel="stylesheet" href="styles.css?v=limu9" />
 </head>
 <body data-scene="login">
-  <!-- 1. Lightweight GPU-Friendly Living Room Lighting -->
+  <!-- 1. Lightweight Animated Midnight Room (Window, Calendar, Cozy Shelf & Fireflies) -->
   <div class="room" aria-hidden="true">
     <i class="room__base"></i>
-    <i class="room__moon"><span class="pane-set"><i></i><i></i><i></i><i></i></span></i>
+    <div class="room__moon">
+      <div class="decor-window">
+        <svg class="decor-window__svg" viewBox="0 0 220 176" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="rm-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#172042" stop-opacity=".86"/>
+              <stop offset="1" stop-color="#0d1229" stop-opacity=".46"/>
+            </linearGradient>
+            <radialGradient id="rm-mglow">
+              <stop offset="0" stop-color="#dbe6ff" stop-opacity=".46"/>
+              <stop offset=".5" stop-color="#87a2ef" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#87a2ef" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="6" y="6" width="208" height="164" rx="5" fill="url(#rm-sky)"/>
+          <circle cx="56" cy="48" r="34" fill="url(#rm-mglow)"/>
+          <path d="M62 32a15 15 0 1 0 10 26 12 12 0 1 1-10-26Z" fill="#EDF3FF" opacity=".9"/>
+          <g class="decor-stars" fill="#FFF4DE">
+            <circle class="st st--1" cx="116" cy="30" r="1.4"/>
+            <circle class="st st--2" cx="152" cy="46" r="1.1"/>
+            <circle class="st st--3" cx="182" cy="28" r="1.5"/>
+            <circle class="st st--2" cx="134" cy="70" r="1"/>
+            <circle class="st st--1" cx="172" cy="84" r="1.3"/>
+            <circle class="st st--3" cx="34" cy="96" r="1.1"/>
+            <circle class="st st--2" cx="92" cy="112" r="1.2"/>
+          </g>
+          <g class="decor-cloud" opacity=".24" fill="#9BB3F0">
+            <ellipse cx="144" cy="118" rx="34" ry="8"/>
+            <ellipse cx="162" cy="114" rx="22" ry="7"/>
+          </g>
+          <path class="decor-curtain" d="M182 6 H214 V170 Q196 146 198 112 Q200 72 182 6 Z" fill="#1b213d" opacity=".78"/>
+          <g fill="none" stroke="#252c4a" stroke-width="4">
+            <rect x="6" y="6" width="208" height="164" rx="5"/>
+            <line x1="110" y1="6" x2="110" y2="170"/>
+            <line x1="6" y1="88" x2="214" y2="88"/>
+          </g>
+          <line x1="0" y1="173" x2="220" y2="173" stroke="#2e3556" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Cozy Dark-Room Props: DEC 29 Wall Calendar + Bedside Mug Shelf (Lights up warm!) -->
+    <div class="decor-props">
+      <div class="decor-calendar">
+        <svg viewBox="0 0 64 74" aria-hidden="true">
+          <circle cx="32" cy="5" r="2.2" fill="#8b6b43"/>
+          <path d="M32 7 L14 17 M32 7 L50 17" stroke="#53495c" stroke-width="1.1"/>
+          <rect x="6" y="15" width="52" height="54" rx="5" class="cal-body"/>
+          <rect x="6" y="15" width="52" height="15" rx="5" class="cal-head"/>
+          <rect x="6" y="24" width="52" height="6" class="cal-head"/>
+          <text x="32" y="26" text-anchor="middle" font-family="Courier Prime,monospace" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#FFF1D6">DEC</text>
+          <circle cx="32" cy="49" r="13.5" fill="none" stroke="#E8577B" stroke-width="1.6" stroke-dasharray="3 2" opacity=".9"/>
+          <text x="32" y="54.5" text-anchor="middle" font-family="Courier Prime,monospace" font-size="16" font-weight="700" class="cal-num">29</text>
+          <circle cx="48" cy="37" r="2" fill="#E8577B" opacity=".85"/>
+        </svg>
+      </div>
+
+      <div class="decor-shelf">
+        <svg viewBox="0 0 184 96" aria-hidden="true">
+          <!-- Warm mini lamp glow (fades in with --l-warm) -->
+          <circle cx="144" cy="42" r="36" class="shelf-lamp-glow"/>
+          <!-- Bedside lamp -->
+          <path d="M132 45 L137 28 H151 L156 45 Z" class="shelf-shade"/>
+          <rect x="142.5" y="45" width="3" height="27" fill="#3a3242"/>
+          <ellipse cx="144" cy="73" rx="11" ry="3" fill="#2c2635"/>
+          <!-- Tiny potted sprout plant -->
+          <path d="M24 59 H42 L39 73 H27 Z" fill="#46333e"/>
+          <path d="M33 59 V48 M33 53 Q25 49 23 43 Q30 44 33 51 M33 51 Q41 47 43 41 Q36 42 33 49" fill="none" stroke="#4f6d63" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Steaming midnight cha/coffee mug -->
+          <g class="shelf-steam" fill="none" stroke="#FFF1D6" stroke-width="1.3" stroke-linecap="round">
+            <path class="steam-1" d="M78 51 Q75 44 79 38"/>
+            <path class="steam-2" d="M86 50 Q89 43 85 37"/>
+          </g>
+          <rect x="70" y="55" width="22" height="18" rx="4" class="shelf-mug"/>
+          <path d="M92 59 H96 A4 4 0 0 1 96 68 H92" fill="none" stroke="#6c5a67" stroke-width="2.2"/>
+          <!-- Shelf ledge -->
+          <rect x="8" y="73" width="168" height="6" rx="3" class="shelf-wood"/>
+          <path d="M26 79 V90 M156 79 V90" stroke="#221d2b" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 6 Ultra-Light CSS Firefly Dust Sparkles (0% Canvas Cost!) -->
+    <div class="decor-fireflies">
+      <i class="ff ff--1"></i><i class="ff ff--2"></i><i class="ff ff--3"></i>
+      <i class="ff ff--4"></i><i class="ff ff--5"></i><i class="ff ff--6"></i>
+    </div>
+
     <i class="room__warm"></i>
     <i class="room__candle"></i>
     <i class="room__spill"></i>
@@ -91,10 +178,10 @@
   <div class="dimmer" id="dimmer" aria-hidden="true"></div>
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" hidden></div>
 
-  <script src="config.js?v=limu8"></script>
-  <script src="js/audio.js?v=limu8"></script>
-  <script src="js/fx.js?v=limu8"></script>
-  <script src="js/marquee.js?v=limu8"></script>
-  <script src="js/app.js?v=limu8"></script>
+  <script src="config.js?v=limu9"></script>
+  <script src="js/audio.js?v=limu9"></script>
+  <script src="js/fx.js?v=limu9"></script>
+  <script src="js/marquee.js?v=limu9"></script>
+  <script src="js/app.js?v=limu9"></script>
 </body>
 </html>

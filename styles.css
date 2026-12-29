@@ -138,21 +138,122 @@ p { margin: 0; }
     linear-gradient(#0c0f20, var(--c-midnight) 55%, #080913);
 }
 .room__moon { opacity: var(--l-moon, 0.95); }
-.room__moon .pane-set {
+.decor-window {
   position: absolute;
-  left: var(--moon-x, 14%);
-  top: var(--moon-y, 9%);
-  width: var(--moon-w, 46%);
-  height: var(--moon-h, 22%);
-  display: grid;
-  grid-template: 1fr 1fr / 1fr 1fr;
-  gap: clamp(8px, 1.4vw, 14px);
-  transform: skewY(-9deg) skewX(-14deg);
+  left: var(--moon-x, 10%);
+  top: var(--moon-y, 9.5%);
+  width: var(--moon-w, min(48vw, 224px));
+  height: var(--moon-h, min(20vh, 172px));
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 28px rgba(var(--rgb-moon), 0.14);
 }
-/* Pre-feathered soft gradient panes — zero expensive CSS blur() filter! */
-.room__moon .pane-set i {
-  border-radius: 10px;
-  background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(var(--rgb-moon), 0.22) 0%, rgba(var(--rgb-moon), 0.08) 60%, rgba(var(--rgb-moon), 0) 100%);
+.decor-window__svg { display: block; width: 100%; height: 100%; }
+.decor-stars .st { animation: starTwinkle 3.2s ease-in-out infinite alternate; }
+.decor-stars .st--2 { animation-duration: 4.1s; animation-delay: -1.4s; }
+.decor-stars .st--3 { animation-duration: 2.7s; animation-delay: -2.1s; }
+@keyframes starTwinkle {
+  0% { opacity: 0.25; }
+  100% { opacity: 0.95; }
+}
+.decor-cloud { animation: cloudDrift 18s ease-in-out infinite alternate; }
+@keyframes cloudDrift {
+  0% { transform: translateX(-16px); }
+  100% { transform: translateX(14px); }
+}
+.decor-curtain { transform-origin: 214px 6px; animation: curtainBreeze 6.2s ease-in-out infinite alternate; }
+@keyframes curtainBreeze {
+  0% { transform: skewX(0deg); }
+  100% { transform: skewX(-2.5deg); }
+}
+
+/* Cozy Dark-Room Props (DEC 29 Wall Calendar + Bedside Mug Shelf) */
+.decor-props {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 650ms var(--ease-inout);
+  pointer-events: none;
+}
+body[data-scene="dark"] .decor-props { opacity: 1; }
+body[data-scene="record"] .decor-props { opacity: 0.58; }
+
+.decor-calendar {
+  position: absolute;
+  left: clamp(61%, 63vw, 66%);
+  top: clamp(92px, 13.5vh, 138px);
+  width: clamp(50px, 13.5vw, 66px);
+  transform: rotate(2.5deg);
+  opacity: calc(0.36 + var(--l-warm, 0) * 0.64);
+  transition: opacity var(--t-light) var(--ease-inout);
+}
+@media (min-width: 760px) {
+  .decor-calendar { left: 59%; top: 15%; width: 72px; }
+}
+.decor-calendar svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cal-body { fill: #252236; stroke: rgba(255, 210, 155, 0.25); stroke-width: 1; }
+.cal-head { fill: #5e2a3d; }
+.cal-num { fill: #FFF1D6; }
+
+.decor-shelf {
+  position: absolute;
+  left: clamp(12px, 4vw, 32px);
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  width: clamp(126px, 37vw, 178px);
+  opacity: calc(0.34 + var(--l-warm, 0) * 0.64);
+  transition: opacity var(--t-light) var(--ease-inout);
+}
+body[data-scene="record"] .decor-shelf { opacity: 0.42; }
+.decor-shelf svg { display: block; width: 100%; height: auto; overflow: visible; }
+.shelf-lamp-glow { fill: rgba(255, 178, 91, 0.26); opacity: var(--l-warm, 0); transition: opacity var(--t-light) var(--ease-inout); }
+.shelf-shade { fill: #4a3946; stroke: rgba(255, 198, 130, 0.35); stroke-width: 1; }
+.shelf-mug { fill: #3b3143; stroke: rgba(255, 232, 200, 0.28); stroke-width: 1; }
+.shelf-wood { fill: #2a212e; }
+.shelf-steam .steam-1 { animation: steamRise 3.2s ease-in-out infinite; }
+.shelf-steam .steam-2 { animation: steamRise 3.6s ease-in-out -1.6s infinite; }
+@keyframes steamRise {
+  0% { opacity: 0; transform: translateY(4px); }
+  45% { opacity: 0.45; }
+  100% { opacity: 0; transform: translateY(-9px); }
+}
+
+/* 6 Ultra-Light CSS Firefly Dust Sparkles (0% Canvas Cost!) */
+.decor-fireflies {
+  position: absolute;
+  inset: 0;
+  opacity: min(1, calc(var(--l-warm, 0) * 0.85 + var(--l-candle, 0) * 0.7 + var(--l-spot, 0) * 0.6));
+  transition: opacity var(--t-light) var(--ease-inout);
+  pointer-events: none;
+}
+.ff {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #FFE5B2;
+  animation: ffDrift 7.5s ease-in-out infinite alternate;
+}
+.ff--1 { left: 16%; top: 24%; animation-duration: 7.2s; }
+.ff--2 { left: 78%; top: 22%; animation-duration: 8.6s; animation-delay: -2.1s; }
+.ff--3 { left: 28%; top: 58%; animation-duration: 6.8s; animation-delay: -3.5s; }
+.ff--4 { left: 82%; top: 62%; animation-duration: 9.1s; animation-delay: -1.3s; }
+.ff--5 { left: 48%; top: 34%; animation-duration: 7.9s; animation-delay: -4.2s; }
+.ff--6 { left: 66%; top: 74%; animation-duration: 8.4s; animation-delay: -5.0s; }
+@keyframes ffDrift {
+  0% { opacity: 0.14; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.78; transform: translate3d(8px, -14px, 0); }
+  100% { opacity: 0.22; transform: translate3d(-6px, -24px, 0); }
+}
+
+/* Falling 🌸 Petals spawned once on Lights-On */
+.room-petal {
+  position: fixed;
+  z-index: 22;
+  top: 44px;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
 }
 .room__warm {
   opacity: var(--l-warm, 0);
@@ -1154,86 +1255,44 @@ p { margin: 0; }
   opacity: 0.9;
 }
 
-/* Reel 02: Animated Blueprint Stats */
-.proj-frame--stats {
+/* Reel 02: 2027 Aesthetic Forecast Card */
+.proj-frame--forecast {
   background:
-    linear-gradient(rgba(100, 174, 234, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(100, 174, 234, 0.06) 1px, transparent 1px),
-    radial-gradient(ellipse 84% 72% at 50% 44%, rgba(var(--rgb-wick), 0.1), rgba(11, 13, 27, 0.97) 100%);
-  background-size: 20px 20px, 20px 20px, 100% 100%;
+    radial-gradient(ellipse 84% 72% at 50% 38%, rgba(232, 87, 123, 0.12), rgba(var(--rgb-tungsten), 0.06) 52%, #0e1123 100%);
 }
-.stats-list {
-  width: min(94%, 340px);
+.forecast-list {
+  width: min(95%, 352px);
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.5vh, 12px);
+  gap: clamp(6px, 1.2vh, 9px);
   text-align: left;
 }
-.stat-row { display: flex; flex-direction: column; gap: 4px; }
-.stat-meta {
+.forecast-row {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font: 700 clamp(10.5px, 2.6vw, 12.5px)/1.2 var(--font-script);
-  color: var(--c-wick);
+  align-items: flex-start;
+  gap: 9px;
+  padding: clamp(6px, 1.3vh, 9px) 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--rgb-tungsten), 0.2);
+  background: rgba(18, 21, 39, 0.72);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  transition-delay: var(--fd, 0ms);
 }
-.stat-val { color: var(--c-tungsten); white-space: nowrap; }
-.stat-track {
-  height: 8px;
-  border-radius: 99px;
-  background: rgba(255, 241, 214, 0.1);
-  overflow: hidden;
+.proj-frame--forecast.is-live .forecast-row { opacity: 1; transform: translateY(0); }
+.forecast-ico { flex: none; font-size: clamp(14px, 3.6vw, 17px); line-height: 1.2; margin-top: 1px; }
+.forecast-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.forecast-head {
+  font: 700 clamp(10px, 2.5vw, 11.5px)/1.2 var(--font-script);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-tungsten);
 }
-.stat-fill {
-  height: 100%;
-  width: 100%;
-  border-radius: 99px;
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  transition: transform 820ms var(--ease-expo);
-  transition-delay: var(--sd, 0ms);
+.forecast-body {
+  font: 400 clamp(11px, 2.6vw, 12.5px)/1.35 var(--font-script);
+  color: rgba(255, 241, 214, 0.9);
 }
-.proj-frame--stats.is-live .stat-fill { transform: scaleX(var(--pct, 1)); }
-.stat-fill--gold { background: linear-gradient(90deg, #D9A24E, #FFE2A4); }
-.stat-fill--rose { background: linear-gradient(90deg, #C73E63, #FF94B0); }
-.stat-fill--sky { background: linear-gradient(90deg, #4389C9, #8CD0FF); }
-.stat-fill--blink {
-  background: linear-gradient(90deg, #E8577B, #FFB25B);
-  animation: statJitter 1.4s ease-in-out infinite alternate;
-}
-@keyframes statJitter {
-  0% { opacity: 0.55; }
-  100% { opacity: 1; }
-}
-
-/* Reel 03: Printed Thermal Bestie Memory Receipt */
-.receipt-paper {
-  width: min(92%, 306px);
-  padding: clamp(10px, 2.5vw, 15px) clamp(12px, 3vw, 16px);
-  border-radius: 3px;
-  background: linear-gradient(180deg, #FFF9EB 0%, #F4E6C8 100%);
-  color: #1B1720;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
-  text-align: left;
-  font-family: var(--font-script);
-}
-.receipt-head { text-align: center; padding-bottom: 6px; border-bottom: 1.5px dashed rgba(27, 23, 32, 0.32); }
-.receipt-store { font-weight: 700; font-size: clamp(11px, 2.8vw, 13px); letter-spacing: 0.08em; }
-.receipt-meta { font-size: clamp(9px, 2.1vw, 10px); color: #5b5164; margin-top: 2px; }
-.receipt-rows { display: flex; flex-direction: column; gap: 4px; padding: 7px 0; border-bottom: 1.5px dashed rgba(27, 23, 32, 0.32); }
-.receipt-row { display: flex; justify-content: space-between; gap: 8px; font-size: clamp(10px, 2.4vw, 11.5px); line-height: 1.3; }
-.receipt-row b { font-weight: 700; white-space: nowrap; }
-.receipt-total {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0 4px;
-  font-weight: 700;
-  font-size: clamp(11px, 2.7vw, 12.5px);
-  color: #B83355;
-}
-.receipt-foot { text-align: center; font-size: clamp(8.5px, 2vw, 9.5px); letter-spacing: 0.08em; color: #51485b; margin-top: 2px; }
-.receipt-barcode { display: block; width: 78%; height: 18px; margin: 5px auto 2px; }
 
 /* Reel 04: Interactive Scratch-to-Reveal Birthday Treat Voucher */
 .proj-frame--voucher { pointer-events: auto; }
@@ -1662,6 +1721,5 @@ p { margin: 0; }
 .mini-cover { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: rgba(11, 13, 27, 0.84); }
 
 @media (prefers-reduced-motion: reduce) {
-  .room__moon .pane-set, .festoon, .shot-table__table { transition: none; }
-  .stat-fill--blink { animation: none; }
+  .decor-stars .st, .decor-cloud, .decor-curtain, .shelf-steam path, .ff { animation: none !important; }
 }

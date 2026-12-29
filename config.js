@@ -1,6 +1,6 @@
 /* ==========================================================================
-   config.js — Single-File Personalization (Limu · From Nobel)
-   Edit ONLY the words inside quotes — every scene updates automatically!
+   config.js — Single-File Personalization (Limu 🌸 · From Nobel)
+   Soft, Aesthetic & Wholesome Bestie Edition — Strictly Platonic!
    ========================================================================== */
 
 window.BDAY_CONFIG = {
@@ -14,7 +14,7 @@ window.BDAY_CONFIG = {
   from: "Nobel",
   dateLine: "DEC 29, 2026",
 
-  // VIP Backstage Gate — Special Login (case-insensitive, trimmed automatically)
+  // VIP Backstage Gate — Special Login (case-insensitive, space-tolerant)
   auth: {
     enabled: true,
     username: "limu🌸",
@@ -30,114 +30,88 @@ window.BDAY_CONFIG = {
     ]
   },
 
-  // Shizuka's exact Birthday soundtrack (native hardware-decoded MP3 — zero lag!)
+  // Shizuka's exact Birthday soundtrack (hardware-decoded native MP3 — zero lag!)
   musicSrc: "assets/hbd.mp3",
 
-  // Set an age number (e.g. 21) for number candles, or keep null for 5 classic candles
+  // 5 classic striped candles (set age number anytime if you ever want digits)
   age: null,
   candleCount: 5,
 
   // Opening dark-room screenplay lines
   dark: {
     roomPrefix: "INT. MIDNIGHT ROOM — ",
-    lead: "A little birthday surprise for you, Limu — from Nobel.",
-    line: "It’s quiet in here. Sound on, if you can.",
+    lead: "A quiet little birthday surprise for you, Limu — from Nobel.",
+    line: "It’s soft and quiet in here. Sound on, if you can.",
     cordLabel: "Pull for the lights",
     cordHint: "Drag the brass pull down — or just tap it.",
-    lightsUp: "That’s better. Now let’s put a song on.",
+    lightsUp: "That’s better. Now let’s put your song on.",
     playRecord: "Put the record on"
   },
 
-  // Scene 3 — 35mm Vintage Cinema Special Reel (Zero generic photos — 100% Limu!)
+  // Scene 3 — 35mm Vintage Cinema Special Reel (Soft, Aesthetic & Wholesome Bestie)
   reel: {
     openingTag: "NOW SHOWING · DEC 29 EDITION",
-    openingSub: "A Midnight Bestie Reel · Directed by Nobel",
+    openingSub: "A Soft Midnight Reel · From Nobel",
     certificate: {
       eyebrow: "OFFICIAL BESTIE ARCHIVE · REEL 01",
-      title: "Certified Chaos & Unpaid Therapist",
+      title: "Heart of Gold & Safe-Space Bestie",
       awardee: "LIMU 🌸",
-      detail: "Awarded for surviving endless roasts, 2 AM rants, and turning every ordinary evening into a core memory.",
-      stamp: "VERIFIED BY NOBEL · 2026",
-      caption: "First up — your official lifetime bestie certification."
+      detail: "Overthinks everything for herself, yet somehow always shows up with the calmest heart when her friends need her most.",
+      stamp: "VERIFIED BY NOBEL · DEC 29",
+      caption: "First up — your official bestie certificate, Limu."
     },
-    stats: {
-      eyebrow: "DIAGNOSTIC SHEET · REEL 02",
-      title: "Limu — Live Bestie Specs",
+    forecast: {
+      eyebrow: "2027 FORECAST · REEL 02",
+      title: "What’s Waiting for You in 2027",
       items: [
-        { label: "Cha & Gossip Stamina", value: "100%", pct: 100, color: "gold" },
-        { label: "2 AM Emergency Backup", value: "99.8%", pct: 99, color: "rose" },
-        { label: "Roast Survival Armor", value: "99.9%", pct: 99, color: "sky" },
-        { label: "Text Reply Speed", value: "??? (Mood)", pct: 46, color: "blink" }
+        { icon: "🌙", head: "Overthinking", text: "Finally quieting down — less stress, more peace." },
+        { icon: "🌸", head: "Soft Mornings", text: "Calm days, gentle energy & genuine smiles." },
+        { icon: "✨", head: "Quiet Big Wins", text: "Every dream you’ve kept to yourself coming true." },
+        { icon: "🤍", head: "Safe-Space Circle", text: "Always a bestie in your corner, no matter what." }
       ],
-      caption: "Scientifically accurate stats — zero lies detected."
-    },
-    receipt: {
-      eyebrow: "MEMORY RECEIPT · REEL 03",
-      store: "NOBEL & LIMU · BESTIE CO.",
-      meta: "DEC 29, 2026 · ORDER #1229 · MIDNIGHT",
-      items: [
-        { name: "Unplanned Cha Hangouts", price: "PRICELESS" },
-        { name: "2 AM Unpaid Therapy", price: "$0.00" },
-        { name: "Classified Inside Jokes", price: "∞" },
-        { name: "Random Roasts Survived", price: "9,999+" },
-        { name: "Mandatory Bday Treat", price: "DUE NOW" }
-      ],
-      totalLabel: "FRIENDSHIP VALUE",
-      totalValue: "100% ICONIC",
-      footer: "NO REFUNDS · STUCK AS BESTIES FOREVER",
-      caption: "Keep the receipt — proof that you still owe a treat too."
+      caption: "Claiming only peaceful days & gentle wins for your 2027."
     },
     voucher: {
-      eyebrow: "SCRATCH TO REVEAL · REEL 04",
+      eyebrow: "SCRATCH TO REVEAL · REEL 03",
       foilLabel: "SCRATCH HERE",
-      foilSub: "Rub with your finger ✨",
-      badge: "OFFICIAL BIRTHDAY PASS",
-      prize: "1× FREE CHA + SNACKS TREAT",
-      terms: "On Nobel · Valid Anytime · No Expiry",
+      foilSub: "Rub gently with your finger ✨",
+      badge: "OFFICIAL BIRTHDAY TREAT PASS",
+      prize: "ANYTHING YOU WANT 🌸",
+      terms: "On Nobel · Your Pick · Valid Anytime · Zero Excuses",
       code: "PASS: LIMU-DEC29",
-      caption: "Rub the gold foil on the wall to unlock your treat pass!"
+      caption: "Rub the gold foil on the wall to unlock your open treat pass!"
     }
   },
 
-  // Secret 🌸 Easter Egg roasts (hidden blossom charm in the room!)
+  // Secret 🌸 Easter Egg messages (hidden blossom charm in the room!)
   lemonSecrets: [
-    "🌸 Secret #1 found! Certified #1 bestie since day one.",
-    "🌸 Secret #2: Nobel actually coded all of this instead of sleeping.",
-    "🌸 Secret #3: Ajker birthday treat skip korle lifetime roast guaranteed!",
-    "🌸 Secret #4: 2027 forecast for Limu — 100% wins, 0% unnecessary stress ✨"
+    "🌸 Secret #1: Certified heart-of-gold bestie since day one.",
+    "🌸 Secret #2: Overthinking ektu pause kore smile dao — ajke shudhu tomar din!",
+    "🌸 Secret #3: Nobel built this whole midnight room just for Dec 29.",
+    "🌸 Secret #4: 2027 wish for Limu — soft mornings, zero stress & big quiet wins ✨"
   ],
 
-  // Physical Cue-Card Stack from Nobel (strictly bestie / platonic vibe)
+  // 4 Short & Sweet Aesthetic Birthday Notes (Soft Banglish + English Mix)
   cards: [
     {
-      from: "NOTE 01 · FROM NOBEL",
-      title: "Hey Limu,",
-      body: "Normally ami shudhu roast ar random meme pathai — kintu ajke tomar birthday, tai amar torof theke ekta proper surprise toh banta hai."
+      from: "NOTE 01 · HEY LIMU 🌸",
+      title: "Happy Birthday, Bestie",
+      body: "Normally eto serious kotha bola hoy na, kintu ajke Dec 29 — tomar din. Tai amar torof theke ei choto midnight room-ta shudhu tomar jonno, Limu."
     },
     {
-      from: "NOTE 02 · BESTIE CHECK",
-      title: "Permanent Cha & Gossip Partner",
-      body: "Ek cup gorom cha ar tomar shathe ghontar por ghonta kotha — literally undefeated therapy. Never change this energy!"
+      from: "NOTE 02 · OVERTHINKING CHECK",
+      title: "Breathe Easy, You’re Doing Great",
+      body: "Jani tumi choto choto bishoy niye onek beshi overthink koro — kintu ekta kotha mone rekho, tumi joto bhabo tar cheye onek beshi strong ar wonderful ekjon manush."
     },
     {
-      from: "NOTE 03 · 2 AM ENERGY",
-      title: "Always There When It Counts",
-      body: "Raat 2tay random drama hok ba serious kotha — tumi always shobar age ready thako. Genuinely lucky to have a bestie like you, Limu."
+      from: "NOTE 03 · ALWAYS THERE",
+      title: "Grateful for Your Kind Heart",
+      body: "Nijer mathay jotoi tension thakuk, friend-der dorkar hole tumi shobar age pashe thako. Ei rare, genuine heart-ta kokhono harayona — genuinely lucky to have you as my bestie."
     },
     {
-      from: "NOTE 04 · ZERO FILTER",
-      title: "Chaos & Non-Stop Laughs",
-      body: "Unplanned hangouts, stupid inside jokes, ar non-stop hashi — tomar shathe thakle boring din-o iconic hoye jay."
-    },
-    {
-      from: "NOTE 05 · FOR 2027",
-      title: "Biggest Wins Loading",
-      body: "Wishing you peaceful mornings, zero unnecessary stress, ar 2027-e tomar shobcheye boro dreams shotti hok. Always rooting for you!"
-    },
-    {
-      from: "NOTE 06 · FINAL DEAL",
-      title: "Happy Birthday, Limu!",
-      body: "Jotoi roast kori, truth holo — you’re genuinely one of the best friends anyone could ask for. Ar ajker birthday treat kintu double lagbe! — Nobel"
+      from: "NOTE 04 · FOR 2027 🌸",
+      title: "Peaceful Days & Open Treat",
+      body: "2027-e tomar shob quiet dreams shotti hok, overthinking komuk, ar shudhu shanti ar hashi thakuk. Ar birthday treat hishebe ja khaite ichha kore, shob amar upor! — Nobel"
     }
   ],
 
