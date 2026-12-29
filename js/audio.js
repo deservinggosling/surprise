@@ -1,6 +1,6 @@
 /* ==========================================================================
-   js/audio.js — Physical Foley Synthesizer + Warm Birthday Soundtrack Engine
-   Supports custom MP3 via config.musicSrc OR built-in lush Rhodes/Celeste synth
+   js/audio.js — Physical Foley Synthesizer + Firework Acoustics + Midnight Rain
+   + Warm Rhodes/Celeste Birthday Soundtrack Engine (Supports optional MP3)
    ========================================================================== */
 
 window.RoomAudio = (() => {
@@ -21,7 +21,10 @@ window.RoomAudio = (() => {
   let stepIdx = 0;
   let vinylGain = null;
   let musicGain = null;
+  let rainGain = null;
+  let rainOn = false;
   let listeners = [];
+  let rainListeners = [];
 
   // Lush Rhodes + Celeste Happy Birthday arrangement (melody, beats, warm chord)
   const HBD_SCORE = [
@@ -58,6 +61,9 @@ window.RoomAudio = (() => {
   function emit() {
     listeners.forEach(fn => { try { fn({ playing, userPaused }); } catch (_) {} });
   }
+  function emitRain() {
+    rainListeners.forEach(fn => { try { fn({ rainOn }); } catch (_) {} });
+  }
 
   function ensureCtx() {
     if (!ctx) {
@@ -70,7 +76,7 @@ window.RoomAudio = (() => {
     }
     if (!sfxMaster) {
       sfxMaster = ctx.createGain();
-      sfxMaster.gain.value = 0.34;
+      sfxMaster.gain.value = 0.36;
       sfxMaster.connect(ctx.destination);
     }
     if (!musicGain) {
@@ -150,12 +156,12 @@ window.RoomAudio = (() => {
     s.start(t, buf ? 0 : Math.random() * 0.5);
     s.stop(t + dur + 0.05);
   }
-  function tone(t, dur, f0, f1, peak, out) {
+  function tone(t, dur, f0, f1, peak, out, type = 'sine') {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
-    o.type = 'sine';
+    o.type = type;
     o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     perc(g.gain, t, peak, 0.005, Math.max(0.01, dur - 0.005));
     wire(o, [g], out);
     o.start(t);
@@ -164,7 +170,7 @@ window.RoomAudio = (() => {
   function sweep(type, f0, f1, q, t, dur) {
     const b = filt(type, f0, q);
     b.frequency.setValueAtTime(f0, t);
-    b.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    b.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
     return b;
   }
 
@@ -205,6 +211,19 @@ window.RoomAudio = (() => {
     catch(t, o) {
       noise(t, 0.12, [filt('lowpass', 920, 0.7)], g => perc(g, t, 0.52, 0.02, 0.1), o);
     },
+    // Soft breath & wish smoke-dissolve whoosh
+    whoosh(t, o) {
+      noise(t, 0.62, [sweep('bandpass', 720, 260, 0.9, t, 0.62)], g => {
+        g.setValueAtTime(0.0001, t);
+        g.linearRampToValueAtTime(0.45, t + 0.12);
+        g.exponentialRampToValueAtTime(0.0001, t + 0.62);
+      }, o);
+      tone(t + 0.08, 0.52, 523.25, 783.99, 0.14, o, 'sine');
+    },
+    // Metallic foil scratch grain tick for Treat Voucher
+    scratch(t, o) {
+      noise(t, 0.055, [filt('bandpass', 3200 + Math.random() * 900, 2.2)], g => perc(g, t, 0.34, 0.005, 0.05), o);
+    },
     // Heavy theatre breaker relay clunk for the marquee peak
     clunk(t, o) {
       tone(t, 0.26, 56, 44, 1.0, o);
@@ -214,6 +233,33 @@ window.RoomAudio = (() => {
     pop(t, o) {
       [0, 0.095].forEach(d => {
         noise(t + d, 0.042, [filt('bandpass', 1020, 1)], g => perc(g, t + d, 0.9, 0.002, 0.038), o);
+      });
+    },
+    // Rising firework rocket whistle-up
+    whistle(t, o) {
+      const dur = 0.44;
+      noise(t, dur, [sweep('bandpass', 950, 2650, 5.2, t, dur)], g => {
+        g.setValueAtTime(0.0001, t);
+        g.linearRampToValueAtTime(0.24, t + 0.1);
+        g.exponentialRampToValueAtTime(0.0001, t + dur);
+      }, o);
+      tone(t, dur * 0.92, 680 + Math.random() * 160, 1850 + Math.random() * 320, 0.08, o, 'sine');
+    },
+    // Authentic rooftop firework explosion: deep sub-boom + shockwave + sparkling crackle!
+    boom(t, o) {
+      tone(t, 0.36, 118, 34, 0.92, o, 'sine');
+      noise(t, 0.38, [sweep('lowpass', 920, 210, 0.8, t, 0.38)], g => perc(g, t, 0.85, 0.006, 0.37), o);
+      // Delayed high glittering crackle sparks
+      const sparks = 5;
+      for (let i = 0; i < sparks; i++) {
+        const dt = 0.09 + i * 0.068 + Math.random() * 0.04;
+        noise(t + dt, 0.026, [filt('bandpass', 3600 + Math.random() * 1800, 2.6)], g => perc(g, t + dt, 0.28 + Math.random() * 0.18, 0.002, 0.024), o);
+      }
+    },
+    // Playful sparkling citrus chime for secret 🍋 Easter egg
+    lemon(t, o) {
+      [587.33, 739.99, 880.0, 1174.66].forEach((f, i) => {
+        tone(t + i * 0.065, 0.32, f, f * 1.005, 0.2, o, 'triangle');
       });
     },
     // Thick cardstock cue card falling through air
@@ -235,7 +281,7 @@ window.RoomAudio = (() => {
       out.gain.value = gain;
       out.connect(sfxMaster);
       SFX[name](c.currentTime + 0.005, out);
-      setTimeout(() => { try { out.disconnect(); } catch (_) {} }, 1700);
+      setTimeout(() => { try { out.disconnect(); } catch (_) {} }, 1800);
     } catch (_) {}
   }
 
@@ -302,6 +348,62 @@ window.RoomAudio = (() => {
     hp.connect(vinylGain);
     vinylGain.connect(c.destination);
     src.start();
+  }
+
+  /* ---- Cozy Procedural Midnight Rain-on-Window Bed (Pink-Filtered, Zero CPU) ---- */
+  function ensureRainBed() {
+    const c = ensureCtx();
+    if (!c || rainGain) return;
+    const len = c.sampleRate * 4;
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const ch = buf.getChannelData(0);
+    // Warm Paul Kellet pink-noise approximation for velvety window rain
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179;
+      b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.96900 * b2 + w * 0.1538520;
+      b3 = 0.86650 * b3 + w * 0.3104856;
+      b4 = 0.55000 * b4 + w * 0.5329522;
+      b5 = -0.7616 * b5 - w * 0.0168980;
+      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+      b6 = w * 0.115926;
+      // Occasional soft raindrop tap on glass
+      const drop = Math.random() < 0.00045 ? (Math.random() * 0.4 - 0.2) : 0;
+      ch[i] = Math.max(-1, Math.min(1, pink + drop));
+    }
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 780;
+    lp.Q.value = 0.5;
+    const hp = c.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 140;
+    rainGain = c.createGain();
+    rainGain.gain.value = 0;
+    src.connect(lp);
+    lp.connect(hp);
+    hp.connect(rainGain);
+    rainGain.connect(c.destination);
+    src.start();
+  }
+
+  function setRain(on, fadeSec = 0.7) {
+    unlock();
+    ensureRainBed();
+    rainOn = !!on;
+    if (rainGain && ctx) {
+      rainGain.gain.setTargetAtTime(rainOn ? 0.24 : 0, ctx.currentTime, Math.max(0.08, fadeSec / 3));
+    }
+    emitRain();
+  }
+
+  function toggleRain() {
+    setRain(!rainOn, 0.45);
   }
 
   function stepSynth() {
@@ -399,6 +501,10 @@ window.RoomAudio = (() => {
     duck,
     hush,
     toggle,
+    setRain,
+    toggleRain,
+    isRainOn: () => rainOn,
+    onRainChange: fn => rainListeners.push(fn),
     isPlaying: () => playing && !userPaused,
     onChange: fn => listeners.push(fn)
   };

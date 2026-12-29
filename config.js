@@ -49,28 +49,64 @@ window.BDAY_CONFIG = {
     playRecord: "Put the record on"
   },
 
-  // 35mm Carousel Slide Projector memories (swap with real photos anytime!)
-  slides: [
-    {
-      src: "assets/mem-01-chai.jpg",
-      caption: "Cha, endless gossip & the best unpaid therapy sessions."
+  // Scene 3 — 35mm Vintage Cinema Special Reel (Zero generic photos — 100% Limu!)
+  reel: {
+    openingTag: "NOW SHOWING · DEC 29 EDITION",
+    openingSub: "A Midnight Bestie Reel · Directed by Nobel",
+    certificate: {
+      eyebrow: "OFFICIAL BESTIE ARCHIVE · REEL 01",
+      title: "Certified Chaos & Unpaid Therapist",
+      awardee: "LIMU 🍋",
+      detail: "Awarded for surviving endless roasts, 2 AM rants, and turning every ordinary evening into a core memory.",
+      stamp: "VERIFIED BY NOBEL · 2026",
+      caption: "First up — your official lifetime bestie certification."
     },
-    {
-      src: "assets/mem-02-twilight.jpg",
-      caption: "Unplanned evening hangouts that always beat the big plans."
+    stats: {
+      eyebrow: "DIAGNOSTIC SHEET · REEL 02",
+      title: "Limu — Live Bestie Specs",
+      items: [
+        { label: "Cha & Gossip Stamina", value: "100%", pct: 100, color: "gold" },
+        { label: "2 AM Emergency Backup", value: "99.8%", pct: 99, color: "rose" },
+        { label: "Roast Survival Armor", value: "99.9%", pct: 99, color: "sky" },
+        { label: "Text Reply Speed", value: "??? (Mood)", pct: 46, color: "blink" }
+      ],
+      caption: "Scientifically accurate stats — zero lies detected."
     },
-    {
-      src: "assets/mem-03-analog.jpg",
-      caption: "Zero-filter laughs & inside jokes only we get."
+    receipt: {
+      eyebrow: "MEMORY RECEIPT · REEL 03",
+      store: "NOBEL & LIMU · BESTIE CO.",
+      meta: "DEC 29, 2026 · ORDER #1229 · MIDNIGHT",
+      items: [
+        { name: "Unplanned Cha Hangouts", price: "PRICELESS" },
+        { name: "2 AM Unpaid Therapy", price: "$0.00" },
+        { name: "Classified Inside Jokes", price: "∞" },
+        { name: "Random Roasts Survived", price: "9,999+" },
+        { name: "Mandatory Bday Treat", price: "DUE NOW" }
+      ],
+      totalLabel: "FRIENDSHIP VALUE",
+      totalValue: "100% ICONIC",
+      footer: "NO REFUNDS · STUCK AS BESTIES FOREVER",
+      caption: "Keep the receipt — proof that you still owe a treat too."
     },
-    {
-      src: "assets/mem-04-lanterns.jpg",
-      caption: "Here’s to every unforgettable chapter waiting for you in 2027."
+    voucher: {
+      eyebrow: "SCRATCH TO REVEAL · REEL 04",
+      foilLabel: "SCRATCH HERE",
+      foilSub: "Rub with your finger ✨",
+      badge: "OFFICIAL BIRTHDAY PASS",
+      prize: "1× FREE CHA + SNACKS TREAT",
+      terms: "On Nobel · Valid Anytime · No Expiry",
+      code: "PASS: LIMU-DEC29",
+      caption: "Rub the gold foil on the wall to unlock your treat pass!"
     }
-  ],
+  },
 
-  // Optional portrait shown on the "STARRING" opening projector slide
-  starringPortrait: "assets/hero-backdrop.jpg",
+  // Secret 🍋 Easter Egg roasts (hidden golden lemon in the room!)
+  lemonSecrets: [
+    "🍋 Secret #1 found! Certified #1 sour-sweet bestie since day one.",
+    "🍋 Secret #2: Nobel actually coded all of this instead of sleeping.",
+    "🍋 Secret #3: Ajker birthday treat skip korle lifetime roast guaranteed!",
+    "🍋 Secret #4: 2027 forecast for Limu — 100% wins, 0% unnecessary stress ✨"
+  ],
 
   // Physical Cue-Card Stack from Nobel (strictly bestie / platonic vibe)
   cards: [

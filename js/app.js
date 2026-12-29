@@ -109,12 +109,32 @@
   const dimmerEl = document.getElementById('dimmer');
   const chromeEl = document.getElementById('chrome');
   const slateEl = document.getElementById('slate');
+  const rainBtn = document.getElementById('rainToggle');
+  const rainLabel = document.getElementById('rainLabel');
   const musicBtn = document.getElementById('musicToggle');
   const musicLabel = document.getElementById('musicLabel');
+  const lemonBtn = document.getElementById('lemonEgg');
+  const toastEl = document.getElementById('toastEgg');
   const shotTable = document.getElementById('shotTable');
   const signSlot = document.getElementById('signSlot');
   const cakeSlot = document.getElementById('cakeSlot');
   const overlayEl = document.getElementById('overlay');
+
+  let voucherClaimed = false;
+  let toastTimer = 0;
+
+  function showToast(msg, ms = 4200) {
+    if (!toastEl) return;
+    clearTimeout(toastTimer);
+    stopAnims(toastEl);
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    anim(toastEl, [{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
+    toastTimer = setTimeout(() => {
+      anim(toastEl, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -6px' }], { duration: 260, easing: 'ease-in' })
+        .then(() => { toastEl.hidden = true; });
+    }, ms);
+  }
 
   const Room = {
     set(lv, ms = 1600) {
@@ -208,7 +228,7 @@
     login: 'VIP BACKSTAGE GATE',
     dark: 'INT. MIDNIGHT ROOM',
     record: '01 · THE RECORD',
-    projector: '02 · 35MM MEMORIES',
+    projector: '02 · 35MM SPECIAL REEL',
     cake: '03 · MAKE A WISH',
     peak: '04 · IN LIGHTS',
     card: '05 · FROM ' + (CFG.from || 'NOBEL').toUpperCase(),
@@ -286,7 +306,57 @@
     musicLabel.textContent = playing ? 'Music on' : 'Music off';
     document.documentElement.setAttribute('data-audio', playing ? 'on' : 'off');
   });
-  musicBtn.addEventListener('click', () => Audio.toggle());
+  musicBtn.addEventListener('click', () => { Audio.toggle(); haptic(10); });
+
+  Audio.onRainChange(({ rainOn }) => {
+    if (!rainBtn) return;
+    rainBtn.setAttribute('data-state', rainOn ? 'on' : 'off');
+    if (rainLabel) rainLabel.textContent = rainOn ? 'Rain on' : 'Rain';
+  });
+  if (rainBtn) {
+    rainBtn.addEventListener('click', () => { Audio.toggleRain(); haptic(10); });
+  }
+
+  // Hidden 🍋 Easter Egg Charm (4 rotating bestie roasts + golden burst!)
+  if (lemonBtn) {
+    let lemonIdx = 0;
+    lemonBtn.addEventListener('click', () => {
+      Audio.unlock();
+      Audio.sfx('lemon', 0.9);
+      haptic([14, 20, 14, 20, 28]);
+      lemonBtn.classList.add('is-awake');
+      const r = lemonBtn.getBoundingClientRect();
+      FX.lemonBurst(r.left + r.width / 2, r.top + r.height / 2);
+      const msgs = CFG.lemonSecrets && CFG.lemonSecrets.length
+        ? CFG.lemonSecrets
+        : ['🍋 Secret bestie charm unlocked!'];
+      showToast(msgs[lemonIdx % msgs.length], 4400);
+      lemonIdx++;
+    });
+  }
+
+  // Zero-Lag 3D Tilt / Mouse Parallax Depth (GPU transform only, skips idle)
+  (() => {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let lastX = 0, lastY = 0;
+    function applyParallax(px, py) {
+      const x = clamp(px, -1, 1);
+      const y = clamp(py, -1, 1);
+      if (Math.abs(x - lastX) < 0.025 && Math.abs(y - lastY) < 0.025) return;
+      lastX = x; lastY = y;
+      rootEl.style.setProperty('--px', x.toFixed(3));
+      rootEl.style.setProperty('--py', y.toFixed(3));
+    }
+    window.addEventListener('deviceorientation', e => {
+      if (e.gamma == null || e.beta == null) return;
+      applyParallax(e.gamma / 26, (e.beta - 45) / 28);
+    }, { passive: true });
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const w = window.innerWidth || 1, h = window.innerHeight || 1;
+      applyParallax((e.clientX / w - 0.5) * 2, (e.clientY / h - 0.5) * 2);
+    }, { passive: true });
+  })();
 
   /* ------------------------------------------------------------------------
      2B. SCENE 0 — VIP BACKSTAGE LOGIN GATE
@@ -414,6 +484,8 @@
         unlocked = false;
         fails = 0;
         setChrome('off');
+        if (lemonBtn) lemonBtn.hidden = true;
+        if (rainBtn) rainBtn.hidden = true;
         Room.cue('dark', 0);
         Room.place({ moon: { x: '18%', y: '10%', w: '46%', h: '22%' } });
         card.classList.remove('is-unlocked', 'is-shake');
@@ -528,7 +600,7 @@
       clearTimeout(hintTimer);
       Audio.unlock();
       Audio.sfx('click');
-      haptic(14);
+      haptic([18, 34, 22]);
 
       if (fromY > 4) {
         animateCord([[0, fromY, 'ease-out'], [0.5, -Math.min(9, fromY * 0.16), 'ease-in-out'], [0.78, 3, 'ease-out'], [1, 0]], 480);
@@ -539,6 +611,7 @@
       seqTimers.push(setTimeout(() => {
         Room.cue('warm', 1600);
         Room.flickerOn();
+        if (lemonBtn) lemonBtn.hidden = false;
       }, 140));
 
       seqTimers.push(setTimeout(() => {
@@ -556,13 +629,14 @@
       }, 2250));
     }
 
-    let pointerId = null, moved = false;
+    let pointerId = null, moved = false, latchTicked = false;
     cordBtn.addEventListener('pointerdown', e => {
       if (pulled) return;
       pointerId = e.pointerId;
       sy = e.clientY;
       dragY = 0;
       moved = false;
+      latchTicked = false;
       dragging = true;
       stopAnims(pullWrap);
       stopAnims(cordStr);
@@ -574,6 +648,7 @@
       if (!dragging || e.pointerId !== pointerId || pulled) return;
       const dy = e.clientY - sy;
       if (Math.abs(dy) > 6) moved = true;
+      if (dy >= 44 && !latchTicked) { latchTicked = true; haptic(8); }
       dragY = rubber(dy);
       holdPose(dragY);
     });
@@ -608,6 +683,7 @@
         clearTimeout(hintTimer);
         updateSlug();
         setChrome('off');
+        if (lemonBtn) lemonBtn.hidden = true;
         Room.cue('dark', 0);
         scriptBox.hidden = false;
         scriptBox.style.opacity = '1';
@@ -670,15 +746,16 @@
       if (!Audio.isPlaying()) {
         Audio.unlock();
         Audio.sfx('crackle');
-        haptic(14);
+        haptic([14, 22, 10]);
         Audio.duck(1, 200);
         Audio.startMusic(true);
         syncVisual(true);
-        recordDir.textContent = 'Vinyl spinning. Ready for the memories?';
-        startBtn.textContent = 'Start the projector →';
+        recordDir.textContent = 'Vinyl spinning. Ready for your 35mm reel?';
+        startBtn.textContent = 'Start the special reel →';
         skipBtn.hidden = true;
       } else {
         Audio.sfx('kachunk');
+        haptic(12);
         goScene('projector', { via: 'dip' });
       }
     }
@@ -698,13 +775,15 @@
       enter() {
         setChrome('on');
         musicBtn.hidden = false;
+        if (rainBtn) rainBtn.hidden = false;
+        if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('warm', 1000);
         const on = Audio.isPlaying();
         syncVisual(on);
         recordDir.textContent = on
-          ? 'Vinyl spinning. Ready for the memories?'
+          ? 'Vinyl spinning. Ready for your 35mm reel?'
           : 'Put the record on first — every birthday room needs a song.';
-        startBtn.textContent = on ? 'Start the projector →' : 'Put the record on';
+        startBtn.textContent = on ? 'Start the special reel →' : 'Put the record on';
         skipBtn.hidden = on;
       }
     };
@@ -745,49 +824,253 @@
         <path d="M22 72 h14 v3 h-14 Z M124 72 h14 v3 h-14 Z" fill="#0b0d19"/>`;
     }
 
-    const titleFrame = el('div', { class: 'proj-frame proj-frame--title' },
-      el('p', { class: 'label proj-star', text: 'STARRING' }),
-      CFG.starringPortrait ? el('img', { class: 'proj-portrait', src: CFG.starringPortrait, alt: CFG.name }) : null,
-      el('p', { class: 'proj-name', text: CFG.name }),
-      el('p', { class: 'proj-sub', text: `Presented by ${CFG.from} · ${CFG.dateLine}` })
+    const R = CFG.reel || {};
+    const cert = R.certificate || {};
+    const stats = R.stats || {};
+    const rec = R.receipt || {};
+    const vch = R.voucher || {};
+
+    // Slide 0: Opening 35mm Cinema Title Card (Zero generic photos!)
+    const titleFrame = el('div', { class: 'proj-frame proj-frame--reel' },
+      el('div', { class: 'reel-inner' },
+        el('p', { class: 'reel-eyebrow', text: R.openingTag || 'NOW SHOWING · DEC 29 EDITION' }),
+        el('div', { class: 'reel-crest', text: '🍋', 'aria-hidden': 'true' }),
+        el('p', { class: 'reel-big-name', text: CFG.name }),
+        el('p', { class: 'proj-sub', text: R.openingSub || `A Midnight Bestie Reel · Directed by ${CFG.from}` })
+      )
     );
 
-    const slots = [0, 1].map(() => {
-      const img = el('img', { class: 'proj-photo', alt: '' });
-      return { el: el('div', { class: 'proj-frame' }, img), img, src: '', ratio: 4 / 3 };
+    // Slide 1: Official Bestie Certificate
+    const CHA_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5v-5Z"/><path d="M16 11h2.2a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8 6c0-1.4 1.2-1.8 1.2-3M12 6c0-1.4 1.2-1.8 1.2-3"/></svg>';
+    const MOON_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z"/></svg>';
+    const certFrame = el('div', { class: 'proj-frame proj-frame--reel' },
+      el('div', { class: 'reel-inner' },
+        el('p', { class: 'reel-eyebrow', text: cert.eyebrow || 'OFFICIAL BESTIE ARCHIVE · REEL 01' }),
+        el('div', { class: 'reel-icons', html: CHA_ICON + '<span>✦</span>' + MOON_ICON, 'aria-hidden': 'true' }),
+        el('h3', { class: 'reel-title', text: cert.title || 'Certified Chaos & Unpaid Therapist' }),
+        el('span', { class: 'reel-awardee', text: cert.awardee || (CFG.name + ' 🍋') }),
+        el('p', { class: 'reel-copy', text: cert.detail || '' }),
+        el('span', { class: 'reel-stamp', text: cert.stamp || `VERIFIED BY ${CFG.from.toUpperCase()}` })
+      )
+    );
+
+    // Slide 2: Live Animated Blueprint Stats
+    const statRows = (stats.items || []).map((it, idx) => el('div', { class: 'stat-row' },
+      el('div', { class: 'stat-meta' },
+        el('span', { text: it.label }),
+        el('span', { class: 'stat-val', text: it.value })
+      ),
+      el('div', { class: 'stat-track' },
+        el('div', {
+          class: 'stat-fill stat-fill--' + (it.color || 'gold'),
+          style: { '--pct': (clamp(it.pct || 80, 8, 100) / 100).toFixed(2), '--sd': (idx * 130) + 'ms' }
+        })
+      )
+    ));
+    const statsFrame = el('div', { class: 'proj-frame proj-frame--reel proj-frame--stats' },
+      el('div', { class: 'reel-inner' },
+        el('p', { class: 'reel-eyebrow', text: stats.eyebrow || 'DIAGNOSTIC SHEET · REEL 02' }),
+        el('h3', { class: 'reel-title', text: stats.title || `${CFG.name} — Live Bestie Specs` }),
+        el('div', { class: 'stats-list' }, statRows)
+      )
+    );
+
+    // Slide 3: Printed Thermal Memory Receipt
+    const BARCODE = (() => {
+      const bars = [2, 1, 3, 1, 2, 2, 1, 3, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2, 1, 2, 3, 1, 2, 1, 1, 3, 2, 2, 1];
+      let x = 2, out = '';
+      bars.forEach((w, i) => {
+        if (i % 2 === 0) out += `<rect x="${x}" y="0" width="${w * 2}" height="18" fill="#1B1720"/>`;
+        x += w * 2 + 1.5;
+      });
+      return `<svg class="receipt-barcode" viewBox="0 0 ${Math.ceil(x + 2)} 18" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+    })();
+    const receiptFrame = el('div', { class: 'proj-frame proj-frame--reel' },
+      el('div', { class: 'reel-inner' },
+        el('div', { class: 'receipt-paper' },
+          el('div', { class: 'receipt-head' },
+            el('div', { class: 'receipt-store', text: rec.store || `${CFG.from.toUpperCase()} & ${CFG.name.toUpperCase()}` }),
+            el('div', { class: 'receipt-meta', text: rec.meta || CFG.dateLine })
+          ),
+          el('div', { class: 'receipt-rows' },
+            (rec.items || []).map(it => el('div', { class: 'receipt-row' },
+              el('span', { text: it.name }),
+              el('b', { text: it.price })
+            ))
+          ),
+          el('div', { class: 'receipt-total' },
+            el('span', { text: rec.totalLabel || 'TOTAL' }),
+            el('span', { text: rec.totalValue || 'PRICELESS' })
+          ),
+          el('div', { html: BARCODE }),
+          el('div', { class: 'receipt-foot', text: rec.footer || 'STUCK AS BESTIES FOREVER' })
+        )
+      )
+    );
+
+    // Slide 4: Interactive Scratch-to-Reveal Birthday Treat Voucher
+    const foilCanvas = el('canvas', { class: 'voucher-foil', 'aria-label': 'Scratch gold foil to reveal voucher' });
+    const revealBtn = el('button', { type: 'button', class: 'ghost voucher-reveal-btn', text: 'Tap to scratch cleanly ✨' });
+    const ticketEl = el('div', { class: 'voucher-ticket' },
+      el('span', { class: 'voucher-badge', text: vch.badge || 'OFFICIAL BIRTHDAY PASS' }),
+      el('div', { class: 'voucher-prize', text: vch.prize || '1× FREE CHA + SNACKS TREAT' }),
+      el('div', { class: 'voucher-terms', text: vch.terms || `On ${CFG.from} · Valid Anytime` }),
+      el('span', { class: 'voucher-code', text: vch.code || 'PASS: LIMU-DEC29' }),
+      foilCanvas
+    );
+    const voucherFrame = el('div', { class: 'proj-frame proj-frame--reel proj-frame--voucher' },
+      el('div', { class: 'reel-inner' },
+        el('p', { class: 'reel-eyebrow', text: vch.eyebrow || 'SCRATCH TO REVEAL · REEL 04' }),
+        ticketEl,
+        revealBtn
+      )
+    );
+
+    // Lightweight Scratch Foil Engine (0 getImageData calls — uses 10x5 coverage grid!)
+    const GCOLS = 10, GROWS = 5;
+    let scratchGrid = new Uint8Array(GCOLS * GROWS);
+    let scratchCount = 0;
+    let foilW = 280, foilH = 128, foilCtx = null;
+    let scratching = false, lastScratchSfx = 0;
+
+    function paintFoil() {
+      const r = ticketEl.getBoundingClientRect();
+      foilW = Math.max(200, Math.round(r.width || 280));
+      foilH = Math.max(100, Math.round(r.height || 128));
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      foilCanvas.width = Math.round(foilW * dpr);
+      foilCanvas.height = Math.round(foilH * dpr);
+      foilCtx = foilCanvas.getContext('2d');
+      foilCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      foilCtx.globalCompositeOperation = 'source-over';
+      const grd = foilCtx.createLinearGradient(0, 0, foilW, foilH);
+      grd.addColorStop(0, '#CFA052');
+      grd.addColorStop(0.35, '#F5D58E');
+      grd.addColorStop(0.65, '#C49042');
+      grd.addColorStop(1, '#EBC475');
+      foilCtx.fillStyle = grd;
+      foilCtx.fillRect(0, 0, foilW, foilH);
+      // Subtle metallic diagonal sheen stripes
+      foilCtx.strokeStyle = 'rgba(255, 248, 224, 0.22)';
+      foilCtx.lineWidth = 2;
+      for (let x = -foilH; x < foilW + foilH; x += 14) {
+        foilCtx.beginPath(); foilCtx.moveTo(x, 0); foilCtx.lineTo(x + foilH, foilH); foilCtx.stroke();
+      }
+      foilCtx.fillStyle = '#2A1D12';
+      foilCtx.textAlign = 'center';
+      foilCtx.textBaseline = 'middle';
+      foilCtx.font = '700 15px "Courier Prime", monospace';
+      foilCtx.fillText(vch.foilLabel || 'SCRATCH HERE', foilW / 2, foilH / 2 - 9);
+      foilCtx.font = 'italic 400 11.5px "Courier Prime", monospace';
+      foilCtx.fillText(vch.foilSub || 'Rub with your finger ✨', foilW / 2, foilH / 2 + 12);
+      scratchGrid = new Uint8Array(GCOLS * GROWS);
+      scratchCount = 0;
+      if (voucherClaimed) {
+        foilCanvas.classList.add('is-clear');
+        revealBtn.hidden = true;
+      } else {
+        foilCanvas.classList.remove('is-clear');
+        revealBtn.hidden = false;
+      }
+    }
+
+    function revealVoucher() {
+      if (voucherClaimed) return;
+      voucherClaimed = true;
+      scratching = false;
+      foilCanvas.classList.add('is-clear');
+      revealBtn.hidden = true;
+      Audio.fanfare();
+      haptic([16, 28, 22]);
+      const r = ticketEl.getBoundingClientRect();
+      FX.sparks(r.left + r.width / 2, r.top + r.height / 2, 24);
+      capEl.textContent = 'Unlocked! Saved inside your final keepsake PNG too.';
+      showFade(capEl, false);
+    }
+
+    function scratchAt(clientX, clientY) {
+      if (!foilCtx || voucherClaimed) return;
+      const r = foilCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const x = ((clientX - r.left) / r.width) * foilW;
+      const y = ((clientY - r.top) / r.height) * foilH;
+      foilCtx.globalCompositeOperation = 'destination-out';
+      foilCtx.beginPath();
+      foilCtx.arc(x, y, 22, 0, Math.PI * 2);
+      foilCtx.fill();
+
+      const gx = clamp(Math.floor((x / foilW) * GCOLS), 0, GCOLS - 1);
+      const gy = clamp(Math.floor((y / foilH) * GROWS), 0, GROWS - 1);
+      for (let ox = -1; ox <= 1; ox++) {
+        for (let oy = -1; oy <= 1; oy++) {
+          const nx = gx + ox, ny = gy + oy;
+          if (nx < 0 || nx >= GCOLS || ny < 0 || ny >= GROWS) continue;
+          const idx = ny * GCOLS + nx;
+          if (!scratchGrid[idx]) { scratchGrid[idx] = 1; scratchCount++; }
+        }
+      }
+      const now = performance.now();
+      if (now - lastScratchSfx > 75) {
+        lastScratchSfx = now;
+        Audio.sfx('scratch', 0.5);
+        haptic(6);
+      }
+      if (scratchCount >= Math.round(GCOLS * GROWS * 0.44)) revealVoucher();
+    }
+
+    foilCanvas.addEventListener('pointerdown', e => {
+      if (voucherClaimed) return;
+      e.stopPropagation();
+      Audio.unlock();
+      scratching = true;
+      try { foilCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      scratchAt(e.clientX, e.clientY);
     });
+    foilCanvas.addEventListener('pointermove', e => {
+      if (!scratching || voucherClaimed) return;
+      e.stopPropagation();
+      scratchAt(e.clientX, e.clientY);
+    });
+    const endScratch = () => { scratching = false; };
+    foilCanvas.addEventListener('pointerup', endScratch);
+    foilCanvas.addEventListener('pointercancel', endScratch);
+    revealBtn.addEventListener('click', e => { e.stopPropagation(); Audio.unlock(); revealVoucher(); });
+
+    const reelFrames = [
+      { el: titleFrame, caption: '' },
+      { el: certFrame, caption: cert.caption || 'First up — your official lifetime bestie certification.' },
+      { el: statsFrame, caption: stats.caption || 'Scientifically accurate stats — zero lies detected.' },
+      { el: receiptFrame, caption: rec.caption || 'Keep the receipt — proof you owe a birthday treat too.' },
+      { el: voucherFrame, caption: vch.caption || 'Rub the gold foil on the wall to unlock your treat pass!', interactive: true }
+    ];
+    const TOTAL_REELS = reelFrames.length - 1; // 4 slides after opening title card
 
     const beamEl = el('div', { class: 'proj-beam' });
-    const hitEl = el('div', { class: 'proj-hit', title: 'Tap or swipe for next photo' });
+    const hitEl = el('div', { class: 'proj-hit', title: 'Tap or swipe for next slide' });
     const machineEl = svgEl('svg', { class: 'proj-machine', viewBox: '0 0 160 80', 'aria-hidden': 'true' });
     machineEl.innerHTML = machineSvg();
     const lensNodes = Array.from(machineEl.querySelectorAll('.proj-lens'));
 
-    const wallEl = el('div', { class: 'proj-wall' }, beamEl, titleFrame, slots[0].el, slots[1].el, hitEl, machineEl);
+    const wallEl = el('div', { class: 'proj-wall' }, beamEl, titleFrame, certFrame, statsFrame, receiptFrame, voucherFrame, hitEl, machineEl);
     root.appendChild(wallEl);
 
     const capEl = el('p', { class: 'caption', hidden: true });
     const counterEl = el('p', { class: 'counter', hidden: true });
-    const nextBtn = el('button', { type: 'button', class: 'tape', text: 'First photo →' });
+    const nextBtn = el('button', { type: 'button', class: 'tape', text: 'Start the reel →' });
     const backBtn = el('button', { type: 'button', class: 'ghost', text: '← Back', hidden: true });
     const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Skip to cake', hidden: true });
     dock.append(capEl, counterEl, el('div', { class: 'dock__row' }, nextBtn, backBtn, skipBtn));
 
-    // Preload natural image aspect ratios so portrait & landscape frames NEVER crop!
-    const slides = (CFG.slides || []).map(s => ({ ...s, ratio: 4 / 3 }));
-    slides.forEach(s => {
-      const im = new Image();
-      im.onload = () => {
-        if (im.naturalWidth && im.naturalHeight) s.ratio = clamp(im.naturalWidth / im.naturalHeight, 9 / 16, 21 / 9);
-      };
-      im.src = s.src;
-    });
-
-    let k = 0; // 0 = title card, 1..N = slides
+    let k = 0; // 0 = title card, 1..4 = special reel slides
     let shown = titleFrame;
     let changing = false;
     let geo = null;
     let dustHandles = [];
+
+    function frameRatio() {
+      const W = window.innerWidth || 390;
+      return W < 600 ? 1.06 : 4 / 3;
+    }
 
     function stopDust() {
       dustHandles.forEach(h => h.stop(250));
@@ -810,20 +1093,19 @@
       wallEl.style.setProperty('--proj-dock', dockH + 'px');
       const r = wallEl.getBoundingClientRect();
       const Ww = Math.max(160, r.width), Hw = Math.max(180, r.height);
-      const beamLen = Math.round(clamp(Hw * 0.17, 50, 108));
-      const mw = Math.round(clamp(Math.min(W * 0.27, Hw * 0.28), 72, 148));
+      const beamLen = Math.round(clamp(Hw * 0.14, 44, 98));
+      const mw = Math.round(clamp(Math.min(W * 0.25, Hw * 0.26), 68, 144));
       const mh = mw / 2;
-      const maxW = W >= 1024 ? Math.min(Ww, 900, W * 0.68) : Ww;
+      const maxW = W >= 1024 ? Math.min(Ww, 840, W * 0.66) : Ww;
       const below = mh * (1 - 9 / 80);
-      const maxH = Math.min(Hw - beamLen - below, H * (W < 600 ? 0.46 : 0.56));
+      const maxH = Math.min(Hw - beamLen - below, H * (W < 600 ? 0.50 : 0.56));
 
-      let hmax = Math.min(maxW / (4 / 3), maxH);
-      slides.forEach(s => { hmax = Math.max(hmax, Math.min(maxW / s.ratio, maxH)); });
-
+      const ratio = frameRatio();
+      const hmax = Math.min(maxW / ratio, maxH);
       const top0 = Math.max(0, (Hw - hmax - beamLen - below) / 2);
       const cy = top0 + hmax / 2;
       const lensY = top0 + hmax + beamLen;
-      geo = { Ww, Hw, left: r.left, top: r.top, maxW, cy, lensY, mw, mh, hcap: Math.min(maxH, 2 * cy, 2 * (lensY - 46 - cy)) };
+      geo = { Ww, Hw, left: r.left, top: r.top, maxW, cy, lensY, mw, mh, hcap: Math.min(maxH, 2 * cy, 2 * (lensY - 40 - cy)) };
       machineEl.style.width = mw + 'px';
       machineEl.style.top = Math.round(lensY - mh * (9 / 80)) + 'px';
     }
@@ -857,21 +1139,24 @@
     }
 
     function syncControls() {
-      const N = slides.length;
+      const item = reelFrames[k];
+      hitEl.style.pointerEvents = item && item.interactive ? 'none' : 'auto';
       if (k === 0) {
         capEl.hidden = true;
         counterEl.hidden = true;
-        nextBtn.textContent = 'First photo →';
+        nextBtn.textContent = 'Start the reel →';
         backBtn.hidden = true;
         skipBtn.hidden = true;
       } else {
-        capEl.textContent = slides[k - 1].caption;
+        capEl.textContent = (k === TOTAL_REELS && voucherClaimed)
+          ? 'Unlocked! Saved inside your final keepsake PNG too.'
+          : item.caption;
         showFade(capEl, true);
-        counterEl.innerHTML = `PHOTO <b>${k}</b> / ${N}`;
+        counterEl.innerHTML = `REEL <b>${k}</b> / ${TOTAL_REELS}`;
         counterEl.hidden = false;
-        nextBtn.textContent = k < N ? 'Next photo →' : 'Bring out the cake →';
+        nextBtn.textContent = k < TOTAL_REELS ? 'Next reel →' : 'Bring out the cake →';
         backBtn.hidden = false;
-        skipBtn.hidden = !(N >= 3 && k < N);
+        skipBtn.hidden = k >= TOTAL_REELS;
       }
     }
 
@@ -879,50 +1164,41 @@
       if (changing) return;
       const to = k + delta;
       if (to < 0) return;
-      if (to > slides.length) {
+      if (to > TOTAL_REELS) {
         goScene('cake', { via: 'dip' });
         return;
       }
       changing = true;
       Audio.sfx('kachunk');
+      haptic(12);
       const old = shown;
       old.style.opacity = '0';
+      if (old === statsFrame) statsFrame.classList.remove('is-live');
       setLamp(0.55);
 
-      const finishSwap = (frame, ratio) => {
-        setTimeout(() => {
-          if (currentScene !== 'projector') { changing = false; return; }
-          k = to;
-          placeFrame(frame, ratio);
-          frame.style.opacity = '1';
-          setLamp(1);
-          shown = frame;
-          syncControls();
-          startDust();
-          changing = false;
-        }, 150);
-      };
-
-      if (to === 0) {
-        finishSwap(titleFrame, 4 / 3);
-      } else {
-        const s = slides[to - 1];
-        const slot = slots.find(sl => sl.el !== shown) || slots[0];
-        slot.src = s.src;
-        slot.img.src = s.src;
-        slot.img.alt = s.caption || '';
-        const dec = slot.img.decode ? slot.img.decode().catch(() => {}) : Promise.resolve();
-        Promise.race([dec, new Promise(r => setTimeout(r, 450))]).then(() => {
-          if (slot.img.naturalWidth && slot.img.naturalHeight) {
-            s.ratio = clamp(slot.img.naturalWidth / slot.img.naturalHeight, 9 / 16, 21 / 9);
-          }
-          slot.ratio = s.ratio;
-          finishSwap(slot.el, s.ratio);
-        });
-      }
+      const target = reelFrames[to].el;
+      setTimeout(() => {
+        if (currentScene !== 'projector') { changing = false; return; }
+        k = to;
+        placeFrame(target, frameRatio());
+        target.style.opacity = '1';
+        setLamp(1);
+        shown = target;
+        syncControls();
+        startDust();
+        if (target === statsFrame) {
+          void statsFrame.offsetWidth;
+          statsFrame.classList.add('is-live');
+        }
+        if (target === voucherFrame) {
+          void voucherFrame.offsetWidth;
+          paintFoil();
+        }
+        changing = false;
+      }, 150);
     }
 
-    // Swipe & tap on projection wall
+    // Swipe & tap on projection wall (automatically bypassed on Scratch Voucher slide)
     let sx = 0, swiping = false;
     hitEl.addEventListener('pointerdown', e => { sx = e.clientX; swiping = true; });
     hitEl.addEventListener('pointerup', e => {
@@ -944,14 +1220,16 @@
         changing = false;
         shown = titleFrame;
         setChrome('on');
+        if (rainBtn) rainBtn.hidden = false;
+        if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('house', 1100);
-        titleFrame.style.opacity = '0';
-        slots.forEach(s => { s.el.style.opacity = '0'; });
+        reelFrames.forEach(rf => { rf.el.style.opacity = '0'; });
+        statsFrame.classList.remove('is-live');
         setLamp(0);
         syncControls();
         setTimeout(() => {
           layoutWall();
-          placeFrame(titleFrame, 4 / 3);
+          placeFrame(titleFrame, frameRatio());
           setTimeout(() => setLamp(1), 220);
           setTimeout(() => {
             titleFrame.style.opacity = '1';
@@ -959,12 +1237,15 @@
           }, 480);
         }, 40);
       },
-      exit() { stopDust(); },
+      exit() {
+        stopDust();
+        statsFrame.classList.remove('is-live');
+      },
       resize() {
         if (currentScene !== 'projector') return;
         layoutWall();
-        const ratio = k === 0 ? 4 / 3 : slides[k - 1].ratio;
-        placeFrame(shown, ratio);
+        placeFrame(shown, frameRatio());
+        if (shown === voucherFrame && !voucherClaimed) paintFoil();
         startDust();
       }
     };
@@ -1105,6 +1386,14 @@
     const lineEl = el('p', { class: 'direction', text: 'First, strike a match to light your candles.', hidden: true });
     const counterEl = el('p', { class: 'counter', hidden: true });
     const wishEl = el('p', { class: 'line', text: 'Close your eyes. Make a wish.', hidden: true });
+    const wishInput = el('input', {
+      type: 'text',
+      class: 'cake-wish-input',
+      maxlength: 80,
+      placeholder: 'Type a secret 2027 wish (optional — vanishes in smoke)…',
+      autocomplete: 'off'
+    });
+    const wishBox = el('div', { class: 'cake-wishbox', hidden: true }, wishInput);
     const strikeBtn = el('button', { type: 'button', class: 'tape', text: 'Strike a match', hidden: true });
     const lightAllBtn = el('button', { type: 'button', class: 'tape', text: 'Light all candles', hidden: true });
     const holdBtn = el('button', { type: 'button', class: 'tape tape--hold', text: 'Hold to blow out', hidden: true });
@@ -1112,7 +1401,7 @@
     const micBtn = el('button', { type: 'button', class: 'ghost', text: 'Or blow into your mic', hidden: true });
     const micStatus = el('p', { class: 'note', hidden: true });
     const micSlot = el('div', { class: 'cake-micslot', hidden: true }, micBtn, micStatus);
-    dock.append(lineEl, counterEl, wishEl, strikeBtn, lightAllBtn, holdSlot, micSlot);
+    dock.append(lineEl, counterEl, wishEl, wishBox, strikeBtn, lightAllBtn, holdSlot, micSlot);
 
     // Build candles: either age digit candles (if CFG.age is set) or classic twisted striped candles
     const digitsStr = CFG.age && /^\d{1,3}$/.test(String(CFG.age).trim()) ? String(CFG.age).trim() : null;
@@ -1283,7 +1572,7 @@
       if (struck || blown) return;
       struck = true;
       Audio.sfx('strike');
-      haptic(15);
+      haptic([12, 18, 16]);
       mbEl.classList.add('is-spent');
       const p = headAt();
       FX.sparks(p.x, p.y - 3, 18);
@@ -1390,8 +1679,10 @@
       setShotState('pushed', false);
       setChrome('dim');
       Audio.hush(2400);
-      wishEl.textContent = 'Close your eyes. Make a wish.';
+      wishEl.textContent = 'Close your eyes. Make a secret 2027 wish.';
       showFade(wishEl, true);
+      wishInput.value = '';
+      wishBox.hidden = true;
       holdSlot.hidden = false;
       holdBtn.hidden = true;
       micSlot.hidden = false;
@@ -1400,12 +1691,13 @@
 
       wishTimers.push(setTimeout(() => {
         if (blown) return;
+        showFade(wishBox, true);
         showFade(holdBtn, true);
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           micBtn.textContent = 'Or blow into your mic';
           showFade(micBtn, true);
         }
-      }, 1750));
+      }, 1500));
     }
 
     function stopMic() {
@@ -1424,6 +1716,26 @@
       kHold = 0;
       holdBtn.style.setProperty('--hold', '0');
 
+      const typedWish = wishInput.value.trim();
+      wishInput.blur();
+      wishBox.hidden = true;
+      Audio.sfx('whoosh', 0.72);
+      haptic([20, 30, 16]);
+
+      const midC = cands[Math.floor(cands.length / 2)] || cands[0];
+      const mw = wickAt(midC);
+      FX.wishEmbers(mw.x, mw.y - 8, typedWish ? 30 : 14);
+      if (typedWish) {
+        const fl = el('p', { class: 'wish-float', text: `“${typedWish}”`, style: { top: Math.max(80, Math.round(mw.y - 34)) + 'px' } });
+        document.body.appendChild(fl);
+        anim(fl, [
+          { opacity: 0, translate: '0 8px', scale: '0.96' },
+          { opacity: 1, translate: '0 -18px', scale: '1', offset: 0.22 },
+          { opacity: 0.72, translate: '0 -74px', scale: '1.03', offset: 0.65 },
+          { opacity: 0, translate: '0 -128px', scale: '1.08' }
+        ], { duration: 1950, easing: 'cubic-bezier(0.22,0.8,0.24,1)' }).then(() => fl.remove());
+      }
+
       const step = 62;
       cands.forEach((c, j) => {
         setTimeout(() => {
@@ -1440,7 +1752,7 @@
         nLit = 0;
         wishTime = new Date();
         goScene('peak', { via: 'cut' });
-      }, (N - 1) * step + 130);
+      }, (N - 1) * step + (typedWish ? 760 : 140));
     }
 
     // Matchbox swipe or tap
@@ -1504,13 +1816,15 @@
     carryEl.addEventListener('pointercancel', endCarry);
 
     // Hold-to-blow tape
-    let holdActive = false;
+    let holdActive = false, holdPulseStage = 0;
     function stepHold(ts) {
       if (!holdActive || blown) return;
       const p = clamp((ts - holdStart) / 1150, 0, 1);
       kHold = p;
       holdBtn.style.setProperty('--hold', p.toFixed(3));
       applyLean();
+      if (p >= 0.35 && holdPulseStage < 1) { holdPulseStage = 1; haptic(7); }
+      else if (p >= 0.7 && holdPulseStage < 2) { holdPulseStage = 2; haptic(9); }
       if (p >= 1) { holdActive = false; blowOut(); return; }
       holdRaf = requestAnimationFrame(stepHold);
     }
@@ -1518,6 +1832,7 @@
       if (blown) return;
       e.preventDefault();
       holdActive = true;
+      holdPulseStage = 0;
       holdStart = performance.now();
       try { holdBtn.setPointerCapture(e.pointerId); } catch (_) {}
       cancelAnimationFrame(holdRaf);
@@ -1589,7 +1904,8 @@
       kHold = 0; kMic = 0;
       holdBtn.style.setProperty('--hold', '0');
       queue = []; lightingCur = -1;
-      [lineEl, counterEl, wishEl, strikeBtn, lightAllBtn, holdSlot, holdBtn, micSlot, micBtn, micStatus].forEach(n => { n.hidden = true; });
+      [lineEl, counterEl, wishEl, wishBox, strikeBtn, lightAllBtn, holdSlot, holdBtn, micSlot, micBtn, micStatus].forEach(n => { n.hidden = true; });
+      wishInput.value = '';
       carryEl.hidden = true;
       lightAllBtn.disabled = false;
 
@@ -1845,6 +2161,7 @@
 
         // 1. PITCH BLACK SUSPENSE! (Uses pre-built marquee — ZERO freeze!)
         setChrome('off');
+        if (lemonBtn) lemonBtn.hidden = true;
         Room.cue('black', 0);
         setShotState('normal', true);
         ensureBuilt(false);
@@ -1864,7 +2181,7 @@
           Audio.fanfare();
           Audio.duck(1, 500);
           Audio.startMusic(false);
-          haptic([30, 40, 70]);
+          haptic([35, 45, 75]);
           Room.cue('sign', 1250);
           positionTitle();
           updateLightAndKeepOut();
@@ -1884,7 +2201,10 @@
               Audio.sfx('pop');
               for (let i = 0; i < 3; i++) {
                 peakTimers.push(setTimeout(() => {
-                  if (currentScene === 'peak') FX.firework();
+                  if (currentScene === 'peak') {
+                    FX.firework();
+                    Audio.sfx('boom', 0.42);
+                  }
                 }, 260 + i * 420));
               }
             }, 340));
@@ -1901,6 +2221,7 @@
               settled = true;
               signBtn.disabled = false;
               setChrome('dim');
+              if (lemonBtn) lemonBtn.hidden = false;
               showFade(openCardsBtn, true);
             }, 1350));
           });
@@ -1948,6 +2269,7 @@
       const statusEl = el('p', { class: 'note', hidden: true });
       const previewImg = el('img', { class: 'letter-image', alt: 'Birthday notes keepsake', hidden: true });
 
+      const vch = (CFG.reel && CFG.reel.voucher) || {};
       const sheet = el('div', { class: 'letter-sheet' },
         W.map(c => el('div', { class: 'letter-entry' },
           el('div', { class: 'letter-entry__from', text: c.from }),
@@ -1955,7 +2277,12 @@
           el('p', { class: 'letter-entry__body', text: c.body })
         )),
         el('p', { class: 'letter-signoff', text: CFG.letterSignoff }),
-        el('p', { class: 'letter-stamp', text: `${CFG.dateLine} · Wish made at ${fmtTime(wishTime)}` })
+        el('p', { class: 'letter-stamp', text: `${CFG.dateLine} · Wish made at ${fmtTime(wishTime)}` }),
+        el('div', { class: 'letter-voucher' },
+          el('div', { class: 'letter-voucher__tag', text: (vch.badge || 'OFFICIAL BIRTHDAY PASS') + (voucherClaimed ? ' · ✓ UNLOCKED' : '') }),
+          el('div', { class: 'letter-voucher__prize', text: vch.prize || '1× FREE CHA + SNACKS TREAT' }),
+          el('div', { class: 'letter-voucher__meta', text: `${vch.terms || 'On Nobel · Valid Anytime'} · ${vch.code || 'PASS: LIMU-DEC29'}` })
+        )
       );
 
       const page = el('div', { class: 'letter-page' },
@@ -2008,7 +2335,8 @@
 
       let H = 110;
       blocks.forEach(b => { H += b.gap + b.lines.length * b.lh; });
-      H += 110;
+      const VOUCHER_H = 220;
+      H += 68 + VOUCHER_H + 100;
 
       cv.width = WIDTH;
       cv.height = Math.min(12000, Math.ceil(H));
@@ -2027,6 +2355,29 @@
         cx.fillStyle = b.color;
         b.lines.forEach(ln => { cx.fillText(ln, PAD, y); y += b.lh; });
       });
+
+      // Official Birthday Treat Voucher Ticket Stamp Box at bottom of Keepsake PNG
+      const vch = (CFG.reel && CFG.reel.voucher) || {};
+      const vx = PAD, vy = y + 60, vw = inner, vh = VOUCHER_H;
+      cx.save();
+      cx.fillStyle = 'rgba(232, 87, 123, 0.09)';
+      cx.fillRect(vx, vy, vw, vh);
+      cx.strokeStyle = '#C73E63';
+      cx.lineWidth = 4;
+      cx.setLineDash([14, 10]);
+      cx.strokeRect(vx, vy, vw, vh);
+      cx.setLineDash([]);
+      cx.textAlign = 'center';
+      cx.font = '700 24px "Courier Prime", monospace';
+      cx.fillStyle = '#B83355';
+      cx.fillText((vch.badge || 'OFFICIAL BIRTHDAY PASS') + (voucherClaimed ? ' · ✓ UNLOCKED' : ''), WIDTH / 2, vy + 30);
+      cx.font = '700 42px "Shantell Sans", sans-serif';
+      cx.fillStyle = '#1B1720';
+      cx.fillText(vch.prize || '1× FREE CHA + SNACKS TREAT', WIDTH / 2, vy + 82);
+      cx.font = 'italic 400 25px "Courier Prime", monospace';
+      cx.fillStyle = '#5c5266';
+      cx.fillText(`${vch.terms || 'On Nobel · Valid Anytime'} · ${vch.code || 'PASS: LIMU-DEC29'}`, WIDTH / 2, vy + 150);
+      cx.restore();
 
       const dataUrl = cv.toDataURL('image/png');
       try {
@@ -2197,6 +2548,8 @@
       enter() {
         k = 1;
         setChrome('on');
+        if (rainBtn) rainBtn.hidden = false;
+        if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('spot', 900);
         Audio.duck(0.45, 1000);
         deck.classList.add('card-instant');
@@ -2244,7 +2597,7 @@
       <path d="M54 71 C56 62 58 62 60 71 C62 62 64 62 66 71" class="curtain-filament" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </g>`;
 
-    const skyHit = el('div', { style: { position: 'absolute', inset: '0', pointerEvents: 'auto', cursor: 'pointer' }, title: 'Tap sky for fireworks' });
+    const skyHit = el('div', { style: { position: 'absolute', inset: '0', pointerEvents: 'auto', cursor: 'pointer', touchAction: 'none' }, title: 'Tap or swipe up for fireworks' });
     const lampEl = svgEl('svg', { class: 'curtain-lamp', viewBox: '0 0 120 300', 'aria-hidden': 'true' });
     lampEl.innerHTML = LAMP_SVG;
     root.append(skyHit, lampEl);
@@ -2252,7 +2605,7 @@
     const lBulb = lampEl.querySelector('.curtain-bulb');
     const lLit = lampEl.querySelector('.curtain-lit');
 
-    const dirEl = el('p', { class: 'direction curtain-wait', text: 'One light stays on — tap the sky for fireworks.' });
+    const dirEl = el('p', { class: 'direction curtain-wait', text: 'One light stays on — tap or swipe up for fireworks.' });
     const titleEl = el('h2', { class: 'display display--curtain curtain-title curtain-wait', text: `Happy Birthday, ${CFG.name}.` });
     const playbillEl = el('p', { class: 'label curtain-wait' });
     const noteEl = el('p', { class: 'note curtain-wait', text: CFG.curtainNote });
@@ -2272,11 +2625,12 @@
 
     let cTimers = [], fwLoop = 0, spotPos = null;
 
-    function launchOne(tx, ty, sound = true) {
+    function launchOne(tx, ty, vol = 0.65) {
+      if (vol > 0) Audio.sfx('whistle', vol * 0.6);
       FX.rocket(tx, ty, () => {
         if (currentScene !== 'curtain') return;
-        if (sound) Audio.sfx('pop', 0.55);
-        haptic(8);
+        if (vol > 0) Audio.sfx('boom', vol);
+        haptic(vol >= 0.45 ? 18 : 8);
       });
     }
 
@@ -2288,15 +2642,33 @@
           if (currentScene !== 'curtain') return;
           const x = W * (slots[i % slots.length] + (Math.random() - 0.5) * 0.1);
           const y = H * (0.12 + Math.random() * 0.24);
-          launchOne(x, y, true);
+          launchOne(x, y, 0.68);
         }, i * 360));
       }
     }
 
+    // Tap sky for a rocket, OR swipe upward for a 3-rocket fan bouquet!
+    let fwSx = 0, fwSy = 0, fwDown = false;
     skyHit.addEventListener('pointerdown', e => {
       if (currentScene !== 'curtain') return;
-      const H = window.innerHeight || 844;
-      launchOne(e.clientX, Math.min(e.clientY, H * 0.48), true);
+      fwDown = true; fwSx = e.clientX; fwSy = e.clientY;
+    });
+    skyHit.addEventListener('pointerup', e => {
+      if (!fwDown || currentScene !== 'curtain') return;
+      fwDown = false;
+      const W = window.innerWidth || 390, H = window.innerHeight || 844;
+      const dy = e.clientY - fwSy;
+      const tx = clamp(e.clientX, W * 0.14, W * 0.86);
+      const ty = Math.min(Math.max(e.clientY, H * 0.12), H * 0.46);
+      if (dy < -42) {
+        [-76, 0, 76].forEach((ox, idx) => {
+          cTimers.push(setTimeout(() => {
+            if (currentScene === 'curtain') launchOne(clamp(tx + ox, 40, W - 40), clamp(ty - (idx === 1 ? 30 : 0), H * 0.1, H * 0.44), 0.7);
+          }, idx * 130));
+        });
+      } else {
+        launchOne(tx, ty, 0.65);
+      }
     });
     fwBtn.addEventListener('click', () => {
       Audio.fanfare();
@@ -2438,6 +2810,7 @@
       Audio.stopMusic();
       FX.clear();
       musicBtn.hidden = true;
+      if (rainBtn) rainBtn.hidden = true;
       goScene('dark', { via: 'dip' });
     });
     readBtn.addEventListener('click', () => LetterAPI.openLetter());
@@ -2455,6 +2828,8 @@
         clearInterval(fwLoop);
         fwLoop = 0;
         setChrome('dim');
+        if (rainBtn) rainBtn.hidden = false;
+        if (lemonBtn) lemonBtn.hidden = false;
         [lampEl, lGlow, lBulb, lLit].forEach(n => { n.style.opacity = '0'; });
         [dirEl, titleEl, playbillEl, noteEl].forEach(n => n.classList.add('curtain-wait'));
         [replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(n => { n.hidden = true; });
@@ -2501,10 +2876,10 @@
         cTimers.push(setTimeout(() => {
           [replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(b => showFade(b, true));
           layoutLamp();
-          // Gentle ambient sky fireworks every ~2.6s while she stays on the finale
+          // Gentle ambient sky fireworks every ~2.8s while she stays on the finale
           fwLoop = setInterval(() => {
-            if (currentScene === 'curtain' && overlayEl.hidden) launchOne(null, null, false);
-          }, 2600);
+            if (currentScene === 'curtain' && overlayEl.hidden) launchOne(null, null, 0.24);
+          }, 2800);
         }, 3550));
       },
       exit() {

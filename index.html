@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Shantell+Sans:wght,BNCE,INFM@700,30,100&family=Shrikhand&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=limu5" />
+  <link rel="stylesheet" href="styles.css?v=limu6" />
 </head>
 <body data-scene="login">
   <!-- 1. Lightweight GPU-Friendly Living Room Lighting -->
@@ -33,7 +33,7 @@
   <!-- 2. Overhead Sagging Festoon String Lights -->
   <svg class="festoon" id="festoon" aria-hidden="true" focusable="false"></svg>
 
-  <!-- 3. Stage: Shared Table Shot + 7 Scene Art Roots -->
+  <!-- 3. Stage: Shared Table Shot + 8 Scene Art Roots -->
   <main class="stage">
     <div class="shot shot--table" id="shotTable" hidden>
       <div class="shot-table__sign" id="signSlot"></div>
@@ -68,23 +68,33 @@
     <div class="scene-ui scene-ui--curtain" data-ui="curtain" hidden><div class="dock"></div></div>
   </div>
 
-  <!-- 6. Minimal Chrome -->
+  <!-- 6. Minimal Chrome + Ambient Rain + Music Controls -->
   <header class="chrome is-off" id="chrome">
     <p class="slate" id="slate"></p>
-    <button class="music-toggle" id="musicToggle" type="button" data-state="paused" hidden>
-      <span class="music-toggle__disc" aria-hidden="true"></span>
-      <span class="music-toggle__label" id="musicLabel">Music off</span>
-    </button>
+    <div class="chrome__controls">
+      <button class="rain-toggle" id="rainToggle" type="button" data-state="off" aria-label="Toggle midnight rain ambience" hidden>
+        <span class="rain-toggle__dot" aria-hidden="true"></span>
+        <span id="rainLabel">Rain</span>
+      </button>
+      <button class="music-toggle" id="musicToggle" type="button" data-state="paused" hidden>
+        <span class="music-toggle__disc" aria-hidden="true"></span>
+        <span class="music-toggle__label" id="musicLabel">Music off</span>
+      </button>
+    </div>
   </header>
+
+  <!-- 6B. Hidden 🍋 Easter Egg Charm & Secret Toast -->
+  <button class="lemon-egg" id="lemonEgg" type="button" aria-label="Secret lemon charm" hidden>🍋</button>
+  <div class="toast-egg" id="toastEgg" role="status" aria-live="polite" hidden></div>
 
   <!-- 7. Scene-Change Dimmer & Keepsake Overlay -->
   <div class="dimmer" id="dimmer" aria-hidden="true"></div>
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" hidden></div>
 
-  <script src="config.js?v=limu5"></script>
-  <script src="js/audio.js?v=limu5"></script>
-  <script src="js/fx.js?v=limu5"></script>
-  <script src="js/marquee.js?v=limu5"></script>
-  <script src="js/app.js?v=limu5"></script>
+  <script src="config.js?v=limu6"></script>
+  <script src="js/audio.js?v=limu6"></script>
+  <script src="js/fx.js?v=limu6"></script>
+  <script src="js/marquee.js?v=limu6"></script>
+  <script src="js/app.js?v=limu6"></script>
 </body>
 </html>

@@ -156,6 +156,15 @@ window.StageFX = (() => {
       p.pts = p.pts.filter(q => q.age < q.life);
       return p.age < p.emitMs || p.pts.length > 0;
     }
+    if (p.kind === 'wish') {
+      p.x += (p.vx + Math.sin(p.age * 0.005 + p.tw) * 24) * s;
+      p.y += p.vy * s;
+      p.vy -= 18 * s;
+      return p.age < p.life;
+    }
+    if (p.kind === 'flash') {
+      return p.age < p.life;
+    }
     return p.age < p.life;
   }
 
@@ -272,7 +281,7 @@ window.StageFX = (() => {
     g.globalCompositeOperation = 'source-over';
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
-      if (p.kind === 'spark' || p.kind === 'fw' || p.kind === 'ember' || p.kind === 'rocket') continue;
+      if (p.kind === 'spark' || p.kind === 'fw' || p.kind === 'ember' || p.kind === 'rocket' || p.kind === 'wish' || p.kind === 'flash') continue;
       const a = p.grp && p.grp.fadeMs ? Math.max(0, p.grp.fadeLeft / p.grp.fadeMs) : 1;
       draw(p, a);
     }
@@ -281,9 +290,21 @@ window.StageFX = (() => {
     g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
-      if (p.kind !== 'spark' && p.kind !== 'fw' && p.kind !== 'ember' && p.kind !== 'rocket') continue;
+      if (p.kind !== 'spark' && p.kind !== 'fw' && p.kind !== 'ember' && p.kind !== 'rocket' && p.kind !== 'wish' && p.kind !== 'flash') continue;
       const a = p.grp && p.grp.fadeMs ? Math.max(0, p.grp.fadeLeft / p.grp.fadeMs) : 1;
-      if (p.kind === 'spark') {
+      if (p.kind === 'flash') {
+        const k = 1 - p.age / p.life;
+        const rad = p.r * (0.65 + 0.55 * (1 - k));
+        g.globalAlpha = a * k * k * 0.58;
+        g.drawImage(halo, p.x - rad, p.y - rad, rad * 2, rad * 2);
+      } else if (p.kind === 'wish') {
+        const k = 1 - p.age / p.life;
+        const tw = 0.55 + 0.45 * Math.sin(p.age * 0.02 + p.tw);
+        g.globalAlpha = a * k * tw;
+        g.drawImage(halo, p.x - 9, p.y - 9, 18, 18);
+        g.fillStyle = '#FFF1D6';
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, TWO_PI); g.fill();
+      } else if (p.kind === 'spark') {
         const k = 1 - p.age / p.life;
         g.globalAlpha = a * k;
         g.strokeStyle = k > 0.5 ? '#FFF1D6' : '#FFB25B';
@@ -375,7 +396,8 @@ window.StageFX = (() => {
         tw: Math.random() * 6
       });
     }
-    // Brief bright center flash ember
+    // Brief bright sky illumination halo + center flash ember
+    if (room(1)) list.push({ kind: 'flash', age: 0, life: 360, x: tx, y: ty, r: 92 });
     if (room(1)) list.push({ kind: 'ember', age: 0, life: 280, x: tx, y: ty });
     return add(list, makeGroup());
   }
@@ -457,6 +479,43 @@ window.StageFX = (() => {
           kind: 'spark', age: 0, life: 240 + Math.random() * 340,
           x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp
         });
+      }
+      return add(list, makeGroup());
+    },
+    wishEmbers(x, y, count = 24) {
+      const n = room(count), list = [];
+      for (let i = 0; i < n; i++) {
+        list.push({
+          kind: 'wish', age: 0, life: 1550 + Math.random() * 1100,
+          x: x + (Math.random() - 0.5) * 140,
+          y: y + (Math.random() - 0.5) * 28,
+          vx: (Math.random() - 0.5) * 22,
+          vy: -(38 + Math.random() * 64),
+          r: 1.2 + Math.random() * 1.4,
+          tw: Math.random() * TWO_PI
+        });
+      }
+      return add(list, makeGroup());
+    },
+    lemonBurst(x, y) {
+      const n = room(26), list = [];
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI * 0.88 + Math.random() * Math.PI * 0.76;
+        const sp = 220 + Math.random() * 320;
+        list.push({
+          kind: 'flake', age: 0, x, y,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          w: 6 + Math.random() * 3, h: 9 + Math.random() * 4,
+          rot: Math.random() * TWO_PI, vr: (Math.random() - 0.5) * 8,
+          phi: Math.random() * TWO_PI, vphi: 5 + Math.random() * 5,
+          vt: 55 + Math.random() * 45, ci: i % 3 === 0 ? 3 : 0, flutter: false
+        });
+      }
+      const spN = room(10);
+      for (let i = 0; i < spN; i++) {
+        const a = Math.random() * TWO_PI;
+        const sp = 90 + Math.random() * 190;
+        list.push({ kind: 'spark', age: 0, life: 360 + Math.random() * 260, x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
       }
       return add(list, makeGroup());
     },
