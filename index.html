@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-audio="off">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#090b17" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D1B" />
   <meta name="color-scheme" content="dark" />
   <title>A birthday surprise for you · Dec 29</title>
   <meta name="description" content="Open it with sound on — from all your friends." />
@@ -12,232 +12,78 @@
   <meta property="og:image" content="https://deservinggosling.github.io/surprise/assets/hero-backdrop.jpg" />
   <meta property="og:type" content="website" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090b17'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23ffb25b' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23fff1d6' font-family='Georgia,serif' font-style='italic' font-size='27'%3E29%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0D1B'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23FFB25B' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23FFF1D6' font-family='Georgia,serif' font-style='italic' font-size='27'%3E29%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shantell+Sans:wght@600;700&family=Shrikhand&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Shantell+Sans:wght,BNCE,INFM@700,30,100&family=Shrikhand&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- 1. Multi-Layer Living Room Lighting -->
+<body data-scene="dark">
+  <!-- 1. Multi-Layer Living Room Lighting (pure opacity crossfades) -->
   <div class="room" aria-hidden="true">
-    <div class="room__layer room__moon">
-      <div class="moon-panes"><i></i><i></i><i></i><i></i></div>
-    </div>
-    <div class="room__layer room__warm"></div>
-    <div class="room__layer room__candle"></div>
-    <div class="room__layer room__spill"></div>
-    <div class="room__layer room__spot"></div>
+    <i class="room__base"></i>
+    <i class="room__moon"><span class="pane-set"><i></i><i></i><i></i><i></i></span></i>
+    <i class="room__warm"></i>
+    <i class="room__candle"></i>
+    <i class="room__spill"></i>
+    <i class="room__spot"></i>
   </div>
 
-  <!-- 2. Overhead Sagging Festoon Bulbs (Generated Dynamically to Width) -->
+  <!-- 2. Overhead Sagging Festoon String Lights (built dynamically to viewport width) -->
   <svg class="festoon" id="festoon" aria-hidden="true" focusable="false"></svg>
 
-  <!-- 3. Physical Draggable Brass Pull-Cord Hanging Directly From Festoon Wire -->
-  <div class="dark-cord" id="darkCord">
-    <div class="dark-cord__sway">
-      <div class="dark-cord__line" id="cordLine"></div>
-      <button class="dark-cord__handle" id="cordHandle" type="button" aria-label="Pull the brass cord to turn on the lights">
-        <span class="dark-cord__flag">Pull for<br />the lights</span>
-        <svg class="dark-cord__bead" viewBox="0 0 56 72" aria-hidden="true">
-          <defs>
-            <radialGradient id="beadHalo">
-              <stop offset="0%" stop-color="#ffb25b" stop-opacity="0.3" />
-              <stop offset="55%" stop-color="#ffb25b" stop-opacity="0.08" />
-              <stop offset="100%" stop-color="#ffb25b" stop-opacity="0" />
-            </radialGradient>
-            <radialGradient id="beadBrass" cx="34%" cy="30%" r="80%">
-              <stop offset="0%" stop-color="#fff3dc" />
-              <stop offset="30%" stop-color="#d9b480" />
-              <stop offset="72%" stop-color="#8a6239" />
-              <stop offset="100%" stop-color="#4b331f" />
-            </radialGradient>
-          </defs>
-          <circle cx="28" cy="38" r="26" fill="url(#beadHalo)" />
-          <path d="M28 24 c4.6 0 8 4.9 8 12.2 0 7.4-3.6 11.8-8 11.8s-8-4.4-8-11.8c0-7.3 3.4-12.2 8-12.2z" fill="url(#beadBrass)" />
-          <ellipse cx="28" cy="24.8" rx="2.4" ry="0.9" fill="#4b331f" />
-          <path d="M24.4 30.5c.6-2.1 1.6-3.3 2.8-3.8" stroke="#fff3dc" stroke-opacity="0.78" stroke-width="1.2" stroke-linecap="round" fill="none" />
-        </svg>
-      </button>
+  <!-- 3. Stage: Shared Table Shot + 7 Scene Art Roots -->
+  <main class="stage">
+    <!-- Persistent Table Shot shared by Cake, Peak Marquee Sign & Cue Cards -->
+    <div class="shot shot--table" id="shotTable" hidden>
+      <div class="shot-table__sign" id="signSlot"></div>
+      <div class="shot-table__table">
+        <div class="shot-table__top" aria-hidden="true"></div>
+        <div class="shot-table__cake" id="cakeSlot"></div>
+      </div>
     </div>
+
+    <section class="scene scene--dark" data-root="dark" hidden></section>
+    <section class="scene scene--record" data-root="record" hidden></section>
+    <section class="scene scene--projector" data-root="projector" hidden></section>
+    <section class="scene scene--cake" data-root="cake" hidden></section>
+    <section class="scene scene--peak" data-root="peak" hidden></section>
+    <section class="scene scene--card" data-root="card" hidden></section>
+    <section class="scene scene--curtain" data-root="curtain" hidden></section>
+  </main>
+
+  <!-- 4. Unified High-DPI Particle Canvas (Confetti, Fireworks, Sparks, Embers, Smoke, Dust) -->
+  <canvas class="fx" id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- 5. Scene UI Layer (Docks & Interactive Overlays kept cleanly in thumb zone) -->
+  <div class="ui-layer">
+    <div class="scene-ui scene-ui--dark" data-ui="dark" hidden><div class="dock"></div></div>
+    <div class="scene-ui scene-ui--record" data-ui="record" hidden><div class="dock"></div></div>
+    <div class="scene-ui scene-ui--projector" data-ui="projector" hidden><div class="dock"></div></div>
+    <div class="scene-ui scene-ui--cake" data-ui="cake" hidden><div class="dock"></div></div>
+    <div class="scene-ui scene-ui--peak" data-ui="peak" hidden><div class="dock"></div></div>
+    <div class="scene-ui scene-ui--card" data-ui="card" hidden><div class="dock"></div></div>
+    <div class="scene-ui scene-ui--curtain" data-ui="curtain" hidden><div class="dock"></div></div>
   </div>
 
-  <!-- 4. Minimal Chrome (Hidden in Dark Room & Blackout) -->
+  <!-- 6. Minimal Chrome (Slate + Music Toggle; hidden in dark room & peak blackout) -->
   <header class="chrome is-off" id="chrome">
-    <span class="slate" id="slate">INT. MIDNIGHT ROOM</span>
-    <button class="music-toggle" id="musicToggle" type="button" data-state="paused">
-      <span class="music-disc" aria-hidden="true"></span>
-      <span id="musicLabel">Music off</span>
+    <p class="slate" id="slate"></p>
+    <button class="music-toggle" id="musicToggle" type="button" data-state="paused" hidden>
+      <span class="music-toggle__disc" aria-hidden="true"></span>
+      <span class="music-toggle__label" id="musicLabel">Music off</span>
     </button>
   </header>
 
-  <!-- 5. Persistent Camera Table Shot (Shared by Cake, Peak Marquee Sign & Cards!) -->
-  <div class="shot-table" id="shotTable">
-    <div class="marquee-mount" id="marqueeMount" title="Tap sign for encore">
-      <div class="peak-hbd" id="peakHbd">Happy birthday,</div>
-      <canvas id="marqueeCanvas"></canvas>
-    </div>
-
-    <div class="table-surface" aria-hidden="true"></div>
-
-    <div class="cake-anchor" id="cakeAnchor">
-      <img class="cake-photo" src="assets/cake-studio.jpg" alt="Artisan birthday cake with five slender ivory candles" />
-      <div class="cake-glow" id="cakeGlow"></div>
-      <div class="cake-mask"></div>
-      <canvas id="cakeCanvas"></canvas>
-    </div>
-  </div>
-
-  <!-- 6. Interactive Guided Scenes -->
-  <main class="stage">
-    <!-- SCENE 1: DARK MOONLIT ROOM -->
-    <section class="scene is-active" data-scene="dark">
-      <div class="dark-script">
-        <p class="slugline" id="darkSlug">INT. MIDNIGHT ROOM — DECEMBER 29.</p>
-        <h1 class="dark-lead" id="darkLead">A little surprise from <em>all of us.</em></h1>
-        <p class="direction" id="darkDir" style="text-align:left;">It’s quiet in here. Sound on, if you can.</p>
-        <p class="direction" style="text-align:left; opacity:0.75; margin-top:6px;">Drag the brass cord down to switch the room on.</p>
-      </div>
-    </section>
-
-    <!-- SCENE 2: RECORD PLAYER ON THE TABLE -->
-    <section class="scene" data-scene="record">
-      <div class="record-stage">
-        <div class="turntable" id="turntable" title="Tap to drop the needle">
-          <div class="vinyl" id="vinylDisc">
-            <div class="vinyl-lbl">
-              <div>SIDE A</div>
-              <div class="vinyl-hole"></div>
-              <div>DEC 29</div>
-            </div>
-          </div>
-          <div class="tonearm-base" aria-hidden="true">
-            <div class="tonearm"><div class="tonearm-cart"></div></div>
-          </div>
-          <span class="tt-led" aria-hidden="true"></span>
-        </div>
-      </div>
-
-      <div class="dock">
-        <p class="direction" id="recordDir">Put the record on first — every birthday room needs a song.</p>
-        <div class="dock-row">
-          <button class="tape" id="recordStartBtn" type="button">Put the record on</button>
-          <button class="text-link" id="recordNextBtn" type="button">Skip music →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 3: 35MM OPTICAL WALL PROJECTOR -->
-    <section class="scene" data-scene="projector">
-      <div class="proj-stage">
-        <canvas id="beamCanvas"></canvas>
-
-        <div class="proj-wall" id="projWall" title="Tap for next slide">
-          <img class="proj-slide" id="projSlideImg" src="assets/mem-01-chai.jpg" alt="Projected birthday memory" />
-          <div class="proj-titlecard" id="projTitle">
-            <div class="proj-starring">STARRING</div>
-            <div class="proj-star-name" id="projStarName">Bestie</div>
-            <div class="direction" id="projStarFrom">Presented by All Your Friends · DEC 29, 2026</div>
-          </div>
-        </div>
-
-        <!-- Retro 35mm Slide Projector Silhouette -->
-        <svg class="proj-machine" viewBox="0 0 160 60" aria-hidden="true">
-          <rect x="28" y="20" width="104" height="32" rx="6" fill="#181926" stroke="rgba(255,241,214,0.16)" stroke-width="1.2" />
-          <rect x="64" y="10" width="32" height="12" rx="4" fill="#232536" />
-          <circle cx="80" cy="14" r="5" fill="#fff1d6" opacity="0.92" />
-          <circle cx="44" cy="36" r="5" fill="#2a2d40" />
-          <circle cx="116" cy="36" r="5" fill="#2a2d40" />
-        </svg>
-      </div>
-
-      <div class="dock">
-        <p class="direction" id="projCap">Tap the screen or press next to advance the film.</p>
-        <div class="dock-row">
-          <button class="tape" id="projNextBtn" type="button">First photo →</button>
-          <button class="text-link" id="projBackBtn" type="button" hidden>← Back</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 4: CAKE BLOW CONTROLS (CAKE LIVES IN PERSISTENT SHOT-TABLE!) -->
-    <section class="scene" data-scene="cake">
-      <div class="dock">
-        <p class="direction" id="cakeStatus">Close your eyes, make a wish — then blow.</p>
-        <div class="dock-row">
-          <button class="tape" id="holdBlowTape" type="button">
-            <span>Hold to blow</span>
-            <span class="tape__fill" id="holdBlowFill" aria-hidden="true">Blowing…</span>
-          </button>
-          <button class="gaffer" id="micBlowBtn" type="button">Blow with mic</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 5: PEAK CELEBRATION CONTROLS -->
-    <section class="scene" data-scene="peak">
-      <div class="dock" id="peakDock">
-        <p class="direction">Wish locked in. Tap the sign anytime for an encore — or read our notes.</p>
-        <div class="dock-row">
-          <button class="tape" id="toCardsBtn" type="button">Open the cards →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 6: PHYSICAL FLICKABLE BESTIE & SQUAD CUE-CARD STACK -->
-    <section class="scene" data-scene="cards">
-      <div class="cards-stage">
-        <div class="card-deck" id="cardDeck"></div>
-      </div>
-      <div class="dock">
-        <p class="direction">Flick a card off the pile — <span id="cardCounter" style="color:var(--c-wick);">1 / 6</span></p>
-        <div class="dock-row">
-          <button class="tape" id="cardNextBtn" type="button">Next card →</button>
-          <button class="text-link" id="cardBackBtn" type="button" hidden>← Previous</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 7: QUIET CLOSING CURTAIN -->
-    <section class="scene" data-scene="curtain">
-      <div class="curtain-center">
-        <p class="slugline" id="curtainFrom">From All Your Friends · DEC 29, 2026</p>
-        <h2 class="curtain-line" id="curtainTitle">Happy Birthday, Bestie.</h2>
-        <p class="direction">Keep this link whenever you want to turn the lights back on.</p>
-      </div>
-      <div class="dock">
-        <div class="dock-row">
-          <button class="tape" id="replayAllBtn" type="button">Replay from the dark</button>
-          <button class="gaffer" id="curtainEncoreBtn" type="button">Encore</button>
-          <button class="text-link" id="openMiniBtn" type="button">Bonus mini-game</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Optional Tucked-Away Bonus Mini-Game Overlay -->
-  <div class="overlay" id="miniOverlay" role="dialog" aria-modal="true">
-    <div class="mini-box">
-      <div class="mini-head">
-        <span id="miniHud">SCORE 0 · 20s</span>
-        <button class="text-link" id="closeMiniBtn" type="button" style="padding:4px 8px;">Close ✕</button>
-      </div>
-      <div class="mini-arena">
-        <canvas id="miniCanvas"></canvas>
-        <div class="mini-cover" id="miniCover">
-          <p class="direction" id="miniMsg">Catch falling stars (+10) &amp; gifts (+20) in 20 seconds. Score 80+ to win a Squad Birthday Treat!</p>
-          <button class="tape" id="startMiniBtn" type="button">Start game</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3D Gold-Foil Confetti & Fireworks Canvas + Analog Film Grain -->
-  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <!-- 7. Cinematic Scene-Change Half-Blackout Dimmer, Letter/Mini-Game Overlay & Film Grain -->
+  <div class="dimmer" id="dimmer" aria-hidden="true"></div>
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" hidden></div>
   <div class="grain" aria-hidden="true"></div>
 
   <script src="config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/marquee.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -1,28 +1,46 @@
 /* ==========================================================================
    config.js — Single-File Personalization (Bestie & All-Friends Edition)
-   Edit only the words inside quotes — everything updates automatically!
+   Edit ONLY the words inside quotes — every scene updates automatically!
    ========================================================================== */
 
 window.BDAY_CONFIG = {
   // Birthday Girl's Name / Nickname
   name: "Bestie",
-  // Letters that physically light up as individual glowing bulbs on the wall!
-  // (Keep 3–14 letters for the sharpest, biggest bulb typography)
+
+  // Letters that physically light up as 3D marquee bulbs on the wall!
+  // (Supports 1–2 words, 3–16 chars — automatically fits 1 or 2 lines)
   marqueeText: "BESTIE",
-  // Who it's from (100% Bestie + Whole Squad vibe — NOT romantic/gf)
+
+  // Presented by (100% platonic Bestie + Whole Squad vibe — never romantic)
   from: "All Your Friends",
   dateLine: "DEC 29, 2026",
 
-  // Opening dark-room screenplay lines
-  darkLine1: "INT. MIDNIGHT ROOM — DECEMBER 29.",
-  darkLine2: "It’s quiet in here. Sound on, if you can.",
-  darkLine3: "A little surprise from all of us.",
+  // Optional: drop a real MP3 into assets/ (e.g. "assets/song.mp3") to play it
+  // instead of the built-in warm music-box / Rhodes birthday arrangement!
+  musicSrc: "",
 
-  // 35mm Slide Projector memories (swap with real group photos anytime)
+  // Candles on the cake: set an age number (e.g. 21) for number candles,
+  // or keep null for 5 classic twisted striped birthday candles
+  age: null,
+  candleCount: 5,
+
+  // Opening dark-room screenplay lines
+  dark: {
+    roomPrefix: "INT. MIDNIGHT ROOM — ",
+    lead: "A little surprise from all of us.",
+    line: "It’s quiet in here. Sound on, if you can.",
+    cordLabel: "Pull for the lights",
+    cordHint: "Drag the brass pull down — or just tap it.",
+    lightsUp: "That’s better. Now let’s put a song on.",
+    playRecord: "Put the record on"
+  },
+
+  // 35mm Carousel Slide Projector memories (swap with real group photos anytime!)
+  // Both portrait (3:4) and landscape (16:9) photos display whole — zero face cropping!
   slides: [
     {
       src: "assets/mem-01-chai.jpg",
-      caption: "Cha, endless gossip & the best therapy sessions."
+      caption: "Cha, endless gossip & the best unpaid therapy sessions."
     },
     {
       src: "assets/mem-02-twilight.jpg",
@@ -30,7 +48,7 @@ window.BDAY_CONFIG = {
     },
     {
       src: "assets/mem-03-analog.jpg",
-      caption: "Zero-filter laughs & inside jokes only our gang gets."
+      caption: "Zero-filter laughs & inside jokes only our gang understands."
     },
     {
       src: "assets/mem-04-lanterns.jpg",
@@ -38,7 +56,11 @@ window.BDAY_CONFIG = {
     }
   ],
 
-  // Physical Cue-Card Stack from All Your Friends (100% platonic Bestie + Squad!)
+  // Optional portrait shown on the "STARRING" opening projector slide
+  // (Set to "" if you want just her name in warm projector light)
+  starringPortrait: "assets/hero-backdrop.jpg",
+
+  // Physical Cue-Card Stack from All Your Friends (100% Bestie + Squad!)
   cards: [
     {
       from: "FROM ALL OF US",
@@ -70,5 +92,9 @@ window.BDAY_CONFIG = {
       title: "The Roast & Sweet One",
       body: "Jotoi roast kori, truth holo — genuinely one of the best friends anyone could ever ask for. Never change, legend. Happy Birthday!"
     }
-  ]
+  ],
+
+  letterHeading: "NOTES FROM THE WHOLE SQUAD",
+  letterSignoff: "Always in your corner — All Your Friends.",
+  curtainNote: "Keep this link whenever you want to turn the lights back on."
 };
