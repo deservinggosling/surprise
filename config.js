@@ -17,12 +17,12 @@ window.BDAY_CONFIG = {
   // VIP Backstage Gate — Special Login (case-insensitive, trimmed automatically)
   auth: {
     enabled: true,
-    username: "limu🍋",
+    username: "limu🌸",
     password: "dec29",
     badge: "VIP BACKSTAGE PASS · DEC 29",
     heading: "Private Room. Limu Only.",
     sub: "Locked by Nobel. Enter your special pass to step inside.",
-    hintText: "Hint: Username = your nickname + 🍋 · Passcode = month (3 letters) + date",
+    hintText: "Hint: Username = your nickname + 🌸 · Passcode = month (3 letters) + date",
     roasts: [
       "Wrong pass, intruder! Try again — bestie check failed.",
       "Nope! Nijer naam (emoji shoho!) ar birthday date vule geli naki?",
@@ -55,7 +55,7 @@ window.BDAY_CONFIG = {
     certificate: {
       eyebrow: "OFFICIAL BESTIE ARCHIVE · REEL 01",
       title: "Certified Chaos & Unpaid Therapist",
-      awardee: "LIMU 🍋",
+      awardee: "LIMU 🌸",
       detail: "Awarded for surviving endless roasts, 2 AM rants, and turning every ordinary evening into a core memory.",
       stamp: "VERIFIED BY NOBEL · 2026",
       caption: "First up — your official lifetime bestie certification."
@@ -99,12 +99,12 @@ window.BDAY_CONFIG = {
     }
   },
 
-  // Secret 🍋 Easter Egg roasts (hidden golden lemon in the room!)
+  // Secret 🌸 Easter Egg roasts (hidden blossom charm in the room!)
   lemonSecrets: [
-    "🍋 Secret #1 found! Certified #1 sour-sweet bestie since day one.",
-    "🍋 Secret #2: Nobel actually coded all of this instead of sleeping.",
-    "🍋 Secret #3: Ajker birthday treat skip korle lifetime roast guaranteed!",
-    "🍋 Secret #4: 2027 forecast for Limu — 100% wins, 0% unnecessary stress ✨"
+    "🌸 Secret #1 found! Certified #1 bestie since day one.",
+    "🌸 Secret #2: Nobel actually coded all of this instead of sleeping.",
+    "🌸 Secret #3: Ajker birthday treat skip korle lifetime roast guaranteed!",
+    "🌸 Secret #4: 2027 forecast for Limu — 100% wins, 0% unnecessary stress ✨"
   ],
 
   // Physical Cue-Card Stack from Nobel (strictly bestie / platonic vibe)

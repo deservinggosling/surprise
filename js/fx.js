@@ -513,7 +513,7 @@ window.StageFX = (() => {
           w: 6 + Math.random() * 3, h: 9 + Math.random() * 4,
           rot: Math.random() * TWO_PI, vr: (Math.random() - 0.5) * 8,
           phi: Math.random() * TWO_PI, vphi: 5 + Math.random() * 5,
-          vt: 55 + Math.random() * 45, ci: i % 3 === 0 ? 3 : 0, flutter: false
+          vt: 55 + Math.random() * 45, ci: i % 3 === 0 ? 3 : (i % 2 === 0 ? 1 : 0), flutter: false
         });
       }
       const spN = room(10);

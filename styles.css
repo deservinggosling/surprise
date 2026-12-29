@@ -377,7 +377,7 @@ p { margin: 0; }
   box-shadow: 0 0 8px rgba(100, 174, 234, 0.75);
 }
 
-/* Hidden 🍋 Easter Egg Charm & Secret Toast */
+/* Hidden 🌸 Easter Egg Charm & Secret Toast */
 .lemon-egg {
   position: fixed;
   z-index: 45;
@@ -445,11 +445,16 @@ p { margin: 0; }
   height: 16px;
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgba(157, 161, 188, 0.5);
-  background: radial-gradient(circle, var(--c-surprise) 0 16%, #111 18% 30%, #2a2a33 32% 34%, #111 36% 60%, #2a2a33 62% 64%, #111 66%);
+  background:
+    linear-gradient(135deg, transparent 42%, rgba(255, 241, 214, 0.32) 50%, transparent 58%),
+    radial-gradient(circle, var(--c-surprise) 0 18%, #111 20% 34%, #2a2a33 36% 39%, #111 41% 66%, #2a2a33 68% 71%, #111 73%);
   animation: discSpin 2s linear infinite;
 }
 .music-toggle[data-state="paused"] .music-toggle__disc { animation-play-state: paused; }
-@keyframes discSpin { to { transform: rotate(1turn); } }
+@keyframes discSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 
 /* ==========================================================================
    4. SHARED DOCK, TYPOGRAPHY & LIGHTWEIGHT TACTILE TAPE CONTROLS
@@ -898,17 +903,16 @@ p { margin: 0; }
   align-items: center;
   justify-content: center;
   contain: layout paint;
-  transform: translateZ(0);
 }
 .vinyl::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: linear-gradient(132deg, transparent 28%, rgba(255, 241, 214, 0.13) 48%, transparent 66%);
+  background: linear-gradient(132deg, transparent 28%, rgba(255, 241, 214, 0.16) 48%, transparent 66%);
   pointer-events: none;
 }
-.vinyl.is-spinning { will-change: transform; animation: discSpin 3.6s linear infinite; }
+.vinyl.is-spinning { will-change: transform; animation: discSpin 3.2s linear infinite; }
 .vinyl-lbl {
   font-family: var(--font-script);
   font-size: 7.5px;

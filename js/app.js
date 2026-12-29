@@ -327,7 +327,7 @@
     rainBtn.addEventListener('click', () => { Audio.toggleRain(); haptic(10); });
   }
 
-  // Hidden 🍋 Easter Egg Charm (4 rotating bestie roasts + golden burst!)
+  // Hidden 🌸 Easter Egg Charm (4 rotating bestie roasts + blossom burst!)
   if (lemonBtn) {
     let lemonIdx = 0;
     lemonBtn.addEventListener('click', () => {
@@ -339,7 +339,7 @@
       FX.lemonBurst(r.left + r.width / 2, r.top + r.height / 2);
       const msgs = CFG.lemonSecrets && CFG.lemonSecrets.length
         ? CFG.lemonSecrets
-        : ['🍋 Secret bestie charm unlocked!'];
+        : ['🌸 Secret bestie charm unlocked!'];
       showToast(msgs[lemonIdx % msgs.length], 4400);
       lemonIdx++;
     });
@@ -434,7 +434,7 @@
 
       const u = userInput.value.trim().toLowerCase().replace(/\s+/g, '');
       const p = passInput.value.trim().toLowerCase().replace(/\s+/g, '');
-      const expU = String(auth.username || 'limu🍋').trim().toLowerCase().replace(/\s+/g, '');
+      const expU = String(auth.username || 'limu🌸').trim().toLowerCase().replace(/\s+/g, '');
       const expP = String(auth.password || 'dec29').trim().toLowerCase().replace(/\s+/g, '');
 
       if (u === expU && p === expP) {
@@ -826,7 +826,7 @@
     const titleFrame = el('div', { class: 'proj-frame proj-frame--reel' },
       el('div', { class: 'reel-inner' },
         el('p', { class: 'reel-eyebrow', text: R.openingTag || 'NOW SHOWING · DEC 29 EDITION' }),
-        el('div', { class: 'reel-crest', text: '🍋', 'aria-hidden': 'true' }),
+        el('div', { class: 'reel-crest', text: '🌸', 'aria-hidden': 'true' }),
         el('p', { class: 'reel-big-name', text: CFG.name }),
         el('p', { class: 'proj-sub', text: R.openingSub || `A Midnight Bestie Reel · Directed by ${CFG.from}` })
       )
@@ -840,7 +840,7 @@
         el('p', { class: 'reel-eyebrow', text: cert.eyebrow || 'OFFICIAL BESTIE ARCHIVE · REEL 01' }),
         el('div', { class: 'reel-icons', html: CHA_ICON + '<span>✦</span>' + MOON_ICON, 'aria-hidden': 'true' }),
         el('h3', { class: 'reel-title', text: cert.title || 'Certified Chaos & Unpaid Therapist' }),
-        el('span', { class: 'reel-awardee', text: cert.awardee || (CFG.name + ' 🍋') }),
+        el('span', { class: 'reel-awardee', text: cert.awardee || (CFG.name + ' 🌸') }),
         el('p', { class: 'reel-copy', text: cert.detail || '' }),
         el('span', { class: 'reel-stamp', text: cert.stamp || `VERIFIED BY ${CFG.from.toUpperCase()}` })
       )
