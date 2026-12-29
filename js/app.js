@@ -2953,10 +2953,7 @@
     );
 
     const screenBox = el('div', { class: 'night-screen' }, videoEl, playBadge);
-    const cinemaWrap = el('div', { class: 'night-cinema' },
-      el('p', { class: 'night-eyebrow', text: 'ANIMATED DREAM FILM · TUMI — LEVEL FIVE · DEC 29 🌸' }),
-      screenBox
-    );
+    const cinemaWrap = el('div', { class: 'night-cinema' }, screenBox);
     root.appendChild(cinemaWrap);
 
     const metaEl = el('div', { class: 'night-meta', text: CHAPTERS[0][1] });
@@ -2967,7 +2964,7 @@
     );
     const songBox = el('div', { class: 'night-song' },
       el('div', { class: 'night-song__row' },
-        el('span', { text: '♪ Tumi — Level Five (Pure 2D)' }),
+        el('span', { text: '♪ Tumi — Level Five · 9:16 Reels' }),
         songTimeEl
       ),
       seekTrack
@@ -2978,12 +2975,26 @@
     const dlLink = el('a', {
       class: 'night-pill night-pill--dl',
       href: CFG.lyricVideoSrc || 'assets/tumi-lyric-video.mp4',
-      download: 'Happy-Birthday-Limu-Tumi.mp4',
+      download: 'Happy-Birthday-Limu-Tumi-Reels.mp4',
       text: '⬇ Download MP4'
     });
     const replayBtn = el('button', { type: 'button', class: 'night-pill', text: '↺ Replay' });
     const backBtn = el('button', { type: 'button', class: 'night-pill', text: '← Vinyl' });
     dock.append(metaEl, songBox, el('div', { class: 'night-ctrl-row' }, playBtn, fsBtn, dlLink, replayBtn, backBtn));
+
+    // Auto-hiding Reels HUD so the 9:16 film plays 100% pure distraction-free full-screen!
+    let hudTimer = 0;
+    function showHud(autoHide = true) {
+      clearTimeout(hudTimer);
+      document.body.classList.remove('hud-hidden');
+      if (autoHide && !videoEl.paused && !videoEl.ended && currentScene === 'night') {
+        hudTimer = setTimeout(() => {
+          if (currentScene === 'night' && !videoEl.paused && !videoEl.ended) {
+            document.body.classList.add('hud-hidden');
+          }
+        }, 3200);
+      }
+    }
 
     const fmtMMSS = sec => {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -3009,6 +3020,7 @@
       const paused = videoEl.paused || videoEl.ended;
       playBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
       playBadge.hidden = !paused;
+      if (paused) showHud(false);
     }
 
     function togglePlay() {
@@ -3019,14 +3031,23 @@
         videoEl.volume = 1;
         const pr = videoEl.play();
         if (pr && pr.catch) pr.catch(() => {});
+        showHud(true);
       } else {
         videoEl.pause();
+        showHud(false);
       }
       updateHud();
       haptic(8);
     }
 
-    screenBox.addEventListener('click', togglePlay);
+    // Single tap on full-screen video: if HUD is hidden while playing -> reveal HUD; else toggle play!
+    screenBox.addEventListener('click', () => {
+      if (!videoEl.paused && !videoEl.ended && document.body.classList.contains('hud-hidden')) {
+        showHud(true);
+        return;
+      }
+      togglePlay();
+    });
     playBtn.addEventListener('click', togglePlay);
     replayBtn.addEventListener('click', () => {
       Audio.useTrack('finale', false);
@@ -3034,15 +3055,21 @@
       videoEl.muted = false;
       const pr = videoEl.play();
       if (pr && pr.catch) pr.catch(() => {});
+      showHud(true);
       updateHud();
       haptic(8);
     });
     fsBtn.addEventListener('click', () => {
       try {
-        if (videoEl.requestFullscreen) videoEl.requestFullscreen();
-        else if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
-        else if (screenBox.requestFullscreen) screenBox.requestFullscreen();
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        } else if (videoEl.webkitEnterFullscreen) {
+          videoEl.webkitEnterFullscreen();
+        }
       } catch (_) {}
+      showHud(true);
       haptic(8);
     });
     backBtn.addEventListener('click', () => {
@@ -3056,6 +3083,7 @@
       const pct = clamp((e.clientX - r.left) / r.width, 0, 0.995);
       const dur = (isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : 237.27;
       videoEl.currentTime = pct * dur;
+      showHud(true);
       updateHud();
       haptic(8);
     });
@@ -3087,7 +3115,7 @@
         setChrome('dim');
         musicBtn.hidden = true; // Video carries Tumi audio cleanly (zero echo!)
         if (rainBtn) rainBtn.hidden = false;
-        if (lemonBtn) lemonBtn.hidden = false;
+        if (lemonBtn) lemonBtn.hidden = true; // Clean full-screen Reels canvas!
         Room.cue('black', 400);
         Audio.useTrack('finale', false);
 
@@ -3097,8 +3125,11 @@
           if (pr && pr.catch) pr.catch(() => {});
         }
         updateHud();
+        showHud(true);
       },
       exit() {
+        clearTimeout(hudTimer);
+        document.body.classList.remove('hud-hidden');
         try { videoEl.pause(); } catch (_) {}
         updateHud();
       }
