@@ -41,8 +41,8 @@ window.BDAY_CONFIG = {
   // 2) "Tumi" by Level Five plays as our Pure Antik Mahmud 2D animated lyric MP4 from Vinyl needle drop!
   musicSrc: "assets/hbd.mp3",
   finaleMusicSrc: "assets/tumi.mp3",
-  lyricVideoSrc: "assets/tumi-lyric-video.mp4?v=fhd17",
-  lyricPosterSrc: "assets/tumi-poster.jpg?v=fhd17",
+  lyricVideoSrc: "assets/tumi-lyric-video.mp4?v=l2cin18",
+  lyricPosterSrc: "assets/tumi-poster.jpg?v=l2cin18",
 
   // 5 classic striped candles (set age number anytime if you ever want digits)
   age: null,
