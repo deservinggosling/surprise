@@ -194,7 +194,7 @@ window.BulbMarquee = (() => {
       this.lit = {};
       this.H = H;
       this.lines = lay.lines;
-      this.dpr = Math.min(o.dprCap || 2, window.devicePixelRatio || 1);
+      this.dpr = Math.min(o.dprCap || 1.5, window.devicePixelRatio || 1);
 
       const reflH = o.reflection ? H * R.reflect : 0;
       const top = H * R.head;
@@ -250,8 +250,8 @@ window.BulbMarquee = (() => {
         }
       });
 
-      const spacing = Math.max(4.4, H * R.spacing);
-      const budget = o.budget || 320;
+      const spacing = Math.max(4.6, H * R.spacing);
+      const budget = o.budget || (window.innerWidth < 760 ? 160 : 260);
       let total = 0, widen = 1;
       const sampleAll = k => {
         total = 0;

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0D1B" />
   <meta name="color-scheme" content="dark" />
-  <title>A birthday surprise for you · Dec 29</title>
-  <meta name="description" content="Open it with sound on — from all your friends." />
-  <meta property="og:title" content="A birthday surprise for you" />
-  <meta property="og:description" content="Pull the cord to turn the lights on — from all your friends." />
+  <title>Happy Birthday, Limu · Dec 29</title>
+  <meta name="description" content="A birthday surprise for Limu — from Nobel. Open with sound on." />
+  <meta property="og:title" content="A birthday surprise for Limu" />
+  <meta property="og:description" content="Pull the cord to turn the lights on — from Nobel." />
   <meta property="og:image" content="https://deservinggosling.github.io/surprise/assets/hero-backdrop.jpg" />
   <meta property="og:type" content="website" />
 
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-scene="dark">
-  <!-- 1. Multi-Layer Living Room Lighting (pure opacity crossfades) -->
+  <!-- 1. Lightweight GPU-Friendly Living Room Lighting -->
   <div class="room" aria-hidden="true">
     <i class="room__base"></i>
     <i class="room__moon"><span class="pane-set"><i></i><i></i><i></i><i></i></span></i>
@@ -30,12 +30,11 @@
     <i class="room__spot"></i>
   </div>
 
-  <!-- 2. Overhead Sagging Festoon String Lights (built dynamically to viewport width) -->
+  <!-- 2. Overhead Sagging Festoon String Lights -->
   <svg class="festoon" id="festoon" aria-hidden="true" focusable="false"></svg>
 
   <!-- 3. Stage: Shared Table Shot + 7 Scene Art Roots -->
   <main class="stage">
-    <!-- Persistent Table Shot shared by Cake, Peak Marquee Sign & Cue Cards -->
     <div class="shot shot--table" id="shotTable" hidden>
       <div class="shot-table__sign" id="signSlot"></div>
       <div class="shot-table__table">
@@ -53,10 +52,10 @@
     <section class="scene scene--curtain" data-root="curtain" hidden></section>
   </main>
 
-  <!-- 4. Unified High-DPI Particle Canvas (Confetti, Fireworks, Sparks, Embers, Smoke, Dust) -->
+  <!-- 4. Unified Particle Canvas (Zero Idle Cost) -->
   <canvas class="fx" id="fxCanvas" aria-hidden="true"></canvas>
 
-  <!-- 5. Scene UI Layer (Docks & Interactive Overlays kept cleanly in thumb zone) -->
+  <!-- 5. Scene UI Layer -->
   <div class="ui-layer">
     <div class="scene-ui scene-ui--dark" data-ui="dark" hidden><div class="dock"></div></div>
     <div class="scene-ui scene-ui--record" data-ui="record" hidden><div class="dock"></div></div>
@@ -67,7 +66,7 @@
     <div class="scene-ui scene-ui--curtain" data-ui="curtain" hidden><div class="dock"></div></div>
   </div>
 
-  <!-- 6. Minimal Chrome (Slate + Music Toggle; hidden in dark room & peak blackout) -->
+  <!-- 6. Minimal Chrome -->
   <header class="chrome is-off" id="chrome">
     <p class="slate" id="slate"></p>
     <button class="music-toggle" id="musicToggle" type="button" data-state="paused" hidden>
@@ -76,10 +75,9 @@
     </button>
   </header>
 
-  <!-- 7. Cinematic Scene-Change Half-Blackout Dimmer, Letter/Mini-Game Overlay & Film Grain -->
+  <!-- 7. Scene-Change Dimmer & Keepsake Overlay -->
   <div class="dimmer" id="dimmer" aria-hidden="true"></div>
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" hidden></div>
-  <div class="grain" aria-hidden="true"></div>
 
   <script src="config.js"></script>
   <script src="js/audio.js"></script>

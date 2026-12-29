@@ -209,8 +209,8 @@
     record: '01 · THE RECORD',
     projector: '02 · 35MM MEMORIES',
     cake: '03 · MAKE A WISH',
-    peak: '04 · YOUR NAME IN LIGHTS',
-    card: '05 · FROM ALL YOUR FRIENDS',
+    peak: '04 · IN LIGHTS',
+    card: '05 · FROM ' + (CFG.from || 'NOBEL').toUpperCase(),
     curtain: 'FINALE · ONE LIGHT STAYS ON'
   };
 
@@ -486,108 +486,65 @@
   })();
 
   /* ------------------------------------------------------------------------
-     4. SCENE 2 — 3/4 ISOMETRIC WOOD TURNTABLE ON STOOL
+     4. SCENE 2 — CLASSIC CLEAN WALNUT VINYL TURNTABLE (RESTORED!)
      ------------------------------------------------------------------------ */
   (() => {
     const root = document.querySelector('[data-root="record"]');
     const ui = document.querySelector('[data-ui="record"]');
     const dock = ui.querySelector('.dock');
 
-    function grooves() {
-      let s = '';
-      for (let r = 108; r > 45; r -= 2.2) s += `<circle r="${r.toFixed(1)}"/>`;
-      return s;
+    const stage = el('div', { class: 'record-stage' });
+    const vinylDisc = el('div', { class: 'vinyl' },
+      el('div', { class: 'vinyl-lbl' },
+        el('div', { text: 'SIDE A' }),
+        el('div', { class: 'vinyl-hole' }),
+        el('div', { text: 'DEC 29' })
+      )
+    );
+    const turntable = el('div', { class: 'turntable', title: 'Tap to drop the needle' },
+      vinylDisc,
+      el('div', { class: 'tonearm-base', 'aria-hidden': 'true' },
+        el('div', { class: 'tonearm' }, el('div', { class: 'tonearm-cart' }))
+      ),
+      el('span', { class: 'tt-led', 'aria-hidden': 'true' })
+    );
+    stage.appendChild(turntable);
+    root.appendChild(stage);
+
+    const recordDir = el('p', { class: 'direction', text: 'Put the record on first — every birthday room needs a song.' });
+    const startBtn = el('button', { type: 'button', class: 'tape', text: 'Put the record on' });
+    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Skip music →' });
+    dock.append(recordDir, el('div', { class: 'dock__row' }, startBtn, skipBtn));
+
+    function syncVisual(playing) {
+      turntable.classList.toggle('is-playing', playing);
+      vinylDisc.classList.toggle('is-spinning', playing);
     }
-    const KNOB = '<stop offset="0" stop-color="#F2ECE0"/><stop offset=".6" stop-color="#A39D93"/><stop offset="1" stop-color="#4E4A45"/>';
-    const BASE_SVG = `<svg viewBox="0 0 400 330" aria-hidden="true"><defs>
-      <filter id="rec-soft" x="-30%" y="-300%" width="160%" height="700%"><feGaussianBlur stdDeviation="6"/></filter>
-      <linearGradient id="rec-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E3A21"/><stop offset=".45" stop-color="#3B2314"/><stop offset="1" stop-color="#1E120A"/></linearGradient>
-      <linearGradient id="rec-front-x" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".16" stop-color="#000" stop-opacity="0"/><stop offset=".84" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
-      <linearGradient id="rec-seat-side" x1="0" x2="1"><stop offset="0" stop-color="#1A110A"/><stop offset=".5" stop-color="#4A2F1C"/><stop offset="1" stop-color="#1A110A"/></linearGradient>
-      <radialGradient id="rec-seat-top" cx=".5" cy=".15" r=".9"><stop offset="0" stop-color="#6B4428"/><stop offset=".6" stop-color="#3A2416"/><stop offset="1" stop-color="#21140C"/></radialGradient>
-      <linearGradient id="rec-leg" x1="0" x2="1"><stop offset="0" stop-color="#170E08"/><stop offset=".45" stop-color="#4A3020"/><stop offset="1" stop-color="#170E08"/></linearGradient></defs>
-      <ellipse cx="200" cy="318" rx="150" ry="8" fill="#000" opacity=".6" filter="url(#rec-soft)"/>
-      <path d="M200 236L201 306" stroke="#1D120B" stroke-width="9" stroke-linecap="round"/>
-      <path d="M124 238L96 316M276 238L304 316" stroke="url(#rec-leg)" stroke-width="11" stroke-linecap="round"/>
-      <path d="M110 280Q200 299 290 280" stroke="#2A1A0F" stroke-width="5" fill="none"/>
-      <path d="M70 214V228A130 26 0 0 0 330 228V214Z" fill="url(#rec-seat-side)"/>
-      <ellipse cx="200" cy="214" rx="130" ry="26" fill="url(#rec-seat-top)"/>
-      <path d="M76 224A130 26 0 0 0 324 224" stroke="#FFCF96" stroke-opacity=".22" stroke-width="1.2" fill="none"/>
-      <ellipse cx="200" cy="204" rx="150" ry="12" fill="#000" opacity=".55" filter="url(#rec-soft)"/>
-      <path id="rec-face" d="M20 149.9A18 8.28 0 0 0 38 158.2H362A18 8.28 0 0 0 380 149.9V183.9A18 8.28 0 0 1 362 192.2H38A18 8.28 0 0 1 20 183.9Z" fill="url(#rec-front)"/>
-      <use href="#rec-face" fill="url(#rec-front-x)"/>
-      <path d="M38 158.9H362" stroke="#FFD19A" stroke-opacity=".55" stroke-width="1.3"/>
-      <path d="M38 191.6H362" stroke="#000" stroke-opacity=".4"/>
-      <rect x="172" y="172" width="56" height="3" rx="1.5" fill="#D8D0C2" opacity=".3"/>
-      <rect x="42" y="191" width="26" height="7" rx="2" fill="#110B09"/><rect x="332" y="191" width="26" height="7" rx="2" fill="#110B09"/></svg>`;
+    Audio.onChange(({ playing }) => syncVisual(playing));
 
-    const DECK_SVG = `<svg viewBox="0 0 360 270" preserveAspectRatio="none" aria-hidden="true"><defs>
-      <linearGradient id="rec-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4D2C"/><stop offset=".6" stop-color="#5B371F"/><stop offset="1" stop-color="#4A2C18"/></linearGradient>
-      <radialGradient id="rec-wood-lit" cx=".42" cy="0" r=".95"><stop offset="0" stop-color="#FFB25B" stop-opacity=".28"/><stop offset="1" stop-color="#FFB25B" stop-opacity="0"/></radialGradient>
-      <linearGradient id="rec-band" x1="0" x2="1"><stop offset="0" stop-color="#2A2826"/><stop offset=".5" stop-color="#8C867D"/><stop offset="1" stop-color="#2A2826"/></linearGradient>
-      <radialGradient id="rec-plat" cx=".45" cy=".3" r=".75"><stop offset="0" stop-color="#ECE6DA"/><stop offset=".7" stop-color="#B5AFA5"/><stop offset="1" stop-color="#77726B"/></radialGradient>
-      <radialGradient id="rec-knob" cx=".4" cy=".35" r=".7">${KNOB}</radialGradient>
-      <radialGradient id="rec-pilot-g"><stop offset="0" stop-color="#FFE2B0"/><stop offset=".35" stop-color="#FFB25B" stop-opacity=".6"/><stop offset="1" stop-color="#FFB25B" stop-opacity="0"/></radialGradient></defs>
-      <rect width="360" height="270" rx="18" fill="url(#rec-wood)"/><rect width="360" height="270" rx="18" fill="url(#rec-wood-lit)"/>
-      <g fill="none" stroke="#2B170B" stroke-opacity=".25" stroke-width="1.2"><path d="M0 30C80 26 190 36 360 28"/><path d="M0 74C110 66 220 80 360 70"/><path d="M0 118C90 112 230 124 360 114"/><path d="M0 166C120 158 210 172 360 162"/><path d="M0 214C100 206 240 220 360 210"/><path d="M0 248C130 244 220 254 360 246"/></g>
-      <rect x="1" y="1" width="358" height="268" rx="17" fill="none" stroke="#FFD7A3" stroke-opacity=".14" stroke-width="2"/>
-      <circle cx="150" cy="146" r="118" fill="url(#rec-band)"/><circle cx="150" cy="132" r="118" fill="url(#rec-plat)"/>
-      <circle cx="150" cy="132" r="116" fill="#121115"/>
-      <circle cx="318" cy="58" r="24" fill="#19171B"/><circle cx="318" cy="58" r="17" fill="url(#rec-knob)"/>
-      <rect x="327" y="226" width="12" height="18" rx="3" fill="#2A272C"/><path d="M328 229h10" stroke="#8C867D" stroke-width="1.5"/>
-      <circle cx="34" cy="238" r="14" fill="#19171B"/><circle cx="34" cy="238" r="10.5" fill="url(#rec-knob)"/><path d="M34 238V229" stroke="#4E4A45" stroke-width="2"/>
-      <circle cx="62" cy="244" r="4" fill="#3A2A20"/>
-      <g class="record-pilot"><circle cx="62" cy="244" r="16" fill="url(#rec-pilot-g)"/><circle cx="62" cy="244" r="3.4" fill="#FFE2B0"/></g></svg>`;
+    function startOrAdvance() {
+      if (!Audio.isPlaying()) {
+        Audio.unlock();
+        Audio.sfx('crackle');
+        haptic(14);
+        Audio.duck(1, 200);
+        Audio.startMusic(true);
+        syncVisual(true);
+        recordDir.textContent = 'Vinyl spinning. Ready for the memories?';
+        startBtn.textContent = 'Start the projector →';
+        skipBtn.hidden = true;
+      } else {
+        Audio.sfx('kachunk');
+        goScene('projector', { via: 'dip' });
+      }
+    }
 
-    const DISC_SVG = `<svg viewBox="-114 -114 228 228" aria-hidden="true"><defs>
-      <radialGradient id="rec-v"><stop offset="0" stop-color="#1B1B20"/><stop offset=".45" stop-color="#0F0F13"/><stop offset="1" stop-color="#08080B"/></radialGradient>
-      <radialGradient id="rec-ls" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFF" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient></defs>
-      <circle r="114" fill="url(#rec-v)"/><circle r="112.6" fill="none" stroke="#2D2C33" stroke-width="1.4"/>
-      <g fill="none" stroke="#26252C" stroke-width=".5">${grooves()}</g>
-      <g fill="none" stroke="#050507" stroke-width="1.8"><circle r="93"/><circle r="79"/><circle r="64"/></g>
-      <circle r="44" fill="none" stroke="#1C1B21"/>
-      <circle r="40" fill="#E8577B"/><circle r="40" fill="url(#rec-ls)"/>
-      <g stroke="#FFF1D6" fill="none" stroke-linecap="round"><circle r="36.4" stroke-opacity=".5" stroke-width=".8"/>
-      <path d="M-17-22H17" stroke-width="3.2" opacity=".9"/><path d="M-10-15H10" stroke-width="1.8" opacity=".6"/>
-      <path d="M-22 15A26 26 0 0 0 22 15" stroke-width="1.3" opacity=".55"/></g>
-      <g fill="#FFF1D6"><circle cy="24" r="2.4" opacity=".85"/><circle cx="25" cy="5" r="1.6" opacity=".7"/></g>
-      <circle r="3.4" fill="#D9D2C4"/><circle r="1.3" fill="#8F897F"/></svg>`;
-
-    const SHEEN_SVG = `<svg viewBox="-114 -114 228 228" aria-hidden="true"><defs>
-      <radialGradient id="rec-sh" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="114"><stop offset="0" stop-color="#FFD9A6" stop-opacity="0"/>
-      <stop offset=".38" stop-color="#FFD9A6" stop-opacity="0"/><stop offset=".62" stop-color="#FFD9A6" stop-opacity=".2"/>
-      <stop offset=".86" stop-color="#FFD9A6" stop-opacity=".07"/><stop offset="1" stop-color="#FFD9A6" stop-opacity="0"/></radialGradient></defs>
-      <path d="M0 0L-42-106A114 114 0 0 1 42-106Z" fill="url(#rec-sh)"/>
-      <path d="M0 0L-36 108A114 114 0 0 0 36 108Z" fill="url(#rec-sh)" opacity=".55"/>
-      <path d="M-80-81A114 114 0 0 1 80-81" stroke="#FFD9A6" stroke-opacity=".25" stroke-width="1.2" fill="none"/></svg>`;
-
-    const ARM_SVG = `<svg viewBox="0 0 360 270" preserveAspectRatio="none" aria-hidden="true"><defs>
-      <linearGradient id="rec-tube" gradientUnits="userSpaceOnUse" x1="315" y1="0" x2="321" y2="0"><stop offset="0" stop-color="#77726B"/><stop offset=".5" stop-color="#F1ECE2"/><stop offset="1" stop-color="#6D6862"/></linearGradient>
-      <radialGradient id="rec-wt" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#E9E3D7"/><stop offset=".6" stop-color="#9C968C"/><stop offset="1" stop-color="#4A4642"/></radialGradient>
-      <radialGradient id="rec-cap" cx=".4" cy=".35" r=".7">${KNOB}</radialGradient></defs>
-      <path d="M323 64L323 242" stroke="#000" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
-      <rect x="308" y="14" width="20" height="28" rx="4" fill="url(#rec-wt)"/><path d="M318 42V52" stroke="#6B665F" stroke-width="4"/>
-      <path d="M318 58L318 236" stroke="url(#rec-tube)" stroke-width="5" stroke-linecap="round"/>
-      <g transform="rotate(22 318 236)"><rect x="311.5" y="230" width="13" height="28" rx="2.5" fill="#232127"/>
-      <rect x="313.5" y="247" width="9" height="10" rx="1.5" fill="#CFC8BB"/><path d="M324.5 233l9-3" stroke="#C9C2B6" stroke-width="2" stroke-linecap="round"/></g>
-      <circle cx="318" cy="58" r="9.5" fill="url(#rec-cap)"/><circle cx="318" cy="58" r="3" fill="#6B665F"/></svg>`;
-
-    const pct = (a, b) => (a / b * 100).toFixed(4) + '%';
-    const box = { left: pct(150 - 114, 360), top: pct(132 - 114, 270), width: pct(228, 360), height: pct(228, 270) };
-    const disc = el('div', { class: 'record-disc', html: DISC_SVG, style: box });
-    const arm = el('div', { class: 'record-arm', html: ARM_SVG, style: { transformOrigin: `${pct(318, 360)} ${pct(58, 270)}`, '--record-swing': '33.9deg' } });
-    const plane = el('div', { class: 'record-plane', style: { left: pct(20, 400), top: pct(34, 330), width: pct(360, 400), height: pct(270, 330) } },
-      el('div', { class: 'record-deck', html: DECK_SVG }), disc, el('div', { class: 'record-sheen', html: SHEEN_SVG, style: box }), arm);
-    const rig = el('div', { class: 'record-rig', title: 'Tap to pause/resume record' }, el('div', { class: 'record-base', html: BASE_SVG }), plane);
-    root.appendChild(rig);
-
-    const noteEl = el('p', { class: 'direction', text: 'The needle finds the groove. Ready for the memories?', hidden: true });
-    const nextTape = el('button', { type: 'button', class: 'tape', text: 'Turn on the projector →', hidden: true });
-    dock.append(noteEl, nextTape);
-
-    let seq = [];
-    rig.addEventListener('click', () => Audio.toggle());
-    nextTape.addEventListener('click', () => {
+    turntable.addEventListener('click', () => {
+      if (!Audio.isPlaying()) startOrAdvance();
+      else Audio.toggle();
+    });
+    startBtn.addEventListener('click', startOrAdvance);
+    skipBtn.addEventListener('click', () => {
       Audio.sfx('kachunk');
       goScene('projector', { via: 'dip' });
     });
@@ -595,22 +552,17 @@
     scenes.record = {
       root, ui,
       enter() {
-        seq.forEach(clearTimeout);
-        seq = [];
         setChrome('on');
         musicBtn.hidden = false;
         Room.cue('warm', 1000);
-        noteEl.hidden = true;
-        nextTape.hidden = true;
-        rig.classList.remove('is-down', 'is-spinning');
-
-        seq.push(setTimeout(() => rig.classList.add('is-down', 'is-spinning'), 450));
-        seq.push(setTimeout(() => Audio.sfx('crackle'), 1000));
-        seq.push(setTimeout(() => { Audio.duck(1, 300); Audio.startMusic(true); }, 1550));
-        seq.push(setTimeout(() => showFade(noteEl, true), 1950));
-        seq.push(setTimeout(() => showFade(nextTape, true), 2600));
-      },
-      exit() { seq.forEach(clearTimeout); }
+        const on = Audio.isPlaying();
+        syncVisual(on);
+        recordDir.textContent = on
+          ? 'Vinyl spinning. Ready for the memories?'
+          : 'Put the record on first — every birthday room needs a song.';
+        startBtn.textContent = on ? 'Start the projector →' : 'Put the record on';
+        skipBtn.hidden = on;
+      }
     };
   })();
 
@@ -703,8 +655,8 @@
       const L = geo.L, w = geo.w, lens = geo.mw * (21 / 160), cx = geo.left + geo.Ww / 2, y0 = geo.top + geo.bottom;
       const at = f => w - (w - lens) * f;
       dustHandles = [
-        FX.dust({ x: cx - at(0.45) / 2, y: y0 + 2, w: at(0.45), h: Math.max(12, L * 0.45) }, 12),
-        FX.dust({ x: cx - at(0.85) / 2, y: y0 + L * 0.45, w: at(0.85), h: Math.max(12, L * 0.42) }, 8)
+        FX.dust({ x: cx - at(0.45) / 2, y: y0 + 2, w: at(0.45), h: Math.max(12, L * 0.45) }, 8),
+        FX.dust({ x: cx - at(0.85) / 2, y: y0 + L * 0.45, w: at(0.85), h: Math.max(12, L * 0.42) }, 5)
       ];
     }
 
@@ -930,10 +882,10 @@
       <linearGradient id="ck-stem" x1="0" x2="1"><stop offset="0" stop-color="#2E2024"/><stop offset=".5" stop-color="#8A6A58"/><stop offset="1" stop-color="#2E2024"/></linearGradient>
       <linearGradient id="ck-round" x1="0" x2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".42"/><stop offset=".3" stop-color="#FFF" stop-opacity="0"/><stop offset=".62" stop-color="#3A0F1C" stop-opacity="0"/><stop offset="1" stop-color="#3A0F1C" stop-opacity=".34"/></linearGradient>
       <pattern id="ck-twist" width="7" height="9" patternUnits="userSpaceOnUse" patternTransform="skewY(-38)"><rect width="7" height="9" fill="#F7E2C8"/><rect width="7" height="3.3" fill="#E8577B"/></pattern>
-      <filter id="ck-soft" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
+      <radialGradient id="ck-shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     </defs>
     <g id="cake-scene">
-      <ellipse cx="0" cy="235" rx="112" ry="5" fill="#000" opacity=".6" filter="url(#ck-soft)"/>
+      <ellipse cx="0" cy="235" rx="116" ry="9" fill="url(#ck-shadow)"/>
       <path d="M-12 203L12 203 15.5 227-15.5 227Z" fill="url(#ck-stem)"/>
       <ellipse cx="0" cy="227.5" rx="${STAND_RX}" ry="7" fill="#4A3530"/><ellipse cx="0" cy="226" rx="${STAND_RX}" ry="5.5" fill="#9C7F68"/>
       <ellipse cx="0" cy="190" rx="122" ry="15.5" fill="#5A4038"/><ellipse cx="0" cy="187.5" rx="122" ry="14" fill="url(#ck-plate)"/>
@@ -983,7 +935,7 @@
 
     const carryEl = el('div', { class: 'cake-carry', hidden: true });
     const darkSvg = svgEl('svg', { class: 'cake-art cake-art--dark', viewBox: VB, 'aria-hidden': 'true' });
-    darkSvg.innerHTML = '<defs><filter id="ck-night" x="-10%" y="-10%" width="120%" height="120%"><feFlood flood-color="#120C11"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs><use href="#cake-scene" filter="url(#ck-night)"/>';
+    darkSvg.innerHTML = `<ellipse cx="0" cy="188" rx="122" ry="14" fill="#17121c"/><path d="M-100 ${TOP_Y}V178A100 15 0 0 0 100 178V${TOP_Y}Z" fill="#1a1420"/><ellipse cx="0" cy="${TOP_Y}" rx="${TOP_RX}" ry="${TOP_RY}" fill="#211928"/>`;
     const litSvg = svgEl('svg', { class: 'cake-art cake-art--lit', viewBox: VB, 'aria-hidden': 'true' });
     litSvg.innerHTML = CAKE_MARKUP;
     const glowEl = el('i', { class: 'cake-glow' });
@@ -1586,7 +1538,7 @@
     const openCardsBtn = el('button', { type: 'button', class: 'tape', text: 'Open the cards →', hidden: true });
     dock.append(madeEl, openCardsBtn);
 
-    let marquee = null, built = false, chaseTimer = 0, chaseStep = 0, animRaf = 0, peakTimers = [], settled = false, encoring = false;
+    let marquee = null, built = false, lastBuildW = 0, chaseTimer = 0, chaseStep = 0, animRaf = 0, peakTimers = [], settled = false, encoring = false;
 
     function computeSizes() {
       const cw = window.innerWidth || 390, ih = window.innerHeight || 844;
@@ -1598,15 +1550,17 @@
       const cakeW = phone ? Math.min(0.58 * cw, 0.33 * ih, 320) : Math.min(310, Math.max(220, Math.min(0.22 * cw, 0.3 * ih)));
       const room = inner - 0.86 * 1.24 * cakeW - 16;
       if (room > 60 && room / 1.42 < cap) cap *= Math.max(0.62, (room / 1.42) / cap);
-      return { maxWidth: phone ? cw : Math.min(840, cw - 2 * g), maxCap: cap, maxCap2: cap2, minCap: 26, reflection: true, budget: 320 };
+      return { maxWidth: phone ? cw : Math.min(840, cw - 2 * g), maxCap: cap, maxCap2: cap2, minCap: 26, reflection: true, budget: phone ? 160 : 260 };
     }
 
     function ensureBuilt(force = false) {
-      if (built && !force) return;
+      const cw = window.innerWidth || 390;
+      if (built && !force && Math.abs(cw - lastBuildW) < 4) return;
       const o = computeSizes();
       if (!marquee) marquee = new MQ.Marquee(cv, CFG.marqueeText, o);
       else { marquee.o = o; marquee.text = CFG.marqueeText; marquee.build(); }
       built = true;
+      lastBuildW = cw;
       shotTable.style.setProperty('--sign-cap', Math.round(marquee.H * 10) / 10 + 'px');
       shotTable.style.setProperty('--sign-foot', Math.round(marquee.H * 5) / 10 + 'px');
       CakeAPI.fitTable();
@@ -1745,11 +1699,11 @@
         madeEl.hidden = true;
         openCardsBtn.hidden = true;
 
-        // 1. PITCH BLACK SUSPENSE!
+        // 1. PITCH BLACK SUSPENSE! (Uses pre-built marquee — ZERO freeze!)
         setChrome('off');
         Room.cue('black', 0);
         setShotState('normal', true);
-        ensureBuilt(true);
+        ensureBuilt(false);
         marquee.blank();
         positionTitle();
 
@@ -1782,12 +1736,12 @@
             // 3. DOUBLE FOIL CONFETTI CANNONS + CELEBRATORY FIREWORKS!
             peakTimers.push(setTimeout(() => {
               if (currentScene !== 'peak') return;
-              FX.confetti({ origin: 'corners', count: 120, seed: 7 });
+              FX.confetti({ origin: 'corners', count: 68, seed: 7 });
               Audio.sfx('pop');
-              for (let i = 0; i < 4; i++) {
+              for (let i = 0; i < 3; i++) {
                 peakTimers.push(setTimeout(() => {
                   if (currentScene === 'peak') FX.firework();
-                }, 220 + i * 380));
+                }, 260 + i * 420));
               }
             }, 340));
 
@@ -2191,7 +2145,7 @@
       const closeBtn = el('button', { type: 'button', class: 'ghost', text: 'Close ✕' });
       const hudEl = el('span', { class: 'label', text: 'SCORE 0 · 20s', style: { color: '#FFB25B' } });
       const cv = el('canvas');
-      const msgEl = el('p', { class: 'direction', text: 'Catch falling gold stars (+10) & rose gifts (+20) in 20 seconds. Hit 80+ to unlock an official Squad Birthday Treat!' });
+      const msgEl = el('p', { class: 'direction', text: `Catch falling gold stars (+10) & rose gifts (+20) in 20 seconds. Hit 80+ to unlock an official Birthday Treat from ${CFG.from}!` });
       const startBtn = el('button', { type: 'button', class: 'tape', text: 'Start catching' });
       const cover = el('div', { class: 'mini-cover' }, msgEl, startBtn);
       const arena = el('div', { class: 'mini-arena' }, cv, cover);
@@ -2247,8 +2201,8 @@
             play = false;
             cover.hidden = false;
             msgEl.textContent = score >= 80
-              ? `Score ${score}! Official Squad Birthday Treat Unlocked — screenshot this & demand cake from everyone!`
-              : `Score ${score}! Reach 80+ to claim your official Squad Birthday Treat!`;
+              ? `Score ${score}! Official Birthday Treat Unlocked — screenshot this & demand cake from ${CFG.from}!`
+              : `Score ${score}! Reach 80+ to claim your official Birthday Treat from ${CFG.from}!`;
             startBtn.textContent = 'Play again';
             if (score >= 80) { FX.confetti({ origin: 'bottom', count: 65 }); Audio.fanfare(); }
           } else {
@@ -2389,6 +2343,8 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (currentScene === 'dark' && scenes.dark.resize) scenes.dark.resize();
+      // Pre-warm the 3D marquee offscreen once fonts load so Peak transition has ZERO freeze!
+      setTimeout(() => { PeakAPI.ensureBuilt(true); PeakAPI.showHidden(); }, 400);
     });
   }
 

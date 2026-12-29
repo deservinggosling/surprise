@@ -8,7 +8,7 @@
 window.StageFX = (() => {
   'use strict';
 
-  const MAX = 420;
+  const MAX = 220;
   const AMB = [14, 18, 40];
   const TWO_PI = Math.PI * 2;
   const COLS = [
@@ -81,7 +81,7 @@ window.StageFX = (() => {
     if (!cv) return;
     W = window.innerWidth || 1;
     H = window.innerHeight || 1;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
   }
@@ -248,11 +248,44 @@ window.StageFX = (() => {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1;
     g.clearRect(0, 0, cv.width, cv.height);
+    // Pass 1: standard source-over particles
+    g.globalCompositeOperation = 'source-over';
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
+      if (p.kind === 'spark' || p.kind === 'fw' || p.kind === 'ember') continue;
       const a = p.grp && p.grp.fadeMs ? Math.max(0, p.grp.fadeLeft / p.grp.fadeMs) : 1;
       draw(p, a);
     }
+    // Pass 2: batched additive particles (avoids per-particle blend mode switching!)
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p.kind !== 'spark' && p.kind !== 'fw' && p.kind !== 'ember') continue;
+      const a = p.grp && p.grp.fadeMs ? Math.max(0, p.grp.fadeLeft / p.grp.fadeMs) : 1;
+      if (p.kind === 'spark') {
+        const k = 1 - p.age / p.life;
+        g.globalAlpha = a * k;
+        g.strokeStyle = k > 0.5 ? '#FFF1D6' : '#FFB25B';
+        g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.x, p.y); g.stroke();
+      } else if (p.kind === 'fw') {
+        const k = 1 - p.age / p.life;
+        const kk = keepK(p.x, p.y);
+        if (kk <= 0.01) continue;
+        g.globalAlpha = a * k * kk;
+        g.strokeStyle = p.color;
+        g.lineWidth = p.r;
+        g.beginPath(); g.moveTo(p.px, p.py); g.lineTo(p.x, p.y); g.stroke();
+      } else if (p.kind === 'ember') {
+        const e = 1 - p.age / p.life;
+        g.globalAlpha = a * e * e;
+        g.drawImage(halo, p.x - 12, p.y - 12, 24, 24);
+        g.fillStyle = '#FFB25B';
+        g.beginPath(); g.arc(p.x, p.y, 1.7, 0, TWO_PI); g.fill();
+      }
+    }
+    g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
     g.setTransform(1, 0, 0, 1, 0, 0);
 
@@ -300,7 +333,7 @@ window.StageFX = (() => {
     light(src) { lightSrc = src || null; },
     keepOut(rects) { keep = Array.isArray(rects) && rects.length ? rects : null; },
     confetti(o = {}) {
-      const n = room(o.count || 110);
+      const n = room(o.count || 68);
       const r = rng(o.seed || Math.floor(Math.random() * 9999));
       const power = o.power || 1;
       const v0 = Math.sqrt(2 * 1100 * H);
@@ -332,7 +365,7 @@ window.StageFX = (() => {
       const ty = y ?? H * (0.12 + Math.random() * 0.24);
       const palette = ['#FFF1D6', '#FFB25B', '#E8577B', '#64AEEA'];
       const c1 = palette[Math.floor(Math.random() * palette.length)];
-      const n = room(34);
+      const n = room(22);
       const list = [];
       for (let i = 0; i < n; i++) {
         const a = (i / n) * TWO_PI + (Math.random() - 0.5) * 0.18;

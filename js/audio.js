@@ -275,6 +275,9 @@ window.RoomAudio = (() => {
       o2.start(now);
       o1.stop(now + dur + 0.92);
       o2.stop(now + dur + 0.92);
+      o1.onended = () => {
+        [o1, o2, g2, lp, g].forEach(n => { try { n.disconnect(); } catch (_) {} });
+      };
     } catch (_) {}
   }
 
