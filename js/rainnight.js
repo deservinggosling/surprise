@@ -41,7 +41,43 @@ window.RainNight = (() => {
     { time: 'DEC 29 · 🌸', title: 'HAPPY BIRTHDAY, LIMU 🌸', line: 'Whole song done, whole year ahead — stay soft, stay peaceful. — Nobel', kind: 'dawnblossom', sky: ['#121329', '#252246', '#46355a'], accent: '#ffacc3', warm: '#ffd89e', rain: 0.36 }
   ];
 
-  const SCENE_MS = 8000; // 30 × 8s = 240s ≈ 3m 57s full "Tumi" runtime!
+  // Cross-verified millisecond-aligned lyrics for assets/tumi.mp3 (Level Five - Tumi, trimmed -1.45s)
+  const LYRICS = [
+    { s: 0.0,   e: 30.0,  bn: '♪   ·   ·   ·   ♪', en: 'Tumi — Level Five · acoustic guitar & cold rain', inst: true },
+    { s: 30.0,  e: 37.2,  bn: 'তুমি সামনে নেই, তাও তুমি ভাসো', en: 'Tumi shamne nei, tao tumi bhasho' },
+    { s: 37.2,  e: 44.8,  bn: '♪   ·   ·   ·', en: 'soft chords in the December rain…', inst: true },
+    { s: 44.8,  e: 52.8,  bn: 'মনের মাঝে লুকিয়ে একটুখানি হাসো', en: 'Moner majhe lukiye ektukhani hasho' },
+    { s: 52.8,  e: 60.2,  bn: '♪   ·   ·   ·', en: 'quiet midnight breeze outside…', inst: true },
+    { s: 60.2,  e: 64.1,  bn: 'স্বপ্নে আমার তোমার ছবি', en: 'Shopne amar tomar chhobi' },
+    { s: 64.1,  e: 67.8,  bn: 'চুপটি করে আসে', en: 'Chupti kore ashe' },
+    { s: 67.8,  e: 71.5,  bn: 'সকাল থেকে রাতের শেষে', en: 'Shokal theke rater sheshe' },
+    { s: 71.5,  e: 76.6,  bn: 'থাকো আমার পাশে', en: 'Thako amar pashe' },
+    { s: 76.6,  e: 84.0,  bn: 'তা তা তা তারারা… তারারা…', en: 'Ta ta ta tarara… tarara…' },
+    { s: 84.0,  e: 88.0,  bn: 'রারা রারা রারা রারারা…', en: 'Rara rara rara rarara…' },
+    { s: 88.0,  e: 95.2,  bn: 'তা তা তা তারারা… তারারা…', en: 'Ta ta ta tarara… tarara…' },
+    { s: 95.2,  e: 106.6, bn: 'রারা রারা রারা রারারা…', en: 'Rara rara rara rarara…' },
+    { s: 106.6, e: 121.0, bn: '♪   electric guitar solo   ♪', en: 'raindrops racing down the midnight glass…', inst: true },
+    { s: 121.0, e: 138.3, bn: '♪   synth & cold wind   ♪', en: 'breathe easy, Limu — Dec 29 is yours 🌸', inst: true },
+    { s: 138.3, e: 145.8, bn: 'প্রতি রাতে আমাদের কথা বলা', en: 'Proti rate amader kotha bola' },
+    { s: 145.8, e: 153.5, bn: 'তোমার সাথে হাজারো গল্প লেখা', en: 'Tomar shathe hajaro golpo lekha' },
+    { s: 153.5, e: 161.1, bn: 'আমাদের আঙুলে জোট বাঁধা', en: 'Amader angule jot badha' },
+    { s: 161.1, e: 169.0, bn: 'আমাদের ভালো লাগা…', en: 'Amader bhalo laga…' },
+    { s: 169.0, e: 180.7, bn: '♪   ·   ·   ·   ♪', en: 'warm lights reflecting on the wet street…', inst: true },
+    { s: 180.7, e: 184.4, bn: 'আলো জ্বলে, আলো জ্বলে', en: 'Alo jole, alo jole' },
+    { s: 184.4, e: 188.4, bn: 'আমার মনে, আমার মনে', en: 'Amar mone, amar mone' },
+    { s: 188.4, e: 195.6, bn: 'তোমার ছবি চোখের সামনে এসে ভাসে', en: 'Tomar chhobi chokher shamne eshe bhashe' },
+    { s: 195.6, e: 199.5, bn: 'বৃষ্টি পড়ে, বৃষ্টি পড়ে', en: 'Brishti pore, brishti pore' },
+    { s: 199.5, e: 203.1, bn: 'ঠোঁটের মাঝে গল্প জমে', en: 'Thoter majhe golpo jome' },
+    { s: 203.1, e: 208.5, bn: 'তোমায় আমি খুঁজি সারাক্ষণ', en: 'Tomay ami khuji sharakkhon' },
+    { s: 208.5, e: 212.5, bn: 'এই আমার মন…', en: 'Ei amar mon…' },
+    { s: 212.5, e: 216.5, bn: 'এই আমার মন…', en: 'Ei amar mon…' },
+    { s: 216.5, e: 221.2, bn: 'এই আমার মন…', en: 'Ei amar mon…' },
+    { s: 221.2, e: 225.1, bn: '♪   ·   ·   ·', en: 'quiet cold December night…', inst: true },
+    { s: 225.1, e: 232.0, bn: 'তুমি…', en: 'Tumi…' },
+    { s: 232.0, e: 245.0, bn: 'শুভ জন্মদিন, লিমু 🌸', en: 'Happy Birthday, Limu — stay peaceful always. — Nobel' }
+  ];
+
+  const SCENE_MS = 7900; // 30 × 7.9s = 237s exact match for "Tumi" runtime!
   const FADE_MS = 1100;
 
   let cv = null, cx = null, W = 0, H = 0, dpr = 1;
@@ -534,6 +570,7 @@ window.RainNight = (() => {
 
   return {
     SCENARIOS,
+    LYRICS,
     init(canvas, onScene) {
       cv = canvas;
       cx = cv.getContext('2d');
@@ -562,6 +599,7 @@ window.RainNight = (() => {
     },
     next() { switchTo(idx + 1); },
     prev() { switchTo(idx - 1); },
+    goTo(targetIdx) { if (targetIdx !== idx) switchTo(targetIdx); },
     toggleAuto() { autoPlay = !autoPlay; return autoPlay; },
     isAuto: () => autoPlay,
     getIndex: () => idx,

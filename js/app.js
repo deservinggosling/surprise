@@ -237,13 +237,13 @@
   const SLATES = {
     login: 'VIP BACKSTAGE GATE',
     dark: 'INT. MIDNIGHT ROOM',
-    record: '01 · THE RECORD',
-    projector: '02 · 35MM SPECIAL REEL',
-    cake: '03 · MAKE A WISH',
-    peak: '04 · IN LIGHTS',
-    card: '05 · FROM ' + (CFG.from || 'NOBEL').toUpperCase(),
-    curtain: 'FINALE · ONE LIGHT STAYS ON',
-    night: 'ENDLESS NIGHT · TUMI — LEVEL FIVE'
+    cake: '01 · MAKE A WISH',
+    peak: '02 · IN LIGHTS',
+    projector: '03 · 35MM SPECIAL REEL',
+    card: '04 · FROM ' + (CFG.from || 'NOBEL').toUpperCase(),
+    curtain: '05 · LIGHTS OUT',
+    record: '06 · THE MIDNIGHT RECORD',
+    night: 'FINALE · TUMI — LEVEL FIVE'
   };
 
   function setChrome(mode) {
@@ -605,6 +605,12 @@
         Room.cue('warm', 1200);
         Room.flickerOn();
         if (lemonBtn) lemonBtn.hidden = false;
+        // Start Shizuka's birthday track smoothly as soon as the lights turn on!
+        setChrome('on');
+        musicBtn.hidden = false;
+        if (rainBtn) rainBtn.hidden = false;
+        Audio.duck(0.92, 100);
+        Audio.useTrack('birthday', true, true);
         // Spawn 5 delicate falling 🌸 petals once as the warm lights flicker on!
         if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const W = window.innerWidth || 390, H = window.innerHeight || 844;
@@ -678,7 +684,7 @@
 
     playTape.addEventListener('click', () => {
       Audio.unlock();
-      goScene('record', { via: 'dip' });
+      goScene('cake', { via: 'dip' });
     });
 
     scenes.dark = {
@@ -738,61 +744,82 @@
     stage.appendChild(turntable);
     root.appendChild(stage);
 
-    const recordDir = el('p', { class: 'direction', text: 'Put the record on first — every birthday room needs a song.' });
-    const startBtn = el('button', { type: 'button', class: 'tape', text: 'Put the record on' });
-    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Skip music →' });
+    const recordDir = el('p', { class: 'direction', text: 'One last thing for a cold December night — drop the needle for “Tumi”.' });
+    const startBtn = el('button', { type: 'button', class: 'tape', text: 'Drop the needle — Tumi 🎵' });
+    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Open rainy lyric video →' });
     dock.append(recordDir, el('div', { class: 'dock__row' }, startBtn, skipBtn));
 
+    let autoGlideTimer = 0;
+
     function syncVisual(playing) {
-      turntable.classList.toggle('is-playing', playing);
-      vinylDisc.classList.toggle('is-spinning', playing);
+      const spinning = playing && Audio.getTrack() === 'finale';
+      turntable.classList.toggle('is-playing', spinning);
+      vinylDisc.classList.toggle('is-spinning', spinning);
     }
     Audio.onChange(({ playing }) => syncVisual(playing));
 
     function startOrAdvance() {
-      if (!Audio.isPlaying()) {
+      clearTimeout(autoGlideTimer);
+      const onFinale = Audio.isPlaying() && Audio.getTrack() === 'finale';
+      if (!onFinale) {
         Audio.unlock();
         Audio.sfx('crackle');
         haptic([14, 22, 10]);
         Audio.duck(1, 200);
-        Audio.startMusic(true);
+        Audio.useTrack('finale', true, true);
         syncVisual(true);
-        recordDir.textContent = 'Vinyl spinning. Ready for your 35mm reel?';
-        startBtn.textContent = 'Start the special reel →';
+        recordDir.textContent = 'Now spinning: Tumi — Level Five. Stepping into the rain…';
+        startBtn.textContent = 'Watch the rainy lyric video →';
         skipBtn.hidden = true;
+        autoGlideTimer = setTimeout(() => {
+          if (currentScene === 'record' && Audio.isPlaying() && Audio.getTrack() === 'finale') {
+            goScene('night', { via: 'dip' });
+          }
+        }, 2300);
       } else {
-        Audio.sfx('kachunk');
-        haptic(12);
-        goScene('projector', { via: 'dip' });
+        goScene('night', { via: 'dip' });
       }
     }
 
     turntable.addEventListener('click', () => {
-      if (!Audio.isPlaying()) startOrAdvance();
-      else Audio.toggle();
+      const onFinale = Audio.isPlaying() && Audio.getTrack() === 'finale';
+      if (!onFinale) startOrAdvance();
+      else {
+        clearTimeout(autoGlideTimer);
+        Audio.toggle();
+      }
     });
     startBtn.addEventListener('click', startOrAdvance);
     skipBtn.addEventListener('click', () => {
-      Audio.sfx('kachunk');
-      goScene('projector', { via: 'dip' });
+      clearTimeout(autoGlideTimer);
+      Audio.unlock();
+      Audio.duck(1, 200);
+      if (Audio.getTrack() !== 'finale' || !Audio.isPlaying()) Audio.useTrack('finale', true, true);
+      goScene('night', { via: 'dip' });
     });
 
     scenes.record = {
       root, ui,
       enter() {
+        clearTimeout(autoGlideTimer);
         setChrome('on');
         musicBtn.hidden = false;
         if (rainBtn) rainBtn.hidden = false;
         if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('warm', 1000);
-        const on = Audio.isPlaying();
+        // Switch cleanly to "Tumi" by Level Five — ready for Limu to drop the needle!
+        if (Audio.getTrack() !== 'finale') {
+          Audio.useTrack('finale', false);
+        }
+        const on = Audio.isPlaying() && Audio.getTrack() === 'finale';
         syncVisual(on);
         recordDir.textContent = on
-          ? 'Vinyl spinning. Ready for your 35mm reel?'
-          : 'Put the record on first — every birthday room needs a song.';
-        startBtn.textContent = on ? 'Start the special reel →' : 'Put the record on';
+          ? 'Tumi — Level Five is spinning. Step into the rainy night?'
+          : 'One last thing for a cold December night — drop the needle for “Tumi”.';
+        startBtn.textContent = on ? 'Watch the rainy lyric video →' : 'Drop the needle — Tumi 🎵';
         skipBtn.hidden = on;
-      }
+      },
+      exit() { clearTimeout(autoGlideTimer); }
     };
   })();
 
@@ -1028,7 +1055,7 @@
     const counterEl = el('p', { class: 'counter', hidden: true });
     const nextBtn = el('button', { type: 'button', class: 'tape', text: 'Start the reel →' });
     const backBtn = el('button', { type: 'button', class: 'ghost', text: '← Back', hidden: true });
-    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Skip to cake', hidden: true });
+    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'Skip to notes', hidden: true });
     dock.append(capEl, counterEl, el('div', { class: 'dock__row' }, nextBtn, backBtn, skipBtn));
 
     let k = 0; // 0 = title card, 1..4 = special reel slides
@@ -1126,7 +1153,7 @@
         showFade(capEl, true);
         counterEl.innerHTML = `REEL <b>${k}</b> / ${TOTAL_REELS}`;
         counterEl.hidden = false;
-        nextBtn.textContent = k < TOTAL_REELS ? 'Next reel →' : 'Bring out the cake →';
+        nextBtn.textContent = k < TOTAL_REELS ? 'Next reel →' : 'Open the birthday notes →';
         backBtn.hidden = false;
         skipBtn.hidden = k >= TOTAL_REELS;
       }
@@ -1137,7 +1164,7 @@
       const to = k + delta;
       if (to < 0) return;
       if (to > TOTAL_REELS) {
-        goScene('cake', { via: 'dip' });
+        goScene('card', { via: 'dip' });
         return;
       }
       changing = true;
@@ -1183,7 +1210,7 @@
     });
     nextBtn.addEventListener('click', () => goSlide(1));
     backBtn.addEventListener('click', () => goSlide(-1));
-    skipBtn.addEventListener('click', () => goScene('cake', { via: 'dip' }));
+    skipBtn.addEventListener('click', () => goScene('card', { via: 'dip' }));
 
     scenes.projector = {
       root, ui,
@@ -1981,7 +2008,7 @@
     ui.insertBefore(titleEl, dock);
 
     const madeEl = el('p', { class: 'direction', hidden: true });
-    const openCardsBtn = el('button', { type: 'button', class: 'tape', text: 'Open the cards →', hidden: true });
+    const openCardsBtn = el('button', { type: 'button', class: 'tape', text: 'Watch the 35mm reel →', hidden: true });
     dock.append(madeEl, openCardsBtn);
 
     let marquee = null, built = false, lastBuildW = 0, chaseTimer = 0, chaseStep = 0, animRaf = 0, peakTimers = [], settled = false, encoring = false;
@@ -2139,8 +2166,8 @@
     });
 
     openCardsBtn.addEventListener('click', () => {
-      Audio.sfx('flip');
-      goScene('card', { via: 'recede' });
+      Audio.sfx('kachunk');
+      goScene('projector', { via: 'dip' });
     });
 
     scenes.peak = {
@@ -2246,6 +2273,7 @@
     return {
       ensureBuilt,
       showHidden() { ensureBuilt(); marquee.hidden(); },
+      showStatic() { ensureBuilt(); marquee.staticFrame(0.3); },
       signRect() { return marquee && built ? marquee.signRect() : null; },
       chaseWaveOnce,
       unwriteSign
@@ -2545,6 +2573,9 @@
         setChrome('on');
         if (rainBtn) rainBtn.hidden = false;
         if (lemonBtn) lemonBtn.hidden = false;
+        // Keep the softly glowing LIMU marquee above the 4 cue cards even after 35mm projector!
+        PeakAPI.showStatic();
+        setShotState('receded', true);
         Room.cue('spot', 900);
         Audio.duck(0.45, 1000);
         deck.classList.add('card-instant');
@@ -2606,7 +2637,7 @@
     const noteEl = el('p', { class: 'note curtain-wait', text: CFG.curtainNote });
     const bill = el('div', { class: 'curtain-bill' }, dirEl, titleEl, playbillEl, noteEl);
 
-    const nightBtn = el('button', { type: 'button', class: 'tape', text: 'Stay in the rainy night 🌧️', hidden: true });
+    const nightBtn = el('button', { type: 'button', class: 'tape', text: 'Put on the midnight record 🎵', hidden: true });
     const fwBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Fireworks 🎆', hidden: true });
     const readBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Read all wishes', hidden: true });
     const relightBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Light candles again', hidden: true });
@@ -2803,14 +2834,14 @@
 
     nightBtn.addEventListener('click', () => {
       Audio.unlock();
+      Audio.sfx('click');
       haptic(12);
-      if (!Audio.isPlaying()) Audio.toggle();
-      Audio.duck(1, 1200);
-      goScene('night', { via: 'dip' });
+      goScene('record', { via: 'dip' });
     });
     replayBtn.addEventListener('click', () => {
       Audio.sfx('click');
       Audio.stopMusic();
+      Audio.useTrack('birthday', false);
       FX.clear();
       musicBtn.hidden = true;
       if (rainBtn) rainBtn.hidden = true;
@@ -2819,6 +2850,7 @@
     readBtn.addEventListener('click', () => LetterAPI.openLetter());
     relightBtn.addEventListener('click', () => {
       Audio.sfx('click');
+      if (Audio.getTrack() !== 'birthday') Audio.useTrack('birthday', false);
       goScene('cake', { via: 'dip', relight: true });
     });
     miniBtn.addEventListener('click', openStarCatcher);
@@ -2839,10 +2871,11 @@
 
         playbillEl.textContent = `${CFG.dateLine} · WISH MADE AT ${fmtTime(wishTime)} · ${CFG.from.toUpperCase()}`;
 
-        // 1. Marquee switches off backwards, room falls to quiet moonlight, song softens
+        // 1. Marquee switches off backwards, room falls to quiet moonlight, birthday song fades out
         PeakAPI.unwriteSign(1050);
         Room.set({ moon: 0.3, warm: 0, festoon: 0, candle: 0, spill: 0, spot: 0 }, 1300);
-        Audio.duck(0.32, 1600);
+        Audio.hush(1600);
+        Audio.preloadTrack('finale');
 
         cTimers.push(setTimeout(() => {
           setShotState('gone', false);
@@ -2891,7 +2924,7 @@
   })();
 
   /* ------------------------------------------------------------------------
-     9B. SCENE 8 — ENDLESS RAINY COLD DECEMBER NIGHT (30 SCENARIOS + FULL SONG)
+     9B. SCENE 8 — ANIMATED RAINY COLD NIGHT LYRICAL VIDEO ("TUMI" — LEVEL FIVE)
      ------------------------------------------------------------------------ */
   (() => {
     const RN = window.RainNight;
@@ -2899,29 +2932,47 @@
     const ui = document.querySelector('[data-ui="night"]');
     if (!RN || !root || !ui) return;
     const dock = ui.querySelector('.dock');
+    const LYRICS = RN.LYRICS || [];
 
-    const canvas = el('canvas', { class: 'night-canvas', 'aria-label': 'Endless rainy December night scenes' });
+    const canvas = el('canvas', { class: 'night-canvas', 'aria-label': 'Animated rainy December night lyric video' });
     root.appendChild(canvas);
 
-    const metaEl = el('div', { class: 'night-meta', text: 'SCENE 01 / 30 · 12:00 AM' });
-    const titleEl = el('h3', { class: 'night-title', text: '' });
+    // Center-stage Animated Lyric Video Stage (exact synced Bangla + Banglish!)
+    const prevLyricEl = el('p', { class: 'lyric-prev' });
+    const bnLyricEl = el('p', { class: 'lyric-bn', text: '♪   ·   ·   ·   ♪' });
+    const enLyricEl = el('p', { class: 'lyric-en', text: 'Tumi — Level Five · acoustic guitar & cold rain' });
+    const pulseFillEl = el('div', { class: 'lyric-pulse__fill' });
+    const activeLyricBox = el('div', { class: 'lyric-active' },
+      bnLyricEl,
+      enLyricEl,
+      el('div', { class: 'lyric-pulse' }, pulseFillEl)
+    );
+    const nextLyricEl = el('p', { class: 'lyric-next' });
+    const lyricStage = el('div', { class: 'lyric-stage is-inst' }, prevLyricEl, activeLyricBox, nextLyricEl);
+    ui.insertBefore(lyricStage, dock);
+
+    // Compact Rainy Scene + Seekable Song Bar Dock
+    const metaEl = el('div', { class: 'night-meta', text: 'SCENE 01 / 30 · DEC 29 BEGINS' });
     const lineEl = el('p', { class: 'night-line', text: '' });
 
     const songTimeEl = el('span', { text: '00:00 / 03:57' });
     const songFillEl = el('div', { class: 'night-song__fill' });
+    const seekTrack = el('div', { class: 'night-seek', title: 'Tap to seek song' },
+      el('div', { class: 'night-song__bar' }, songFillEl)
+    );
     const songBox = el('div', { class: 'night-song' },
       el('div', { class: 'night-song__row' },
         el('span', { text: '♪ Tumi — Level Five' }),
         songTimeEl
       ),
-      el('div', { class: 'night-song__bar' }, songFillEl)
+      seekTrack
     );
 
-    const prevBtn = el('button', { type: 'button', class: 'night-pill', text: '‹ Prev' });
+    const prevBtn = el('button', { type: 'button', class: 'night-pill', text: '‹ Scene' });
     const autoBtn = el('button', { type: 'button', class: 'night-pill', text: 'Auto: On' });
-    const nextBtn = el('button', { type: 'button', class: 'night-pill', text: 'Next ›' });
-    const backBtn = el('button', { type: 'button', class: 'night-pill', text: '← Finale' });
-    dock.append(metaEl, titleEl, lineEl, songBox, el('div', { class: 'night-ctrl-row' }, prevBtn, autoBtn, nextBtn, backBtn));
+    const nextBtn = el('button', { type: 'button', class: 'night-pill', text: 'Scene ›' });
+    const backBtn = el('button', { type: 'button', class: 'night-pill', text: '← Vinyl' });
+    dock.append(metaEl, lineEl, songBox, el('div', { class: 'night-ctrl-row' }, prevBtn, autoBtn, nextBtn, backBtn));
 
     const fmtMMSS = sec => {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -2931,26 +2982,36 @@
 
     RN.init(canvas, (sc, idx, total) => {
       const num = idx + 1;
-      metaEl.textContent = `SCENE ${num < 10 ? '0' + num : num} / ${total} · ${sc.time}`;
-      titleEl.textContent = sc.title;
+      metaEl.textContent = `SCENE ${num < 10 ? '0' + num : num} / ${total} · ${sc.title}`;
       lineEl.textContent = sc.line;
-      anim(titleEl, [{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'ease-out' });
-      anim(lineEl, [{ opacity: 0, translate: '0 4px' }, { opacity: 1, translate: '0 0' }], { duration: 480, easing: 'ease-out' });
+    });
+
+    // Seek anywhere in "Tumi" by tapping the progress bar -> lyrics & scenes snap instantly!
+    seekTrack.addEventListener('pointerdown', e => {
+      const r = seekTrack.getBoundingClientRect();
+      if (!r.width) return;
+      const pct = clamp((e.clientX - r.left) / r.width, 0, 0.995);
+      const p = Audio.getProgress && Audio.getProgress();
+      const dur = (p && p.dur) || 237.2;
+      Audio.seek(pct * dur);
+      if (RN.isAuto()) RN.goTo(Math.min(RN.getCount() - 1, Math.floor(pct * RN.getCount())));
+      syncLyrics();
+      haptic(8);
     });
 
     prevBtn.addEventListener('click', () => { RN.prev(); haptic(8); });
     nextBtn.addEventListener('click', () => { RN.next(); haptic(8); });
     autoBtn.addEventListener('click', () => {
       const on = RN.toggleAuto();
-      autoBtn.textContent = on ? 'Auto: On' : 'Paused';
+      autoBtn.textContent = on ? 'Auto: On' : 'Scene Hold';
       haptic(8);
     });
     backBtn.addEventListener('click', () => {
       Audio.sfx('click');
-      goScene('curtain', { via: 'dip' });
+      goScene('record', { via: 'dip' });
     });
 
-    // Swipe left/right or tap on rainy night canvas to browse all 30 scenarios
+    // Swipe left/right on rainy canvas to browse all 30 scenarios manually
     let nx = 0, ndown = false;
     canvas.addEventListener('pointerdown', e => { nx = e.clientX; ndown = true; });
     canvas.addEventListener('pointerup', e => {
@@ -2959,15 +3020,49 @@
       const dx = e.clientX - nx;
       if (dx < -40) { RN.next(); haptic(8); }
       else if (dx > 40) { RN.prev(); haptic(8); }
-      else { RN.next(); haptic(8); }
     });
 
-    let progTimer = 0;
-    function updateSongBar() {
+    let lastLyricIdx = -1;
+    let syncTimer = 0;
+
+    function findLyricIdx(t) {
+      for (let i = LYRICS.length - 1; i >= 0; i--) {
+        if (t >= LYRICS[i].s) return i;
+      }
+      return 0;
+    }
+
+    function syncLyrics() {
       const p = Audio.getProgress && Audio.getProgress();
-      if (!p) return;
-      songTimeEl.textContent = `${fmtMMSS(p.cur)} / ${fmtMMSS(p.dur)}`;
-      songFillEl.style.transform = `scaleX(${p.pct.toFixed(4)})`;
+      const cur = p ? p.cur : 0;
+      const dur = p ? p.dur : 237.2;
+      const pct = p ? p.pct : 0;
+      songTimeEl.textContent = `${fmtMMSS(cur)} / ${fmtMMSS(dur)}`;
+      songFillEl.style.transform = `scaleX(${pct.toFixed(4)})`;
+
+      if (!LYRICS.length) return;
+      const li = findLyricIdx(cur);
+      const item = LYRICS[li];
+      const span = Math.max(0.5, (item.e || (item.s + 6)) - item.s);
+      const linePct = clamp((cur - item.s) / span, 0, 1);
+      pulseFillEl.style.transform = `scaleX(${linePct.toFixed(3)})`;
+
+      if (li !== lastLyricIdx) {
+        lastLyricIdx = li;
+        lyricStage.classList.toggle('is-inst', !!item.inst);
+        const prevItem = li > 0 ? LYRICS[li - 1] : null;
+        const nextItem = li < LYRICS.length - 1 ? LYRICS[li + 1] : null;
+        prevLyricEl.textContent = prevItem && !prevItem.inst ? prevItem.bn : '';
+        bnLyricEl.textContent = item.bn || '';
+        enLyricEl.textContent = item.en || '';
+        nextLyricEl.textContent = nextItem && !nextItem.inst ? nextItem.bn : (nextItem ? nextItem.en : '');
+
+        stopAnims(activeLyricBox);
+        anim(activeLyricBox, [
+          { opacity: 0, translate: '0 12px', scale: '0.98' },
+          { opacity: 1, translate: '0 0', scale: '1' }
+        ], { duration: 460, easing: 'cubic-bezier(0.22,0.8,0.24,1)' });
+      }
     }
 
     scenes.night = {
@@ -2979,19 +3074,30 @@
         if (rainBtn) rainBtn.hidden = false;
         if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('black', 400);
-        // Swell "Tumi" to full lush volume + gentle midnight rain ambience!
-        Audio.duck(1, 1400);
+
+        // Ensure "Tumi" by Level Five is active at full lush volume + gentle midnight rain!
+        Audio.duck(1, 1200);
+        if (Audio.getTrack() !== 'finale') {
+          Audio.useTrack('finale', true, true);
+        } else if (!Audio.isPlaying()) {
+          Audio.startMusic(false);
+        }
         if (!Audio.isRainOn()) Audio.setRain(true, 1.2);
+
         autoBtn.textContent = 'Auto: On';
-        RN.start(0);
-        updateSongBar();
-        clearInterval(progTimer);
-        progTimer = setInterval(updateSongBar, 1000);
+        lastLyricIdx = -1;
+        const p = Audio.getProgress && Audio.getProgress();
+        const startSc = p && p.pct > 0.02 ? Math.min(RN.getCount() - 1, Math.floor(p.pct * RN.getCount())) : 0;
+        RN.start(startSc);
+        syncLyrics();
+        clearInterval(syncTimer);
+        // Lightweight 100ms lyric & progress sync (zero per-frame DOM thrash!)
+        syncTimer = setInterval(syncLyrics, 100);
       },
       exit() {
         RN.stop();
-        clearInterval(progTimer);
-        progTimer = 0;
+        clearInterval(syncTimer);
+        syncTimer = 0;
       }
     };
   })();
@@ -2999,7 +3105,7 @@
   /* ------------------------------------------------------------------------
      10. BOOT & GLOBAL RESIZE
      ------------------------------------------------------------------------ */
-  Audio.init(CFG.musicSrc);
+  Audio.init(CFG.musicSrc, CFG.finaleMusicSrc);
   FX.init(document.getElementById('fxCanvas'));
   Room.drawFestoon();
 

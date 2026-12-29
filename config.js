@@ -30,8 +30,11 @@ window.BDAY_CONFIG = {
     ]
   },
 
-  // Soundtrack: "Tumi" by Level Five (hardware-decoded native MP3 — zero lag!)
-  musicSrc: "assets/tumi.mp3",
+  // Dual hardware-decoded native MP3 soundtracks (zero lag!):
+  // 1) Shizuka's birthday track plays from Dark Room -> Cake -> Peak -> Reel -> Notes
+  // 2) "Tumi" by Level Five plays from Vinyl Turntable -> Animated Rainy Night Lyric Video
+  musicSrc: "assets/hbd.mp3",
+  finaleMusicSrc: "assets/tumi.mp3",
 
   // 5 classic striped candles (set age number anytime if you ever want digits)
   age: null,
@@ -44,8 +47,8 @@ window.BDAY_CONFIG = {
     line: "It’s soft and quiet in here. Sound on, if you can.",
     cordLabel: "Pull for the lights",
     cordHint: "Drag the brass pull down — or just tap it.",
-    lightsUp: "That’s better. Now let’s put your song on.",
-    playRecord: "Put the record on"
+    lightsUp: "That’s better. Ready for your birthday cake?",
+    playRecord: "Bring out the cake →"
   },
 
   // Scene 3 — 35mm Vintage Cinema Special Reel (Soft, Aesthetic & Wholesome Bestie)

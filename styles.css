@@ -1735,8 +1735,74 @@ body[data-scene="night"] .festoon { opacity: 0; transition: opacity 550ms ease; 
   touch-action: pan-y;
 }
 .scene-ui--night .dock {
-  gap: 8px;
-  padding-bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  gap: 6px;
+  padding-bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+}
+.lyric-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--chrome-h) + env(safe-area-inset-top, 0px) + 26px);
+  bottom: 184px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 clamp(20px, 6.5vw, 48px);
+  text-align: center;
+  pointer-events: none;
+}
+.lyric-prev, .lyric-next {
+  max-width: 34ch;
+  min-height: 1.45em;
+  font: 400 clamp(12.5px, 3.3vw, 15px)/1.45 'Hind Siliguri', sans-serif;
+  color: rgba(206, 222, 255, 0.34);
+  transition: opacity 420ms ease;
+}
+.lyric-next { color: rgba(206, 222, 255, 0.44); }
+.lyric-active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: min(92vw, 520px);
+}
+.lyric-bn {
+  font: 600 clamp(1.36rem, 5.4vw, 2.2rem)/1.36 'Hind Siliguri', sans-serif;
+  color: #FFF6E6;
+  text-shadow: 0 2px 24px rgba(255, 178, 91, 0.38), 0 2px 12px rgba(4, 6, 14, 0.85);
+  text-wrap: balance;
+}
+.lyric-en {
+  font: italic 400 clamp(12.5px, 3.1vw, 15px)/1.45 var(--font-script);
+  color: rgba(255, 226, 180, 0.9);
+  text-shadow: 0 1px 10px rgba(4, 6, 14, 0.82);
+  text-wrap: balance;
+}
+.lyric-stage.is-inst .lyric-bn {
+  font-size: clamp(1rem, 3.5vw, 1.28rem);
+  letter-spacing: 0.24em;
+  color: rgba(180, 206, 250, 0.72);
+  text-shadow: none;
+}
+.lyric-stage.is-inst .lyric-en {
+  color: rgba(180, 206, 250, 0.62);
+}
+.lyric-pulse {
+  width: min(46vw, 180px);
+  height: 2px;
+  margin-top: 4px;
+  border-radius: 99px;
+  background: rgba(255, 241, 214, 0.14);
+  overflow: hidden;
+}
+.lyric-pulse__fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #FFB25B, #FFE8BE);
 }
 .night-meta {
   display: inline-flex;
@@ -1744,32 +1810,26 @@ body[data-scene="night"] .festoon { opacity: 0; transition: opacity 550ms ease; 
   gap: 8px;
   padding: 4px 11px;
   border-radius: 99px;
-  border: 1px solid rgba(158, 196, 255, 0.24);
-  background: rgba(8, 12, 26, 0.62);
-  font: 700 10.5px/1.2 var(--font-script);
-  letter-spacing: 0.16em;
+  border: 1px solid rgba(158, 196, 255, 0.22);
+  background: rgba(8, 12, 26, 0.64);
+  font: 700 10px/1.2 var(--font-script);
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #a8c7f5;
 }
-.night-title {
-  margin: 2px 0 0;
-  font: 700 clamp(1.12rem, 4.2vw, 1.52rem)/1.18 var(--font-hand);
-  color: var(--c-wick);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
-}
 .night-line {
-  max-width: 36ch;
-  min-height: 2.8em;
-  font: italic 400 clamp(12.5px, 3.1vw, 14.5px)/1.45 var(--font-script);
-  color: rgba(235, 241, 255, 0.88);
+  max-width: 38ch;
+  font: italic 400 clamp(11.5px, 2.8vw, 13px)/1.38 var(--font-script);
+  color: rgba(215, 226, 248, 0.74);
   text-wrap: balance;
 }
 .night-song {
-  width: min(92vw, 330px);
+  width: min(92vw, 340px);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   margin-top: 2px;
+  pointer-events: auto;
 }
 .night-song__row {
   display: flex;
@@ -1777,13 +1837,19 @@ body[data-scene="night"] .festoon { opacity: 0; transition: opacity 550ms ease; 
   font: 400 10.5px/1.2 var(--font-script);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(168, 199, 245, 0.76);
+  color: rgba(168, 199, 245, 0.8);
+}
+.night-seek {
+  width: 100%;
+  padding: 8px 0;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .night-song__bar {
   width: 100%;
-  height: 2.5px;
+  height: 3px;
   border-radius: 99px;
-  background: rgba(168, 199, 245, 0.18);
+  background: rgba(168, 199, 245, 0.2);
   overflow: hidden;
 }
 .night-song__fill {
@@ -1792,7 +1858,6 @@ body[data-scene="night"] .festoon { opacity: 0; transition: opacity 550ms ease; 
   transform-origin: 0 50%;
   transform: scaleX(0);
   background: linear-gradient(90deg, #64AEEA, #FFB25B);
-  transition: transform 900ms linear;
 }
 .night-ctrl-row {
   display: flex;

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   js/audio.js — Ultra-Light Native MP3 Music Engine (Shizuka's hbd.mp3)
+   js/audio.js — Dual Native MP3 Engine (Shizuka hbd.mp3 + Level Five tumi.mp3)
    + On-Demand Lightweight Foley SFX & Optional Midnight Rain Ambience
-   Zero background WebAudio CPU overhead while music plays via native <audio>!
+   Zero WebAudio CPU overhead during music playback (hardware-decoded <audio>).
    ========================================================================== */
 
 window.RoomAudio = (() => {
@@ -11,7 +11,9 @@ window.RoomAudio = (() => {
   let noiseBuf = null;
   let sfxMaster = null;
 
-  // Native <audio> soundtrack state (never routed through WebAudio -> hardware decoded!)
+  // Dual native <audio> tracks (never routed through WebAudio -> 0% JS CPU!)
+  const tracks = {};
+  let activeTrackKey = 'birthday';
   let audioEl = null;
   let usingFile = false;
   let playing = false;
@@ -19,29 +21,15 @@ window.RoomAudio = (() => {
   let duckLevel = 1;
   let fadeTimer = 0;
 
-  // Fallback synth state (only used if musicSrc is empty or fails to load)
-  let musicTimer = null;
-  let stepIdx = 0;
   let musicGain = null;
-
-  // Optional procedural rain bed (created ONLY if user explicitly taps Rain)
   let rainGain = null;
   let rainOn = false;
 
   let listeners = [];
   let rainListeners = [];
 
-  const HBD_SCORE = [
-    [392.00, 0.72, [261.63, 329.63]], [392.00, 0.28, null],
-    [440.00, 1.00, [261.63, 329.63]], [392.00, 1.00, null],
-    [523.25, 1.00, [293.66, 392.00]], [493.88, 2.00, [246.94, 349.23]],
-    [392.00, 0.72, [246.94, 349.23]], [392.00, 0.28, null],
-    [440.00, 1.00, [246.94, 349.23]], [392.00, 1.00, null],
-    [587.33, 1.00, [261.63, 329.63]], [523.25, 2.00, [261.63, 329.63]]
-  ];
-
   function emit() {
-    listeners.forEach(fn => { try { fn({ playing, userPaused }); } catch (_) {} });
+    listeners.forEach(fn => { try { fn({ playing, userPaused, track: activeTrackKey }); } catch (_) {} });
   }
   function emitRain() {
     rainListeners.forEach(fn => { try { fn({ rainOn }); } catch (_) {} });
@@ -74,26 +62,46 @@ window.RoomAudio = (() => {
     return ctx;
   }
 
-  function init(musicSrc) {
-    if (musicSrc && typeof musicSrc === 'string' && musicSrc.trim()) {
-      audioEl = new Audio();
-      audioEl.preload = 'auto';
-      audioEl.loop = true;
-      audioEl.playsInline = true;
-      audioEl.src = musicSrc.trim();
-      usingFile = true;
-      audioEl.addEventListener('error', () => {
-        usingFile = false;
-        audioEl = null;
-      });
+  function makeAudio(src, preload = 'auto') {
+    if (!src || typeof src !== 'string' || !src.trim()) return null;
+    const el = new Audio();
+    el.preload = preload;
+    el.loop = true;
+    el.playsInline = true;
+    el.src = src.trim();
+    return el;
+  }
+
+  function init(birthdaySrc, finaleSrc) {
+    if (birthdaySrc) tracks.birthday = makeAudio(birthdaySrc, 'auto');
+    if (finaleSrc) tracks.finale = makeAudio(finaleSrc, 'metadata');
+    useTrack('birthday', false);
+  }
+
+  function useTrack(key, autoStart = false, restart = false) {
+    const next = tracks[key] || tracks.birthday || tracks.finale || null;
+    if (audioEl && audioEl !== next) {
+      clearInterval(fadeTimer);
+      fadeTimer = 0;
+      try { audioEl.pause(); } catch (_) {}
     }
+    activeTrackKey = key;
+    audioEl = next;
+    usingFile = !!audioEl;
+    if (!autoStart) {
+      playing = false;
+      emit();
+      return;
+    }
+    userPaused = false;
+    startMusic(restart);
   }
 
   function unlock() {
     ensureCtx();
   }
 
-  /* ---- Lightweight Foley Helpers (Clean node disconnect in onended) ---- */
+  /* ---- Lightweight Foley Helpers (Clean disconnect in onended) ---- */
   function filt(type, f, q = 1) {
     const b = ctx.createBiquadFilter();
     b.type = type;
@@ -146,7 +154,7 @@ window.RoomAudio = (() => {
     },
     crackle(t, o) {
       tone(t, 0.06, 92, 48, 0.7, o);
-      noise(t + 0.04, 0.22, [filt('bandpass', 3200, 0.8)], g => perc(g, t + 0.04, 0.24, 0.01, 0.2), o);
+      noise(t + 0.04, 0.24, [filt('bandpass', 3200, 0.8)], g => perc(g, t + 0.04, 0.26, 0.01, 0.22), o);
     },
     kachunk(t, o) {
       tone(t, 0.11, 72, 58, 0.85, o);
@@ -174,12 +182,10 @@ window.RoomAudio = (() => {
       noise(t, 0.04, [filt('bandpass', 1020, 1)], g => perc(g, t, 0.85, 0.002, 0.036), o);
       noise(t + 0.09, 0.04, [filt('bandpass', 1120, 1)], g => perc(g, t + 0.09, 0.8, 0.002, 0.036), o);
     },
-    // Lightweight 2-node rising firework whistle
     whistle(t, o) {
       tone(t, 0.38, 720 + Math.random() * 140, 1920 + Math.random() * 260, 0.075, o, 'sine');
       noise(t, 0.36, [sweep('bandpass', 1000, 2500, 4.5, t, 0.36)], g => perc(g, t, 0.18, 0.06, 0.3), o);
     },
-    // Lightweight 3-node punchy firework boom + crackle (zero audio thread spikes!)
     boom(t, o) {
       tone(t, 0.32, 114, 34, 0.88, o, 'sine');
       noise(t, 0.32, [sweep('lowpass', 880, 200, 0.8, t, 0.32)], g => perc(g, t, 0.78, 0.006, 0.31), o);
@@ -231,7 +237,7 @@ window.RoomAudio = (() => {
     } catch (_) {}
   }
 
-  /* ---- Optional Procedural Midnight Rain Bed (Created ONLY if enabled!) ---- */
+  /* ---- Optional Procedural Midnight Rain Bed ---- */
   function ensureRainBed() {
     const c = ensureCtx();
     if (!c || rainGain) return;
@@ -256,7 +262,7 @@ window.RoomAudio = (() => {
     src.loop = true;
     const lp = c.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 760;
+    lp.frequency.value = 740;
     rainGain = c.createGain();
     rainGain.gain.value = 0;
     src.connect(lp);
@@ -270,13 +276,12 @@ window.RoomAudio = (() => {
     ensureRainBed();
     rainOn = !!on;
     if (rainGain && ctx) {
-      rainGain.gain.setTargetAtTime(rainOn ? 0.22 : 0, ctx.currentTime, Math.max(0.08, fadeSec / 3));
+      rainGain.gain.setTargetAtTime(rainOn ? 0.18 : 0, ctx.currentTime, Math.max(0.08, fadeSec / 3));
     }
     emitRain();
   }
   function toggleRain() { setRain(!rainOn, 0.45); }
 
-  /* ---- Smooth Volume Fade for Native MP3 (<audio>) ---- */
   function fadeAudioTo(target, ms, onDone) {
     clearInterval(fadeTimer);
     fadeTimer = 0;
@@ -302,38 +307,21 @@ window.RoomAudio = (() => {
     }, 45);
   }
 
-  function stepSynth() {
-    if (!playing || usingFile) return;
-    const [freq, beats, chord] = HBD_SCORE[stepIdx % HBD_SCORE.length];
-    const dur = beats * 0.58;
-    playNote(freq, dur, 0.075);
-    if (chord) chord.forEach(cf => playNote(cf, dur * 1.1, 0.02));
-    stepIdx = (stepIdx + 1) % HBD_SCORE.length;
-    musicTimer = setTimeout(stepSynth, dur * 1000);
-  }
-
   function startMusic(restart = false) {
     if (userPaused) return;
     playing = true;
-    clearTimeout(musicTimer);
     clearInterval(fadeTimer);
     if (usingFile && audioEl) {
       if (restart) { try { audioEl.currentTime = 0; } catch (_) {} }
       try { audioEl.volume = Math.max(0.05, duckLevel); } catch (_) {}
       const p = audioEl.play();
       if (p && p.catch) p.catch(() => {});
-    } else {
-      unlock();
-      if (restart) stepIdx = 0;
-      if (musicGain && ctx) musicGain.gain.setTargetAtTime(0.85 * duckLevel, ctx.currentTime, 0.15);
-      musicTimer = setTimeout(stepSynth, 180);
     }
     emit();
   }
 
   function stopMusic() {
     playing = false;
-    clearTimeout(musicTimer);
     clearInterval(fadeTimer);
     if (usingFile && audioEl) {
       try { audioEl.pause(); } catch (_) {}
@@ -343,11 +331,7 @@ window.RoomAudio = (() => {
 
   function duck(level, ms = 900) {
     duckLevel = Math.max(0, Math.min(1, level));
-    if (usingFile && audioEl) {
-      fadeAudioTo(duckLevel, ms);
-    } else if (ctx && musicGain) {
-      musicGain.gain.setTargetAtTime(0.85 * duckLevel, ctx.currentTime, Math.max(0.05, ms / 3000));
-    }
+    if (usingFile && audioEl) fadeAudioTo(duckLevel, ms);
   }
 
   function hush(ms = 1200) {
@@ -356,9 +340,6 @@ window.RoomAudio = (() => {
       fadeAudioTo(0, ms, () => {
         if (duckLevel <= 0.02 && audioEl) { try { audioEl.pause(); } catch (_) {} }
       });
-    } else {
-      duck(0, ms);
-      setTimeout(() => { if (duckLevel <= 0.02) clearTimeout(musicTimer); }, ms);
     }
   }
 
@@ -368,9 +349,15 @@ window.RoomAudio = (() => {
       stopMusic();
     } else {
       userPaused = false;
-      duckLevel = Math.max(0.65, duckLevel);
+      duckLevel = Math.max(0.7, duckLevel);
       startMusic(false);
     }
+  }
+
+  function seek(sec) {
+    if (!usingFile || !audioEl) return;
+    const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 237;
+    try { audioEl.currentTime = Math.max(0, Math.min(dur - 0.1, sec)); } catch (_) {}
   }
 
   function fanfare() {
@@ -383,12 +370,23 @@ window.RoomAudio = (() => {
   function getProgress() {
     if (!usingFile || !audioEl) return null;
     const cur = isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
-    const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 237;
-    return { cur, dur, pct: Math.max(0, Math.min(1, cur / dur)) };
+    const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : (activeTrackKey === 'finale' ? 237.2 : 77.4);
+    return { cur, dur, pct: Math.max(0, Math.min(1, cur / dur)), track: activeTrackKey };
+  }
+
+  function preloadTrack(key) {
+    const t = tracks[key];
+    if (t && t.preload !== 'auto') {
+      t.preload = 'auto';
+      try { t.load(); } catch (_) {}
+    }
   }
 
   return {
     init,
+    useTrack,
+    preloadTrack,
+    getTrack: () => activeTrackKey,
     unlock,
     sfx,
     playNote,
@@ -398,6 +396,7 @@ window.RoomAudio = (() => {
     duck,
     hush,
     toggle,
+    seek,
     setRain,
     toggleRain,
     isRainOn: () => rainOn,
