@@ -8,7 +8,7 @@
   --c-tungsten: #FFB25B;
   --c-wick: #FFF1D6;
   --c-surprise: #E8577B;
-  --c-smoke: #9DA1BC;
+  --c-smoke: #B2B6D0;
   --c-sky: #64AEEA;
 
   --c-tape: #ECE1C4;
@@ -110,6 +110,10 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--c-tungsten);
+  outline-offset: 3px;
+}
 img { display: block; max-width: 100%; }
 p { margin: 0; }
 [hidden] { display: none !important; }
@@ -432,6 +436,12 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
 .chrome.is-dim:hover { opacity: 1; }
 .chrome.is-off { opacity: 0; visibility: hidden; transition: opacity var(--t-fast) linear, visibility 0s linear var(--t-fast); }
 
+.chrome__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 .slate {
   font: 400 var(--step--2)/1.2 var(--font-script);
   letter-spacing: var(--track-caps);
@@ -441,29 +451,55 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.chrome__controls {
+.chrome__prog {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex: none;
+}
+.chrome__prog i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(178, 182, 208, 0.28);
+  transition: width 260ms var(--ease-expo), background 260ms ease, box-shadow 260ms ease;
+}
+.chrome__prog i.is-done { background: rgba(var(--rgb-tungsten), 0.62); }
+.chrome__prog i.is-now {
+  width: 15px;
+  background: var(--c-tungsten);
+  box-shadow: 0 0 8px rgba(var(--rgb-tungsten), 0.65);
+}
+@media (max-width: 390px) { .chrome__prog { display: none; } }
+.chrome__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
 }
 .rain-toggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--r-focus);
-  background: none;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 241, 214, 0.14);
+  border-radius: var(--r-round);
+  background: rgba(16, 19, 36, 0.56);
   cursor: pointer;
   font: 400 var(--step--2)/1 var(--font-script);
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--c-smoke);
   white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
 }
-.rain-toggle:hover, .rain-toggle[data-state="on"] { color: var(--c-wick); }
+.rain-toggle:hover, .rain-toggle[data-state="on"] {
+  color: var(--c-wick);
+  border-color: rgba(100, 174, 234, 0.45);
+  background: rgba(20, 27, 48, 0.78);
+}
 .rain-toggle__dot {
   width: 8px;
   height: 8px;
@@ -483,20 +519,21 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
   position: fixed;
   z-index: 45;
   left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
-  top: calc(var(--chrome-h) + env(safe-area-inset-top, 0px) + 4px);
-  width: 36px;
-  height: 36px;
+  top: calc(var(--chrome-h) + env(safe-area-inset-top, 0px) + 6px);
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(var(--rgb-tungsten), 0.24);
-  background: rgba(15, 18, 34, 0.68);
+  border: 1px solid rgba(var(--rgb-tungsten), 0.28);
+  background: rgba(16, 19, 36, 0.74);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 241, 214, 0.08);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.48;
+  opacity: 0.62;
   transition: opacity 200ms ease, transform 180ms var(--ease-out), border-color 200ms ease;
   touch-action: manipulation;
   user-select: none;
@@ -527,19 +564,24 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  min-height: 44px;
-  padding: 0 6px 0 10px;
-  border: 0;
-  border-radius: var(--r-focus);
-  background: none;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 241, 214, 0.14);
+  border-radius: var(--r-round);
+  background: rgba(16, 19, 36, 0.56);
   cursor: pointer;
   font: 400 var(--step--2)/1 var(--font-script);
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--c-smoke);
   white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
 }
-.music-toggle:hover { color: var(--c-wick); }
+.music-toggle:hover, .music-toggle[data-state="playing"] {
+  color: var(--c-wick);
+  border-color: rgba(var(--rgb-tungsten), 0.4);
+  background: rgba(24, 24, 42, 0.78);
+}
 .music-toggle__disc {
   flex: none;
   width: 16px;
@@ -684,28 +726,370 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
 .ghost:hover { color: var(--c-wick); text-decoration-color: var(--c-tungsten); }
 
 /* ==========================================================================
-   SCENE 0 — VIP BACKSTAGE LOGIN GATE (DARK-ROOM MATCHING, ZERO LAG)
+   SCENE 0 — MIDNIGHT WOODEN DOOR ("KNOCK 3 TIMES" -> PEEPHOLE WHISPER)
    ========================================================================== */
+body[data-scene="login"] .room__moon,
+body[data-scene="login"] .festoon { opacity: 0 !important; }
+
 .scene-ui--login {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
   pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(var(--sp-7) + env(safe-area-inset-top, 0px)) var(--gutter) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(64% 48% at 50% 10%, rgba(255, 194, 118, 0.12), transparent 68%),
+    linear-gradient(180deg, #090b16 0%, #0d101f 68%, #070811 100%);
+}
+.door-stage {
+  --door-warmth: 0.34;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.2dvh, 28px);
+  padding: calc(var(--sp-5) + env(safe-area-inset-top, 0px)) var(--gutter) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+}
+.door-porch {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  width: min(110vw, 540px);
+  height: 46dvh;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 60% at 50% 14%, rgba(255, 196, 120, calc(0.14 + var(--door-warmth) * 0.14)), transparent 74%);
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+.door-flood {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 224, 168, 0.96), rgba(255, 178, 91, 0.72) 48%, rgba(11, 13, 27, 0.95) 88%);
+  transition: opacity 780ms var(--ease-expo);
+}
+.door-stage.is-opening .door-flood { opacity: 1; }
+
+.door-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.door-frame {
+  position: relative;
+  width: min(76vw, 296px);
+  height: clamp(326px, 58dvh, 456px);
+  padding: 12px 12px 0;
+  border-radius: 10px 10px 2px 2px;
+  background: linear-gradient(180deg, #251c1a 0%, #171214 100%);
+  border: 1px solid rgba(217, 180, 128, 0.18);
+  border-bottom: 0;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 232, 192, 0.1);
+  perspective: 1100px;
+}
+.door-interior {
+  position: absolute;
+  inset: 12px 12px 0;
+  border-radius: 5px 5px 0 0;
+  background: radial-gradient(80% 75% at 50% 45%, #FFF1D6 0%, #FFB25B 42%, #3a2322 86%, #14101c 100%);
+  opacity: calc(0.18 + var(--door-warmth) * 0.45);
+  transition: opacity 500ms ease;
+}
+.door-stage.is-opening .door-interior { opacity: 1; }
+
+.door-leaf {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid rgba(217, 180, 128, 0.14);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 224, 186, 0.018) 0 2px, transparent 2px 11px),
+    linear-gradient(168deg, #332420 0%, #241918 52%, #191112 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 198, 0.14), inset -10px 0 20px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  overflow: hidden;
+  transform-origin: 0% 50%;
+  transition: transform 860ms var(--ease-expo);
+}
+.door-leaf:active { filter: brightness(1.04); }
+.door-leaf.is-knocked { animation: doorKnockRecoil 240ms var(--ease-out); }
+@keyframes doorKnockRecoil {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.986) translateY(1px); }
+  100% { transform: scale(1); }
+}
+.door-stage.is-opening .door-leaf {
+  transform: rotateY(-76deg);
+  pointer-events: none;
+}
+
+.door-panel {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 224, 186, 0.07);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.24), rgba(255, 224, 186, 0.03));
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(255, 232, 198, 0.07);
+}
+.door-panel--top { top: 19%; height: 34%; }
+.door-panel--bot { bottom: 8%; height: 31%; }
+
+/* Brushed Brass Doorplate #29 */
+.door-plate {
+  position: absolute;
+  top: 6.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #e5c38b 0%, #b5894f 52%, #7e5a2f 100%);
+  border: 1px solid rgba(255, 241, 214, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 248, 228, 0.6);
+}
+.door-plate__num {
+  font: 700 15px/1 var(--font-script);
+  letter-spacing: 0.16em;
+  color: #1f1610;
+  text-shadow: 0 1px 0 rgba(255, 241, 214, 0.35);
+}
+.door-screw {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #4e361c;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 214, 0.35);
+}
+
+/* Interactive Brass Peephole w/ Sliding Shutter */
+.door-peep {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #181316 45%, #8a6439 68%, #47321d 100%);
+  border: 2px solid #cfa973;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.door-peep__glow {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF4D4 0%, #FFB25B 55%, #844123 100%);
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.door-stage.is-peep-open .door-peep__glow {
+  opacity: 1;
+  box-shadow: 0 0 16px rgba(255, 178, 91, 0.85);
+}
+.door-stage.is-peep-open .door-peep {
+  box-shadow: 0 0 22px rgba(255, 178, 91, 0.65), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.door-peep__shutter {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d7b179, #8d6438);
+  transform-origin: 50% 0%;
+  transition: transform 340ms var(--ease-expo);
+}
+.door-stage.is-peep-open .door-peep__shutter { transform: rotate(-118deg) translateX(6px); }
+
+/* Tactile Brass Door Knocker */
+.door-knocker {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.door-knocker__mount {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff0cf, #c29559 55%, #664723);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65);
+}
+.door-knocker__ring {
+  width: 38px;
+  height: 38px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 4.5px solid #cfa568;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 241, 214, 0.45);
+  transform-origin: 50% 0%;
+}
+.door-leaf.is-knocked .door-knocker__ring { animation: knockerStrike 340ms var(--ease-out); }
+@keyframes knockerStrike {
+  0% { transform: scaleY(1); }
+  25% { transform: scaleY(0.76) translateY(-2px); }
+  62% { transform: scaleY(1.06) translateY(1px); }
+  100% { transform: scaleY(1); }
+}
+.door-knocker__strike {
+  width: 10px;
+  height: 5px;
+  margin-top: -2px;
+  border-radius: 99px;
+  background: #8a6439;
+}
+
+/* Brass Deadbolt & Doorknob */
+.door-hardware {
+  position: absolute;
+  right: 9%;
+  top: 52%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.door-bolt {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #c9a168, #6b4c27);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.door-bolt__turn {
+  width: 11px;
+  height: 3px;
+  border-radius: 2px;
+  background: #231811;
+  transition: transform 340ms var(--ease-expo);
+}
+.door-stage.is-opening .door-bolt__turn { transform: rotate(90deg); }
+.door-knob {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff2d4 0%, #d3a96e 48%, #73512a 92%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.72);
+}
+.door-knob__gleam {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 250, 236, 0.75);
+}
+
+/* Warm Golden Light Spilling Underneath the Closed Door! */
+.door-threshold {
+  width: min(86vw, 344px);
+  height: 16px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 198, 118, calc(0.26 + var(--door-warmth) * 0.56)) 0%, rgba(255, 178, 91, calc(0.1 + var(--door-warmth) * 0.24)) 46%, transparent 76%);
+  box-shadow: 0 -2px 0 rgba(255, 224, 168, calc(0.25 + var(--door-warmth) * 0.6));
+  transition: background 380ms ease, box-shadow 380ms ease;
+}
+
+.door-ripples {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.door-ripple {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 214, 148, 0.85);
+  animation: knockRipple 520ms var(--ease-expo) forwards;
+}
+@keyframes knockRipple {
+  0% { transform: scale(0.4); opacity: 0.95; }
+  100% { transform: scale(4.2); opacity: 0; }
+}
+
+.door-hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  max-width: min(88vw, 360px);
+}
+.door-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.door-pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(217, 180, 128, 0.45);
+  background: transparent;
+  transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease, transform 240ms var(--ease-expo);
+}
+.door-pip.is-lit {
+  background: var(--c-tungsten);
+  border-color: #FFF1D6;
+  box-shadow: 0 0 12px rgba(255, 178, 91, 0.82);
+  transform: scale(1.18);
+}
+.door-prompt {
+  font: italic 400 var(--step-0)/1.45 var(--font-script);
+  color: var(--c-wick);
+  opacity: 0.88;
+  min-height: 2.8em;
+}
+
+/* Peephole Whisper Pass Modal */
+.door-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--gutter) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+  background: rgba(7, 9, 18, 0.78);
 }
 .gate-card {
   position: relative;
   width: min(92vw, 404px);
-  padding: clamp(26px, 6vw, 36px) clamp(20px, 5.5vw, 32px) clamp(22px, 5vw, 28px);
-  border-radius: 10px;
-  background: linear-gradient(165deg, rgba(22, 25, 44, 0.94) 0%, rgba(12, 14, 28, 0.97) 100%);
-  border: 1px solid rgba(var(--rgb-tungsten), 0.24);
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(var(--rgb-wick), 0.08);
+  padding: clamp(26px, 6vw, 34px) clamp(20px, 5.5vw, 30px) clamp(22px, 5vw, 26px);
+  border-radius: 12px;
+  background: linear-gradient(168deg, rgba(24, 27, 46, 0.97) 0%, rgba(13, 15, 28, 0.99) 100%);
+  border: 1px solid rgba(217, 180, 128, 0.3);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(var(--rgb-wick), 0.11);
   text-align: left;
-  transition: transform 320ms var(--ease-out), opacity 320ms var(--ease-out);
+  transition: transform 320ms var(--ease-out), opacity 320ms var(--ease-out), border-color 240ms ease;
 }
 .gate-card::before {
   content: "";
@@ -727,8 +1111,8 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
   88% { transform: translateX(3px); }
 }
 .gate-card.is-unlocked {
-  border-color: rgba(var(--rgb-tungsten), 0.65);
-  box-shadow: 0 0 42px rgba(var(--rgb-tungsten), 0.22), 0 24px 60px rgba(0, 0, 0, 0.7);
+  border-color: rgba(var(--rgb-tungsten), 0.7);
+  box-shadow: 0 0 42px rgba(var(--rgb-tungsten), 0.24), 0 24px 60px rgba(0, 0, 0, 0.72);
 }
 .gate-badge {
   display: inline-flex;
@@ -744,8 +1128,8 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--c-surprise);
-  box-shadow: 0 0 8px var(--c-surprise);
+  background: var(--c-tungsten);
+  box-shadow: 0 0 8px var(--c-tungsten);
 }
 .gate-card.is-unlocked .gate-dot {
   background: #7ee787;
@@ -753,8 +1137,7 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
 }
 .gate-title {
   margin: 0 0 6px;
-  font: 700 clamp(1.45rem, 5vw, 1.85rem)/1.14 var(--font-hand);
- 
+  font: 700 clamp(1.48rem, 5vw, 1.88rem)/1.14 var(--font-hand);
   color: var(--c-wick);
 }
 .gate-sub {
@@ -787,38 +1170,41 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
   width: 100%;
   min-height: 48px;
   padding: 11px 14px;
-  border-radius: 6px;
-  border: 1px solid rgba(157, 161, 188, 0.28);
-  background: rgba(8, 10, 22, 0.86);
+  border-radius: 8px;
+  border: 1px solid rgba(178, 182, 208, 0.28);
+  background: rgba(8, 10, 22, 0.88);
   color: var(--c-wick);
   font: 400 16px/1.2 var(--font-script);
   outline: none;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.gate-input--pw { padding-right: 68px; }
-.gate-input::placeholder { color: rgba(157, 161, 188, 0.45); }
+.gate-input--pw { padding-right: 52px; }
+.gate-input::placeholder { color: rgba(178, 182, 208, 0.48); }
 .gate-input:focus {
   border-color: var(--c-tungsten);
-  box-shadow: 0 0 0 3px rgba(var(--rgb-tungsten), 0.14);
+  box-shadow: 0 0 0 3px rgba(var(--rgb-tungsten), 0.16);
 }
 .gate-eye {
   position: absolute;
-  right: 6px;
-  min-height: 36px;
-  padding: 0 10px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 0;
+  border-radius: 6px;
   background: none;
   color: var(--c-smoke);
-  font: 700 11px/1 var(--font-script);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   cursor: pointer;
+  transition: color 160ms ease;
 }
 .gate-eye:hover { color: var(--c-wick); }
 .gate-error {
   min-height: 20px;
   font: italic 400 13px/1.4 var(--font-script);
-  color: #ff8aa6;
+  color: #ff94ae;
   margin-top: 2px;
 }
 .gate-actions {
@@ -829,12 +1215,19 @@ body[data-scene="record"] .decor-shelf { opacity: 0.42; }
   margin-top: 4px;
 }
 .gate-actions .tape { width: 100%; }
+.gate-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
 .gate-hint-box {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 6px;
-  border: 1px dashed rgba(var(--rgb-tungsten), 0.34);
-  background: rgba(var(--rgb-tungsten), 0.07);
+  border-radius: 8px;
+  border: 1px dashed rgba(var(--rgb-tungsten), 0.38);
+  background: rgba(var(--rgb-tungsten), 0.08);
   font: italic 400 12.5px/1.45 var(--font-script);
   color: var(--c-wick);
   text-align: center;
@@ -1891,8 +2284,8 @@ body[data-scene="night"].hud-hidden .scene-ui--night * {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: 99px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: rgba(10, 14, 28, 0.68);
@@ -1915,5 +2308,8 @@ body[data-scene="night"].hud-hidden .scene-ui--night * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .decor-stars .st, .decor-cloud, .decor-curtain, .shelf-steam path, .ff { animation: none !important; }
+  .decor-stars .st, .decor-cloud, .decor-curtain, .shelf-steam path, .ff,
+  .scene-ui--dark .dark-cord__string, .scene-ui--dark .dark-cord__pull,
+  .door-leaf.is-knocked, .door-leaf.is-knocked .door-knocker__ring, .door-ripple { animation: none !important; }
+  .door-leaf, .door-peep__shutter, .door-bolt__turn, .door-flood { transition-duration: 120ms !important; }
 }

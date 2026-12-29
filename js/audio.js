@@ -202,6 +202,30 @@ window.RoomAudio = (() => {
     tick(t, o) {
       noise(t, 0.012, [filt('bandpass', 3000, 1)], g => perc(g, t, 0.62, 0.001, 0.01), o);
       tone(t, 0.26, 120, 118, 0.08, o);
+    },
+    knock(t, o) {
+      // Authentic hollow dark-wood knuckle knock (warm cavity thump + crisp wooden tap!)
+      tone(t, 0.11, 198, 108, 0.92, o, 'sine');
+      tone(t, 0.065, 340, 210, 0.42, o, 'triangle');
+      noise(t, 0.036, [filt('bandpass', 920, 2.2)], g => perc(g, t, 0.72, 0.002, 0.032), o);
+    },
+    footsteps(t, o) {
+      // Two soft muffled footsteps approaching behind the wooden door
+      [0, 0.24].forEach((dt, idx) => {
+        tone(t + dt, 0.09, 106 - idx * 8, 62, 0.36, o, 'sine');
+        noise(t + dt, 0.055, [filt('lowpass', 420, 0.9)], g => perc(g, t + dt, 0.28, 0.008, 0.045), o);
+      });
+    },
+    slide(t, o) {
+      // Crisp metallic brass peephole shutter sliding open
+      noise(t, 0.11, [sweep('bandpass', 1500, 3600, 3.2, t, 0.11)], g => perc(g, t, 0.56, 0.01, 0.095), o);
+      tone(t + 0.095, 0.08, 1380, 960, 0.22, o, 'triangle');
+    },
+    deadbolt(t, o) {
+      // Mechanical brass deadbolt turn + warm subtle wooden door swing open
+      tone(t, 0.12, 88, 52, 0.9, o, 'sine');
+      noise(t + 0.01, 0.032, [filt('bandpass', 2600, 5.5)], g => perc(g, t + 0.01, 0.78, 0.002, 0.028), o);
+      noise(t + 0.18, 0.42, [sweep('bandpass', 540, 860, 5.2, t + 0.18, 0.42)], g => perc(g, t + 0.18, 0.22, 0.08, 0.34), o);
     }
   };
 

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0D1B" />
   <meta name="color-scheme" content="dark" />
-  <title>Happy Birthday, Limu · Dec 29</title>
-  <meta name="description" content="A birthday surprise for Limu — from Nobel. Open with sound on." />
-  <meta property="og:title" content="A birthday surprise for Limu" />
-  <meta property="og:description" content="Pull the cord to turn the lights on — from Nobel." />
+  <title>Door #29 · Knock softly</title>
+  <meta name="description" content="Someone left the porch light on for you. Knock softly." />
+  <meta property="og:title" content="Door #29" />
+  <meta property="og:description" content="Someone left the porch light on for you. Knock softly." />
   <meta property="og:image" content="https://deservinggosling.github.io/surprise/assets/hero-backdrop.jpg" />
   <meta property="og:type" content="website" />
 
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Hind+Siliguri:wght@400;600&family=Shantell+Sans:wght@700&family=Shrikhand&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=limu17" />
+  <link rel="stylesheet" href="styles.css?v=limu18" />
 </head>
 <body data-scene="login">
   <!-- 1. Lightweight Animated Midnight Room (Window, Calendar, Cozy Shelf & Fireflies) -->
@@ -157,9 +157,15 @@
     <div class="scene-ui scene-ui--night" data-ui="night" hidden><div class="dock"></div></div>
   </div>
 
-  <!-- 6. Minimal Chrome + Ambient Rain + Music Controls -->
+  <!-- 6. Minimal Chrome + Chapter Filament + Ambient Rain + Music Controls -->
   <header class="chrome is-off" id="chrome">
-    <p class="slate" id="slate"></p>
+    <div class="chrome__left">
+      <p class="slate" id="slate"></p>
+      <div class="chrome__prog" id="sceneProg" aria-hidden="true" hidden>
+        <i data-step="0"></i><i data-step="1"></i><i data-step="2"></i>
+        <i data-step="3"></i><i data-step="4"></i><i data-step="5"></i><i data-step="6"></i>
+      </div>
+    </div>
     <div class="chrome__controls">
       <button class="rain-toggle" id="rainToggle" type="button" data-state="off" aria-label="Toggle midnight rain ambience" hidden>
         <span class="rain-toggle__dot" aria-hidden="true"></span>
@@ -180,10 +186,10 @@
   <div class="dimmer" id="dimmer" aria-hidden="true"></div>
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" hidden></div>
 
-  <script src="config.js?v=limu17"></script>
-  <script src="js/audio.js?v=limu17"></script>
-  <script src="js/fx.js?v=limu17"></script>
-  <script src="js/marquee.js?v=limu17"></script>
-  <script src="js/app.js?v=limu17"></script>
+  <script src="config.js?v=limu18"></script>
+  <script src="js/audio.js?v=limu18"></script>
+  <script src="js/fx.js?v=limu18"></script>
+  <script src="js/marquee.js?v=limu18"></script>
+  <script src="js/app.js?v=limu18"></script>
 </body>
 </html>

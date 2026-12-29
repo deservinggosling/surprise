@@ -109,6 +109,7 @@
   const dimmerEl = document.getElementById('dimmer');
   const chromeEl = document.getElementById('chrome');
   const slateEl = document.getElementById('slate');
+  const progEl = document.getElementById('sceneProg');
   const rainBtn = document.getElementById('rainToggle');
   const rainLabel = document.getElementById('rainLabel');
   const musicBtn = document.getElementById('musicToggle');
@@ -235,7 +236,7 @@
   const scenes = {};
 
   const SLATES = {
-    login: 'VIP BACKSTAGE GATE',
+    login: 'DOOR #29',
     dark: 'INT. MIDNIGHT ROOM',
     cake: '01 · MAKE A WISH',
     peak: '02 · IN LIGHTS',
@@ -245,6 +246,21 @@
     record: '06 · THE MIDNIGHT RECORD',
     night: 'FINALE · TUMI — LEVEL FIVE'
   };
+
+  const PROG_ORDER = ['dark', 'cake', 'peak', 'projector', 'card', 'curtain', 'record'];
+  function updateProgress(sceneName) {
+    if (!progEl) return;
+    const idx = PROG_ORDER.indexOf(sceneName);
+    if (idx < 0) {
+      progEl.hidden = true;
+      return;
+    }
+    progEl.hidden = false;
+    progEl.querySelectorAll('i').forEach((dot, i) => {
+      dot.classList.toggle('is-done', i < idx);
+      dot.classList.toggle('is-now', i === idx);
+    });
+  }
 
   function setChrome(mode) {
     chromeEl.classList.remove('is-off', 'is-dim');
@@ -275,6 +291,10 @@
       currentScene = nextName;
       document.body.setAttribute('data-scene', nextName);
       slateEl.textContent = SLATES[nextName] || '';
+      updateProgress(nextName);
+      if (nextName !== 'login') {
+        document.title = `Happy Birthday, ${CFG.name} · Dec 29`;
+      }
 
       const usesTable = nextName === 'cake' || nextName === 'peak' || nextName === 'card' || nextName === 'curtain';
       shotTable.hidden = !usesTable;
@@ -303,6 +323,7 @@
       currentScene = nextName;
       document.body.setAttribute('data-scene', nextName);
       slateEl.textContent = SLATES[nextName] || '';
+      updateProgress(nextName);
       next.root.hidden = false;
       next.ui.hidden = false;
       if (next.enter) next.enter(opts);
@@ -352,18 +373,87 @@
   });
 
   /* ------------------------------------------------------------------------
-     2B. SCENE 0 — VIP BACKSTAGE LOGIN GATE
+     2B. SCENE 0 — MIDNIGHT WOODEN DOOR ("KNOCK 3 TIMES" -> PEEPHOLE WHISPER)
      ------------------------------------------------------------------------ */
   (() => {
     const root = document.querySelector('[data-root="login"]');
     const ui = document.querySelector('[data-ui="login"]');
     const auth = CFG.auth || { enabled: false };
+    const doorNum = auth.doorNumber || '29';
+    const prompts = (auth.knockPrompts && auth.knockPrompts.length >= 3) ? auth.knockPrompts : [
+      'The porch light is on. Tap the door to knock.',
+      'Someone stirred inside… knock again.',
+      'Soft footsteps behind the door — one more knock.'
+    ];
 
+    const EYE_OPEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 5.1A10.7 10.7 0 0 1 12 5c6.2 0 10 7 10 7a17.8 17.8 0 0 1-4.1 5.1"/><path d="M6.6 6.6A17.8 17.8 0 0 0 2 12s3.8 7 10 7c1.6 0 3.1-.4 4.4-1"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+    // 1) Tactile Midnight Corridor & Handcrafted Wooden Door
+    const porchGlow = el('div', { class: 'door-porch', 'aria-hidden': 'true' });
+    const lightFlood = el('div', { class: 'door-flood', 'aria-hidden': 'true' });
+    const rippleLayer = el('div', { class: 'door-ripples', 'aria-hidden': 'true' });
+
+    const peepShutter = el('span', { class: 'door-peep__shutter' });
+    const peephole = el('div', { class: 'door-peep', 'aria-hidden': 'true' },
+      el('span', { class: 'door-peep__glow' }),
+      peepShutter
+    );
+    const plate = el('div', { class: 'door-plate', 'aria-hidden': 'true' },
+      el('i', { class: 'door-screw' }),
+      el('span', { class: 'door-plate__num', text: doorNum }),
+      el('i', { class: 'door-screw' })
+    );
+    const knockerRing = el('span', { class: 'door-knocker__ring' });
+    const knocker = el('div', { class: 'door-knocker', 'aria-hidden': 'true' },
+      el('span', { class: 'door-knocker__mount' }),
+      knockerRing,
+      el('span', { class: 'door-knocker__strike' })
+    );
+    const deadbolt = el('span', { class: 'door-bolt__turn' });
+    const hardware = el('div', { class: 'door-hardware', 'aria-hidden': 'true' },
+      el('div', { class: 'door-bolt' }, deadbolt),
+      el('div', { class: 'door-knob' }, el('span', { class: 'door-knob__gleam' }))
+    );
+
+    const doorLeaf = el('button', {
+      type: 'button',
+      class: 'door-leaf',
+      'aria-label': 'Midnight wooden door number ' + doorNum + '. Tap 3 times to knock.'
+    },
+      el('span', { class: 'door-panel door-panel--top', 'aria-hidden': 'true' }),
+      el('span', { class: 'door-panel door-panel--bot', 'aria-hidden': 'true' }),
+      plate,
+      peephole,
+      knocker,
+      hardware,
+      rippleLayer
+    );
+
+    const doorFrame = el('div', { class: 'door-frame' },
+      el('div', { class: 'door-interior', 'aria-hidden': 'true' }),
+      doorLeaf
+    );
+    const thresholdGlow = el('div', { class: 'door-threshold', 'aria-hidden': 'true' });
+
+    const pips = [0, 1, 2].map(() => el('i', { class: 'door-pip' }));
+    const pipBar = el('div', { class: 'door-pips', 'aria-hidden': 'true' }, pips);
+    const promptEl = el('p', { class: 'door-prompt', text: prompts[0], role: 'status', 'aria-live': 'polite' });
+    const knockHud = el('div', { class: 'door-hud' }, pipBar, promptEl);
+
+    const doorStage = el('div', { class: 'door-stage' },
+      porchGlow,
+      lightFlood,
+      el('div', { class: 'door-wrap' }, doorFrame, thresholdGlow),
+      knockHud
+    );
+
+    // 2) Peephole Whisper Pass Card (slides in smoothly after Knock #3!)
     const userInput = el('input', {
       type: 'text',
       class: 'gate-input',
       id: 'gateUser',
-      placeholder: 'Enter special username',
+      placeholder: 'Special name…',
       autocomplete: 'off',
       autocapitalize: 'none',
       spellcheck: 'false',
@@ -374,22 +464,29 @@
       type: 'password',
       class: 'gate-input gate-input--pw',
       id: 'gatePass',
-      placeholder: 'Enter secret passcode',
+      placeholder: 'Secret passcode…',
       autocomplete: 'off',
       autocapitalize: 'none',
       spellcheck: 'false',
       enterkeyhint: 'go',
       required: true
     });
-    const eyeBtn = el('button', { type: 'button', class: 'gate-eye', text: 'Show', 'aria-label': 'Show or hide passcode' });
+    const eyeBtn = el('button', {
+      type: 'button',
+      class: 'gate-eye',
+      html: EYE_OPEN_SVG,
+      'aria-label': 'Show passcode',
+      'aria-pressed': 'false'
+    });
     const errEl = el('p', { class: 'gate-error', role: 'alert' });
-    const submitBtn = el('button', { type: 'submit', class: 'tape', text: 'Unlock the room →' });
+    const submitBtn = el('button', { type: 'submit', class: 'tape', text: 'Open the door →' });
     const hintBtn = el('button', { type: 'button', class: 'ghost', text: 'Need a hint?' });
+    const stepBackBtn = el('button', { type: 'button', class: 'ghost door-back', text: '← Step back' });
     const hintBox = el('p', { class: 'gate-hint-box', text: auth.hintText || '', hidden: true });
 
     const form = el('form', { class: 'gate-form', novalidate: true },
       el('div', { class: 'gate-field' },
-        el('label', { class: 'gate-label', for: 'gateUser', text: 'Username' }),
+        el('label', { class: 'gate-label', for: 'gateUser', text: 'Who’s knocking?' }),
         userInput
       ),
       el('div', { class: 'gate-field' },
@@ -397,23 +494,112 @@
         el('div', { class: 'gate-input-wrap' }, passInput, eyeBtn)
       ),
       errEl,
-      el('div', { class: 'gate-actions' }, submitBtn, hintBtn, hintBox)
+      el('div', { class: 'gate-actions' },
+        submitBtn,
+        el('div', { class: 'gate-links' }, hintBtn, stepBackBtn),
+        hintBox
+      )
     );
 
-    const card = el('div', { class: 'gate-card' },
-      el('div', { class: 'gate-badge' }, el('span', { class: 'gate-dot' }), auth.badge || 'VIP ACCESS'),
-      el('h1', { class: 'gate-title', text: auth.heading || `Private Room. ${CFG.name} Only.` }),
-      el('p', { class: 'gate-sub', text: auth.sub || `Locked by ${CFG.from}. Enter your pass to step inside.` }),
+    const card = el('div', { class: 'gate-card door-whisper' },
+      el('div', { class: 'gate-badge' }, el('span', { class: 'gate-dot' }), auth.badge || 'DOOR #29 · PEEPHOLE OPEN'),
+      el('h1', { class: 'gate-title', text: auth.heading || 'Who’s there?' }),
+      el('p', { class: 'gate-sub', text: auth.sub || 'Whisper your special name & secret pass to step inside.' }),
       form
     );
-    ui.appendChild(card);
+    const whisperModal = el('div', { class: 'door-modal', hidden: true }, card);
 
-    let fails = 0, unlocked = false;
+    ui.append(doorStage, whisperModal);
+
+    let knocks = 0, fails = 0, unlocked = false, peepOpen = false;
+    let knockCool = 0;
+
+    function spawnRipple(clientX, clientY) {
+      const r = doorLeaf.getBoundingClientRect();
+      const rx = (clientX && r.width) ? clamp(clientX - r.left, 24, r.width - 24) : r.width * 0.5;
+      const ry = (clientY && r.height) ? clamp(clientY - r.top, 48, r.height - 48) : r.height * 0.44;
+      const ring = el('span', {
+        class: 'door-ripple',
+        style: { left: rx + 'px', top: ry + 'px' }
+      });
+      rippleLayer.appendChild(ring);
+      setTimeout(() => ring.remove(), 540);
+    }
+
+    function openWhisper() {
+      peepOpen = true;
+      doorStage.classList.add('is-peep-open');
+      whisperModal.hidden = false;
+      anim(whisperModal, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+      anim(card, [{ opacity: 0, translate: '0 22px', scale: 0.97 }, { opacity: 1, translate: '0 0', scale: 1 }],
+        { duration: 420, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+      setTimeout(() => { try { userInput.focus({ preventScroll: true }); } catch (_) {} }, 340);
+    }
+
+    function closeWhisper() {
+      if (unlocked) return;
+      peepOpen = false;
+      userInput.blur();
+      passInput.blur();
+      anim(card, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 14px' }], { duration: 200, easing: 'ease-in' })
+        .then(() => { whisperModal.hidden = true; });
+    }
+
+    doorLeaf.addEventListener('click', e => {
+      if (unlocked) return;
+      const now = performance.now();
+      if (now - knockCool < 190) return;
+      knockCool = now;
+
+      Audio.unlock();
+      if (peepOpen) {
+        openWhisper();
+        return;
+      }
+
+      knocks = Math.min(3, knocks + 1);
+      Audio.sfx('knock', 0.95);
+      haptic(knocks === 3 ? [18, 28, 22] : [16]);
+      spawnRipple(e.clientX, e.clientY);
+
+      doorLeaf.classList.remove('is-knocked');
+      void doorLeaf.offsetWidth;
+      doorLeaf.classList.add('is-knocked');
+      doorStage.style.setProperty('--door-warmth', String([0.34, 0.62, 0.86, 1][knocks]));
+      pips.forEach((p, idx) => p.classList.toggle('is-lit', idx < knocks));
+
+      if (knocks === 1) {
+        promptEl.textContent = prompts[1];
+      } else if (knocks === 2) {
+        promptEl.textContent = prompts[2];
+        setTimeout(() => { if (!unlocked) Audio.sfx('footsteps', 0.82); }, 280);
+      } else if (knocks >= 3) {
+        promptEl.textContent = 'The peephole slides open…';
+        setTimeout(() => {
+          if (unlocked) return;
+          Audio.sfx('slide', 0.9);
+          haptic(12);
+          openWhisper();
+        }, 280);
+      }
+    });
+
+    stepBackBtn.addEventListener('click', () => {
+      Audio.sfx('click', 0.6);
+      closeWhisper();
+      promptEl.textContent = 'Peephole is still open — tap the door to whisper again.';
+    });
+
+    whisperModal.addEventListener('click', e => {
+      if (e.target === whisperModal) closeWhisper();
+    });
 
     eyeBtn.addEventListener('click', () => {
       const showing = passInput.type === 'text';
       passInput.type = showing ? 'password' : 'text';
-      eyeBtn.textContent = showing ? 'Show' : 'Hide';
+      eyeBtn.innerHTML = showing ? EYE_OPEN_SVG : EYE_OFF_SVG;
+      eyeBtn.setAttribute('aria-label', showing ? 'Show passcode' : 'Hide passcode');
+      eyeBtn.setAttribute('aria-pressed', String(!showing));
     });
 
     hintBtn.addEventListener('click', () => {
@@ -443,22 +629,30 @@
         errEl.textContent = '';
         userInput.blur();
         passInput.blur();
-        Audio.sfx('clunk', 0.7);
+        Audio.sfx('deadbolt', 0.92);
         Audio.playNote(523.25, 0.35, 0.055);
-        setTimeout(() => Audio.playNote(659.25, 0.45, 0.055), 110);
-        haptic([14, 24, 18]);
+        setTimeout(() => Audio.playNote(659.25, 0.45, 0.055), 120);
+        haptic([14, 24, 20]);
         card.classList.add('is-unlocked');
-        submitBtn.textContent = `Welcome, ${CFG.name} ✓`;
+        submitBtn.textContent = `Come in, ${CFG.name} ✓`;
         submitBtn.disabled = true;
+
+        setTimeout(() => {
+          anim(whisperModal, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out' })
+            .then(() => { whisperModal.hidden = true; });
+          promptEl.textContent = `Welcome in, ${CFG.name}…`;
+          doorStage.classList.add('is-opening');
+        }, 320);
+
         setTimeout(() => {
           goScene('dark', { via: 'dip' });
-        }, 620);
+        }, 1220);
       } else {
         Audio.sfx('click', 0.9);
         haptic([24, 30, 24]);
         const roasts = auth.roasts && auth.roasts.length ? auth.roasts : ['Wrong pass! Try again.'];
         errEl.textContent = !u || !p
-          ? 'Username ar passcode duitai dao age!'
+          ? 'Naam ar passcode duitai dao age!'
           : roasts[fails % roasts.length];
         fails++;
         if (fails >= 3 && hintBox.hidden) {
@@ -475,14 +669,21 @@
       root, ui,
       enter() {
         unlocked = false;
+        peepOpen = false;
+        knocks = 0;
         fails = 0;
         setChrome('off');
         if (lemonBtn) lemonBtn.hidden = true;
         if (rainBtn) rainBtn.hidden = true;
-        Room.cue('dark', 0);
-        Room.place({ moon: { x: '18%', y: '10%', w: '46%', h: '22%' } });
+        Room.cue('black', 0);
+        doorStage.classList.remove('is-peep-open', 'is-opening');
+        doorLeaf.classList.remove('is-knocked');
+        doorStage.style.setProperty('--door-warmth', '0.34');
+        pips.forEach(p => p.classList.remove('is-lit'));
+        promptEl.textContent = prompts[0];
+        whisperModal.hidden = true;
         card.classList.remove('is-unlocked', 'is-shake');
-        submitBtn.textContent = 'Unlock the room →';
+        submitBtn.textContent = 'Open the door →';
         submitBtn.disabled = false;
         errEl.textContent = '';
         hintBox.hidden = true;
@@ -490,8 +691,10 @@
         userInput.value = '';
         passInput.value = '';
         passInput.type = 'password';
-        eyeBtn.textContent = 'Show';
-        anim(card, [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(0.22,0.8,0.24,1)' });
+        eyeBtn.innerHTML = EYE_OPEN_SVG;
+        eyeBtn.setAttribute('aria-label', 'Show passcode');
+        eyeBtn.setAttribute('aria-pressed', 'false');
+        anim(doorStage, [{ opacity: 0, scale: 0.985 }, { opacity: 1, scale: 1 }], { duration: 480, easing: 'cubic-bezier(0.16,1,0.3,1)' });
       }
     };
   })();

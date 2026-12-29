@@ -14,19 +14,25 @@ window.BDAY_CONFIG = {
   from: "Nobel",
   dateLine: "DEC 29, 2026",
 
-  // VIP Backstage Gate — Special Login (case-insensitive, space-tolerant)
+  // Midnight Door Gate — Knock 3 Times -> Whisper Passcode (case-insensitive, space-tolerant)
   auth: {
     enabled: true,
     username: "limu🌸",
     password: "dec29",
-    badge: "VIP BACKSTAGE PASS · DEC 29",
-    heading: "Private Room. Limu Only.",
-    sub: "Locked by Nobel. Enter your special pass to step inside.",
-    hintText: "Hint: Username = your nickname + 🌸 · Passcode = month (3 letters) + date",
+    doorNumber: "29",
+    knockPrompts: [
+      "The porch light is on. Tap the door to knock.",
+      "Someone stirred inside… knock again.",
+      "Soft footsteps behind the door — one more knock."
+    ],
+    badge: "DOOR #29 · PEEPHOLE OPEN",
+    heading: "Who’s there?",
+    sub: "Whisper your special name & secret pass through the door to come in.",
+    hintText: "Hint: Name = your nickname + 🌸 · Passcode = month (3 letters) + date",
     roasts: [
-      "Wrong pass, intruder! Try again — bestie check failed.",
-      "Nope! Nijer naam (emoji shoho!) ar birthday date vule geli naki?",
-      "Still locked! Tap 'Need a hint?' below, legend."
+      "Peephole squinted… wrong pass! Try again.",
+      "Nope! Nijer naam (emoji shoho!) ar special date vule geli naki?",
+      "Door stays latched! Tap ‘Need a hint?’ below."
     ]
   },
 
