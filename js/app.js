@@ -511,7 +511,7 @@
 
     ui.append(doorStage, whisperModal);
 
-    let knocks = 0, fails = 0, unlocked = false, peepOpen = false;
+    let knocks = 0, fails = 0, unlocked = false, peepUnlocked = false;
     let knockCool = 0;
 
     function spawnRipple(clientX, clientY) {
@@ -527,21 +527,20 @@
     }
 
     function openWhisper() {
-      peepOpen = true;
+      peepUnlocked = true;
       doorStage.classList.add('is-peep-open');
       whisperModal.hidden = false;
-      anim(whisperModal, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+      anim(whisperModal, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
       anim(card, [{ opacity: 0, translate: '0 22px', scale: 0.97 }, { opacity: 1, translate: '0 0', scale: 1 }],
-        { duration: 420, easing: 'cubic-bezier(0.16,1,0.3,1)' });
-      setTimeout(() => { try { userInput.focus({ preventScroll: true }); } catch (_) {} }, 340);
+        { duration: 380, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+      setTimeout(() => { try { userInput.focus({ preventScroll: true }); } catch (_) {} }, 320);
     }
 
     function closeWhisper() {
       if (unlocked) return;
-      peepOpen = false;
       userInput.blur();
       passInput.blur();
-      anim(card, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 14px' }], { duration: 200, easing: 'ease-in' })
+      anim(card, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 14px' }], { duration: 180, easing: 'ease-in' })
         .then(() => { whisperModal.hidden = true; });
     }
 
@@ -552,7 +551,8 @@
       knockCool = now;
 
       Audio.unlock();
-      if (peepOpen) {
+      if (peepUnlocked) {
+        Audio.sfx('click', 0.55);
         openWhisper();
         return;
       }
@@ -669,7 +669,7 @@
       root, ui,
       enter() {
         unlocked = false;
-        peepOpen = false;
+        peepUnlocked = false;
         knocks = 0;
         fails = 0;
         setChrome('off');
@@ -694,7 +694,7 @@
         eyeBtn.innerHTML = EYE_OPEN_SVG;
         eyeBtn.setAttribute('aria-label', 'Show passcode');
         eyeBtn.setAttribute('aria-pressed', 'false');
-        anim(doorStage, [{ opacity: 0, scale: 0.985 }, { opacity: 1, scale: 1 }], { duration: 480, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+        stopAnims(doorStage);
       }
     };
   })();
