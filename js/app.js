@@ -949,10 +949,9 @@
     stage.appendChild(turntable);
     root.appendChild(stage);
 
-    const recordDir = el('p', { class: 'direction', text: 'Okay fine — one last unnecessary shit for a cold December night. Drop the needle.' });
-    const startBtn = el('button', { type: 'button', class: 'tape', text: 'Drop the needle — Tumi 🎵' });
-    const skipBtn = el('button', { type: 'button', class: 'ghost', text: 'One last unnecessary shit →' });
-    dock.append(recordDir, el('div', { class: 'dock__row' }, startBtn, skipBtn));
+    const recordDir = el('p', { class: 'direction', text: 'Tap the turntable to drop the needle.' });
+    const startBtn = el('button', { type: 'button', class: 'tape', text: 'Drop the needle 🎵' });
+    dock.append(recordDir, el('div', { class: 'dock__row' }, startBtn));
 
     let autoGlideTimer = 0;
     let needleDropped = false;
@@ -963,39 +962,27 @@
     }
 
     function startOrAdvance() {
+      if (needleDropped) return;
       clearTimeout(autoGlideTimer);
-      if (!needleDropped) {
-        needleDropped = true;
-        Audio.unlock();
-        Audio.useTrack('finale', false); // Ensure zero duplicate MP3 audio!
-        Audio.sfx('crackle');
-        haptic([14, 22, 10]);
-        syncVisual(true);
-        // Start MP4 synchronously inside user gesture -> 0ms gap, 100% mobile unmuted autoplay!
-        if (TumiCinema) TumiCinema.startFromNeedle();
-        recordDir.textContent = 'Needle dropped — headphones on…';
-        startBtn.textContent = 'One last unnecessary shit →';
-        skipBtn.hidden = true;
-        autoGlideTimer = setTimeout(() => {
-          if (currentScene === 'record') {
-            goScene('night', { via: 'dip' });
-          }
-        }, 1700);
-      } else {
-        goScene('night', { via: 'dip' });
-      }
+      needleDropped = true;
+      Audio.unlock();
+      Audio.useTrack('finale', false); // Ensure zero duplicate MP3 audio!
+      Audio.sfx('crackle');
+      haptic([14, 22, 10]);
+      syncVisual(true);
+      // Unlock unmuted <video> synchronously inside user tap gesture for the upcoming title-card premiere!
+      if (TumiCinema) TumiCinema.primeFromGesture();
+      hideFade(startBtn, 220);
+      hideFade(recordDir, 220);
+      autoGlideTimer = setTimeout(() => {
+        if (currentScene === 'record') {
+          goScene('night', { via: 'dip', withIntro: true });
+        }
+      }, 900);
     }
 
     turntable.addEventListener('click', startOrAdvance);
     startBtn.addEventListener('click', startOrAdvance);
-    skipBtn.addEventListener('click', () => {
-      clearTimeout(autoGlideTimer);
-      needleDropped = true;
-      Audio.unlock();
-      Audio.useTrack('finale', false);
-      if (TumiCinema) TumiCinema.startFromNeedle();
-      goScene('night', { via: 'dip' });
-    });
 
     scenes.record = {
       root, ui,
@@ -1007,13 +994,15 @@
         if (rainBtn) rainBtn.hidden = false;
         if (lemonBtn) lemonBtn.hidden = false;
         Room.cue('warm', 1000);
-        // Silence Shizuka track cleanly so "Tumi" animated MP4 owns the audio cleanly
         Audio.useTrack('finale', false);
         if (TumiCinema) TumiCinema.preload();
         syncVisual(false);
-        recordDir.textContent = 'Okay fine — one last unnecessary shit for a cold December night. Drop the needle.';
-        startBtn.textContent = 'Drop the needle — Tumi 🎵';
-        skipBtn.hidden = false;
+        recordDir.textContent = 'Tap the turntable to drop the needle.';
+        recordDir.hidden = false;
+        recordDir.style.opacity = '1';
+        startBtn.textContent = 'Drop the needle 🎵';
+        startBtn.hidden = false;
+        startBtn.style.opacity = '1';
       },
       exit() { clearTimeout(autoGlideTimer); }
     };
@@ -3143,12 +3132,47 @@
       el('span', { class: 'night-play-badge__ring', text: '▶', 'aria-hidden': 'true' }),
       playBadgeLbl
     );
+    const bufferEl = el('div', { class: 'night-buffer', hidden: true, 'aria-live': 'polite' },
+      el('span', { class: 'night-buffer__ring', 'aria-hidden': 'true' }),
+      el('span', { class: 'night-buffer__lbl', text: 'Loading…' })
+    );
 
-    const screenBox = el('div', { class: 'night-screen' }, videoEl, playBadge);
+    // Centered 2-Beat Cinematic Title Card Sequence (plays automatically right after vinyl needle drop!)
+    const introCard1 = el('div', { class: 'night-card night-card--1', hidden: true },
+      el('span', { class: 'night-card__rule', 'aria-hidden': 'true' }),
+      el('p', { class: 'night-card__lead', text: 'one last unnecessary thing…' }),
+      el('span', { class: 'night-card__rule', 'aria-hidden': 'true' })
+    );
+    const introCard2 = el('div', { class: 'night-card night-card--2', hidden: true },
+      el('p', { class: 'night-card__eyebrow', text: `${CFG.dateLine || 'DEC 29'}  ·  A MIDNIGHT SHORT` }),
+      el('h2', { class: 'night-card__title', text: '“Tumi”' }),
+      el('p', { class: 'night-card__bn', text: 'তুমি' }),
+      el('p', { class: 'night-card__meta', text: `Level Five  ·  for ${CFG.name} 🌸` }),
+      el('p', { class: 'night-card__cue', text: 'headphones on' })
+    );
+    const introOverlay = el('div', { class: 'night-intro', hidden: true }, introCard1, introCard2);
+
+    const screenBox = el('div', { class: 'night-screen' }, videoEl, bufferEl, playBadge, introOverlay);
     const cinemaWrap = el('div', { class: 'night-cinema' }, screenBox);
     root.appendChild(cinemaWrap);
 
-    // Minimal controls shown ONLY when paused or finished — ZERO HUD while playing!
+    // Minimal controls + smooth drag-to-scrub seekbar shown ONLY when paused or finished — ZERO HUD while playing!
+    const fmtClock = s => {
+      if (!isFinite(s) || s < 0) return '0:00';
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+    };
+    const timeCurEl = el('span', { text: '0:00' });
+    const timeTotEl = el('span', { text: '3:57' });
+    const seekFill = el('div', { class: 'night-song__fill' });
+    const seekTrack = el('div', { class: 'night-seek', role: 'slider', 'aria-label': 'Seek video' },
+      el('div', { class: 'night-song__bar' }, seekFill)
+    );
+    const songBox = el('div', { class: 'night-song' },
+      el('div', { class: 'night-song__row' }, el('span', { text: 'TUMI · LEVEL FIVE' }), el('span', {}, timeCurEl, ' / ', timeTotEl)),
+      seekTrack
+    );
     const replayBtn = el('button', { type: 'button', class: 'night-pill', text: '↺ Replay' });
     const dlLink = el('a', {
       class: 'night-pill night-pill--dl',
@@ -3157,16 +3181,154 @@
       text: '⬇ Save MP4'
     });
     const backBtn = el('button', { type: 'button', class: 'night-pill', text: '← Back' });
-    dock.append(el('div', { class: 'night-ctrl-row' }, replayBtn, dlLink, backBtn));
+    dock.append(songBox, el('div', { class: 'night-ctrl-row' }, replayBtn, dlLink, backBtn));
+
+    let scrubbing = false;
+    function updateSeekVisual() {
+      const dur = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 237.3;
+      const cur = clamp(videoEl.currentTime || 0, 0, dur);
+      seekFill.style.transform = `scaleX(${cur / dur})`;
+      timeCurEl.textContent = fmtClock(cur);
+      timeTotEl.textContent = fmtClock(dur);
+    }
+    function seekAtClientX(clientX) {
+      const rect = seekTrack.getBoundingClientRect();
+      if (!rect.width) return;
+      const frac = clamp((clientX - rect.left) / rect.width, 0, 1);
+      const dur = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 237.3;
+      videoEl.currentTime = frac * dur;
+      updateSeekVisual();
+    }
+    seekTrack.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      scrubbing = true;
+      try { seekTrack.setPointerCapture(e.pointerId); } catch (_) {}
+      seekAtClientX(e.clientX);
+    });
+    seekTrack.addEventListener('pointermove', e => {
+      if (!scrubbing) return;
+      e.stopPropagation();
+      seekAtClientX(e.clientX);
+    });
+    const endScrub = e => {
+      if (!scrubbing) return;
+      e.stopPropagation();
+      scrubbing = false;
+    };
+    seekTrack.addEventListener('pointerup', endScrub);
+    seekTrack.addEventListener('pointercancel', endScrub);
+    songBox.addEventListener('click', e => e.stopPropagation());
+
+    let introTimers = [];
+    let inIntro = false;
+
+    function clearIntro() {
+      introTimers.forEach(clearTimeout);
+      introTimers = [];
+      inIntro = false;
+      introOverlay.hidden = true;
+      introCard1.hidden = true;
+      introCard2.hidden = true;
+    }
+
+    function setBuffering(on) {
+      bufferEl.hidden = !on || inIntro;
+    }
 
     function syncCinemaUi() {
+      if (currentScene !== 'night') return;
+      if (inIntro) {
+        playBadge.hidden = true;
+        setBuffering(false);
+        document.body.classList.add('hud-hidden');
+        return;
+      }
       const paused = videoEl.paused || videoEl.ended;
       playBadge.hidden = !paused;
       playBadgeLbl.textContent = videoEl.ended ? 'Watch again' : 'Tap to resume';
+      if (paused) setBuffering(false);
       document.body.classList.toggle('hud-hidden', !paused);
+      updateSeekVisual();
+    }
+
+    videoEl.addEventListener('timeupdate', () => { if (!scrubbing) updateSeekVisual(); });
+    videoEl.addEventListener('loadedmetadata', updateSeekVisual);
+    videoEl.addEventListener('waiting', () => { if (!videoEl.paused && !inIntro) setBuffering(true); });
+    videoEl.addEventListener('stalled', () => { if (!videoEl.paused && !inIntro && videoEl.readyState < 3) setBuffering(true); });
+    ['playing', 'canplay', 'seeked'].forEach(ev => videoEl.addEventListener(ev, () => setBuffering(false)));
+
+    function startVideoPlayback() {
+      Audio.useTrack('finale', false);
+      videoEl.currentTime = 0;
+      videoEl.muted = false;
+      videoEl.volume = 1;
+      const pr = videoEl.play();
+      if (pr && pr.catch) pr.catch(() => syncCinemaUi());
+      syncCinemaUi();
+    }
+
+    function runTitleCardPremiere() {
+      clearIntro();
+      inIntro = true;
+      playBadge.hidden = true;
+      setBuffering(false);
+      document.body.classList.add('hud-hidden');
+      introOverlay.hidden = false;
+      introOverlay.style.opacity = '1';
+
+      // Beat 1: "one last unnecessary thing…" (0.15s -> 2.45s)
+      introTimers.push(setTimeout(() => {
+        if (!inIntro) return;
+        introCard1.hidden = false;
+        anim(introCard1, [
+          { opacity: 0, transform: 'translateY(10px) scale(0.97)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], { duration: 680, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'forwards' });
+      }, 150));
+
+      introTimers.push(setTimeout(() => {
+        if (!inIntro) return;
+        anim(introCard1, [
+          { opacity: 1, transform: 'translateY(0) scale(1)' },
+          { opacity: 0, transform: 'translateY(-6px) scale(0.985)' }
+        ], { duration: 480, easing: 'ease-in', fill: 'forwards' }).then(() => {
+          introCard1.hidden = true;
+        });
+      }, 2150));
+
+      // Beat 2: Video Title Slate — “Tumi” / তুমি · Level Five · for Limu 🌸 (2.75s -> 5.35s)
+      introTimers.push(setTimeout(() => {
+        if (!inIntro) return;
+        introCard2.hidden = false;
+        Audio.playNote(523.25, 0.7, 0.04);
+        anim(introCard2, [
+          { opacity: 0, transform: 'translateY(12px) scale(0.97)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], { duration: 760, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'forwards' });
+      }, 2750));
+
+      introTimers.push(setTimeout(() => {
+        if (!inIntro) return;
+        anim(introCard2, [
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-6px)' }
+        ], { duration: 480, easing: 'ease-in', fill: 'forwards' }).then(() => {
+          introCard2.hidden = true;
+        });
+      }, 5050));
+
+      // Beat 3: Smooth fade straight into Frame 0 of the 1080p film!
+      introTimers.push(setTimeout(() => {
+        if (!inIntro) return;
+        inIntro = false;
+        startVideoPlayback();
+        anim(introOverlay, [{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: 'ease-out', fill: 'forwards' })
+          .then(() => { introOverlay.hidden = true; });
+      }, 5550));
     }
 
     function togglePlay() {
+      if (inIntro) return;
       Audio.useTrack('finale', false);
       if (videoEl.paused || videoEl.ended) {
         if (videoEl.ended) videoEl.currentTime = 0;
@@ -3208,21 +3370,34 @@
       preload() {
         try { videoEl.load(); } catch (_) {}
       },
-      startFromNeedle() {
+      primeFromGesture() {
+        // Synchronously unlock unmuted mobile playback inside the vinyl click gesture,
+        // then pause at 0:00 while the 2-beat centered title cards play!
         try {
-          videoEl.currentTime = 0;
           videoEl.muted = false;
-          videoEl.volume = 1;
+          videoEl.volume = 0;
+          videoEl.currentTime = 0;
           const pr = videoEl.play();
-          if (pr && pr.catch) pr.catch(() => {});
+          if (pr && pr.then) {
+            pr.then(() => {
+              videoEl.pause();
+              videoEl.currentTime = 0;
+              videoEl.volume = 1;
+            }).catch(() => { videoEl.volume = 1; });
+          } else {
+            videoEl.pause();
+            videoEl.currentTime = 0;
+            videoEl.volume = 1;
+          }
         } catch (_) {}
       }
     };
 
     scenes.night = {
       root, ui,
-      enter() {
+      enter(opts = {}) {
         FX.clear();
+        clearIntro();
         setChrome('off');
         musicBtn.hidden = true;
         if (rainBtn) rainBtn.hidden = true;
@@ -3230,17 +3405,16 @@
         Room.cue('black', 400);
         Audio.useTrack('finale', false);
 
-        // Hide all HUD immediately for 100% pure cinema playback
         document.body.classList.add('hud-hidden');
-        if (videoEl.paused) {
-          videoEl.muted = false;
-          videoEl.volume = 1;
-          const pr = videoEl.play();
-          if (pr && pr.catch) pr.catch(() => syncCinemaUi());
+        if (opts && opts.withIntro) {
+          try { videoEl.pause(); videoEl.currentTime = 0; } catch (_) {}
+          runTitleCardPremiere();
+        } else {
+          startVideoPlayback();
         }
-        syncCinemaUi();
       },
       exit() {
+        clearIntro();
         document.body.classList.remove('hud-hidden');
         try { videoEl.pause(); } catch (_) {}
       }
