@@ -3,220 +3,201 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy Birthday — December 29</title>
+  <title>A Birthday Surprise For You · Dec 29</title>
 
-  <meta name="description" content="Happy Birthday — a simple birthday surprise made by all your friends for December 29." />
+  <meta name="description" content="Open it with sound on — a birthday surprise from all your friends." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Happy Birthday · December 29" />
-  <meta property="og:description" content="From all of us — blow out the candles, read our wishes &amp; launch midnight fireworks." />
+  <meta property="og:title" content="A Birthday Surprise For You · Dec 29" />
+  <meta property="og:description" content="Pull the cord, turn on the lights — from all your friends." />
   <meta property="og:image" content="https://deservinggosling.github.io/surprise/assets/hero-backdrop.jpg" />
-  <meta name="theme-color" content="#060609" />
+  <meta name="theme-color" content="#090b16" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307070c'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23e2be7d' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23fae2b6' font-family='Georgia,serif' font-style='italic' font-size='27'%3E29%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090b16'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23ffb55e' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23fff2d8' font-family='Georgia,serif' font-style='italic' font-size='27'%3E29%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Shrikhand&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <canvas id="bgCanvas"></canvas>
-  <canvas id="emberCanvas"></canvas>
-  <div class="grain" aria-hidden="true"></div>
+<body data-scene="dark">
+  <!-- Living Atmospheric Room Layers -->
+  <div class="room" aria-hidden="true">
+    <div class="room__moon"><span></span><span></span><span></span><span></span></div>
+    <div class="room__warm"></div>
+    <div class="room__proj"></div>
+    <div class="room__candle"></div>
+    <div class="room__peak"></div>
+  </div>
 
-  <!-- Minimal Topbar -->
-  <header class="topbar">
-    <a href="#top" class="brand">
-      <span class="dot"></span>
-      <span>DEC 29 · HAPPY BIRTHDAY</span>
-    </a>
-    <button class="sound-btn" id="soundBtn" aria-label="Toggle birthday melody">
-      <span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span id="soundLbl">SOUND</span>
-    </button>
+  <!-- Curving Overhead Festoon String Lights -->
+  <svg class="festoon" id="festoon" viewBox="0 0 1000 96" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <radialGradient id="bGlow">
+        <stop offset="0%" stop-color="#ffb55e" stop-opacity="0.85" />
+        <stop offset="55%" stop-color="#ffb55e" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#ffb55e" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <path d="M 0 10 Q 250 78 500 32 Q 750 78 1000 10" fill="none" stroke="rgba(155,160,187,0.4)" stroke-width="2" />
+    <!-- 9 String Bulbs -->
+    <g><circle class="bulb-halo" cx="100" cy="36" r="24" fill="url(#bGlow)"/><circle class="bulb-core" cx="100" cy="36" r="4.5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="200" cy="52" r="26" fill="url(#bGlow)"/><circle class="bulb-core" cx="200" cy="52" r="4.5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="300" cy="53" r="24" fill="url(#bGlow)"/><circle class="bulb-core" cx="300" cy="53" r="4.5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="400" cy="44" r="26" fill="url(#bGlow)"/><circle class="bulb-core" cx="400" cy="44" r="4.5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="500" cy="32" r="28" fill="url(#bGlow)"/><circle class="bulb-core" cx="500" cy="32" r="5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="600" cy="44" r="26" fill="url(#bGlow)"/><circle class="bulb-core" cx="600" cy="44" r="4.5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="700" cy="53" r="24" fill="url(#bGlow)"/><circle class="bulb-core" cx="700" cy="53" r="4.5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="800" cy="52" r="26" fill="url(#bGlow)"/><circle class="bulb-core" cx="800" cy="52" r="4.5" fill="#464b62"/></g>
+    <g><circle class="bulb-halo" cx="900" cy="36" r="24" fill="url(#bGlow)"/><circle class="bulb-core" cx="900" cy="36" r="4.5" fill="#464b62"/></g>
+  </svg>
+
+  <!-- Hanging Brass Light-Switch Pull Cord (Scene 1) -->
+  <div class="cord-wrap" id="cordWrap" role="button" tabindex="0" aria-label="Pull cord to turn on the lights">
+    <div class="cord-string"></div>
+    <div class="cord-acorn"></div>
+    <div class="cord-tag">PULL CORD</div>
+  </div>
+
+  <!-- Minimal Top Bar -->
+  <header class="chrome">
+    <div class="slate" id="slate">SCENE 01 · THE DARK ROOM</div>
+    <div class="chrome-right">
+      <button class="music-pill" id="musicPill" aria-label="Toggle music">
+        <span class="disc-mini" aria-hidden="true"></span>
+        <span id="musicLbl">SOUND</span>
+      </button>
+    </div>
   </header>
 
-  <main id="top">
-    <!-- 1. HERO -->
-    <section class="hero" data-mood="0">
-      <div class="hero-bg" aria-hidden="true">
-        <img src="assets/hero-backdrop.jpg" alt="" />
-        <div class="hero-scrim"></div>
-      </div>
+  <!-- Interactive Guided 7-Scene Stage -->
+  <main class="stage">
+    <!-- SCENE 1: DARK MOONLIT ROOM -->
+    <section class="scene active" data-scene="dark">
+      <p class="script-line">INT. MIDNIGHT ROOM — DECEMBER 29.<br />It’s quiet in here. Sound on, if you can.</p>
+      <h1 class="dark-title">A surprise from<br /><em>all of us.</em></h1>
+      <p class="script-line">Pull the brass cord up right, or tap below to turn the lights on.</p>
+      <button class="tape-btn" id="lightsBtn">Turn On The Lights</button>
+    </section>
 
-      <div class="wrap">
-        <div class="eyebrow">December 29 · From All Your Friends</div>
-        <h1 class="hero-h1">Happy<br /><em>Birthday.</em></h1>
-        <p class="hero-copy">
-          <strong>Amader shobar torof theke</strong> — wishing you the happiest birthday. Niche scroll koro, tomar jonno choto ekta surprise wait korche.
-        </p>
-        <div class="hero-actions">
-          <a href="#cake" class="btn">Blow The Candles ↓</a>
-          <a href="#wishes" class="btn btn-outline">Read Wishes</a>
+    <!-- SCENE 2: THE RECORD PLAYER -->
+    <section class="scene" data-scene="record">
+      <p class="script-line" id="recordHint">First things first — every birthday room needs a soundtrack. Drop the needle.</p>
+      <div class="plinth" id="plinthEl" title="Tap vinyl to drop needle">
+        <div class="platter" id="platterEl">
+          <div class="lp-label">
+            <div>SIDE A</div>
+            <div class="lp-dot"></div>
+            <div>DEC 29</div>
+          </div>
         </div>
+        <div class="arm-pivot"><div class="arm-bar"><div class="arm-head"></div></div></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button class="tape-btn" id="dropNeedleBtn">Drop The Needle</button>
+        <button class="gaffer-btn" id="recordNextBtn" style="display:none;">Start Slideshow →</button>
       </div>
     </section>
 
-    <!-- 2. BLOW OUT THE BIRTHDAY CANDLES -->
-    <section class="sec" id="cake" data-mood="1">
-      <div class="wrap">
-        <div class="glass cake-grid reveal">
-          <div class="cake-frame" id="cakeFrame">
-            <img class="cake-photo" src="assets/cake-studio.jpg" alt="Birthday cake with five glowing candles" />
-            <div class="cake-glow" id="cakeGlow"></div>
-            <div class="cake-vignette"></div>
-            <canvas id="cakeCanvas"></canvas>
-          </div>
-
-          <div class="cake-info">
-            <div>
-              <div class="eyebrow">Make A Wish</div>
-              <h2 class="h2">Blow out<br /><em>the candles.</em></h2>
-            </div>
-            <p class="lead">
-              Chokh bondho kore ekta wish koro — tarpor niche circle-ta hold koro, flame-e tap koro, ba <strong>phone-e fuu diye</strong> candle-gulo nibhao!
-            </p>
-
-            <div class="blow-row">
-              <button class="hold-btn" id="holdBtn" aria-label="Hold to blow candles">
-                <svg class="hold-svg" viewBox="0 0 124 124">
-                  <circle cx="62" cy="62" r="60" id="holdCircle"></circle>
-                </svg>
-                <span style="font-size:11px; color:#fae2b6;">HOLD</span>
-                <span style="font-size:8.5px; opacity:0.75;">TO BLOW</span>
-              </button>
-
-              <div style="display:flex; flex-direction:column; gap:8px;">
-                <button class="btn btn-outline" id="micBtn" style="padding:10px 18px;">Use Mic</button>
-                <button class="btn btn-outline" id="relightBtn" style="opacity:0.75; padding:10px 18px;">Relight</button>
-              </div>
-            </div>
-
-            <div class="cake-status" id="cakeStatus">05 / 05 CANDLES LIT · TAP FLAMES, HOLD CIRCLE, OR USE MIC</div>
-
-            <div class="wish-box" id="wishBox">
-              <h3>Wish Made!</h3>
-              <p style="font-size:0.9rem; color:var(--text-soft);">
-                May this new year bring you endless laughs, peace, ar tomar shob dream puron howar shujog. Happy Birthday!
-              </p>
-            </div>
-          </div>
+    <!-- SCENE 3: 35MM SLIDE PROJECTOR -->
+    <section class="scene" data-scene="projector">
+      <p class="script-line">We loaded a few memories into the projector for you.</p>
+      <div class="projector-frame">
+        <div class="slide-viewport">
+          <img class="slide-img" id="slideImg" src="assets/mem-01-chai.jpg" alt="Projected memory slide" />
         </div>
+        <div class="slide-meta">
+          <span id="slideTag">SLIDE 01 / 04</span>
+          <span>35MM PROJECTOR</span>
+        </div>
+        <div class="slide-cap" id="slideCap">Cha, endless gossip &amp; the best therapy sessions.</div>
+      </div>
+      <button class="tape-btn" id="nextSlideBtn">Next Slide →</button>
+    </section>
+
+    <!-- SCENE 4: REAL STUDIO CAKE + LIVE PHYSICS CANDLES -->
+    <section class="scene" data-scene="cake">
+      <p class="script-line">Lights down. Make a birthday wish — then blow out all five candles.</p>
+      <div class="cake-stage" id="cakeStage">
+        <img class="cake-photo" src="assets/cake-studio.jpg" alt="Birthday cake with five glowing candles" />
+        <div class="cake-glow" id="cakeGlow"></div>
+        <div class="cake-edge"></div>
+        <canvas id="cakeCanvas"></canvas>
+      </div>
+      <div class="cake-hint" id="cakeHint">TAP FLAMES, HOLD BLOW, OR USE MIC</div>
+      <div class="cake-controls">
+        <button class="tape-btn" id="blowHoldBtn">Hold To Blow</button>
+        <button class="gaffer-btn" id="micBlowBtn">Blow With Mic</button>
       </div>
     </section>
 
-    <!-- 3. WISHES FROM ALL YOUR FRIENDS -->
-    <section class="sec" id="wishes" data-mood="2">
-      <div class="wrap">
-        <div class="head-row reveal">
-          <div class="eyebrow">From All Of Us</div>
-          <h2 class="h2">Wishes from<br /><em>your friends.</em></h2>
-          <p class="lead">Prottek card-e tap kore amader shobar birthday wish poro.</p>
-        </div>
-
-        <div class="wishes-grid reveal">
-          <button class="wish-card" data-friend="0">
-            <div class="wc-top"><span>FRIEND 01</span><span class="wc-seal">01</span></div>
-            <div><h3>From Friend 01</h3><span class="wc-tap">Tap to open →</span></div>
-          </button>
-          <button class="wish-card" data-friend="1">
-            <div class="wc-top"><span>FRIEND 02</span><span class="wc-seal">02</span></div>
-            <div><h3>From Friend 02</h3><span class="wc-tap">Tap to open →</span></div>
-          </button>
-          <button class="wish-card" data-friend="2">
-            <div class="wc-top"><span>FRIEND 03</span><span class="wc-seal">03</span></div>
-            <div><h3>From Friend 03</h3><span class="wc-tap">Tap to open →</span></div>
-          </button>
-          <button class="wish-card" data-friend="3">
-            <div class="wc-top"><span>FRIEND 04</span><span class="wc-seal">04</span></div>
-            <div><h3>From Friend 04</h3><span class="wc-tap">Tap to open →</span></div>
-          </button>
-          <button class="wish-card" data-friend="4">
-            <div class="wc-top"><span>FRIEND 05</span><span class="wc-seal">05</span></div>
-            <div><h3>From Friend 05</h3><span class="wc-tap">Tap to open →</span></div>
-          </button>
-        </div>
-
-        <div class="glass group-letter reveal">
-          <div class="eyebrow">One Last Note Together</div>
-          <p><strong>Hey Bestie,</strong></p>
-          <p>
-            Normally amra group-e shudhu roast ar meme share kori — kintu ajke tomar birthday, tai shobar torof theke ekta simple thank you. Thank you for always being there for chaotic cha plans, late-night talks, and endless laughter.
-          </p>
-          <p>
-            Notun bochor-ta jeno tomar jiboner shobcheye shundor bochor hoy — always stay happy, proud, and exactly who you are.
-          </p>
-          <div class="group-sign">
-            <span>— Always cheering, All Your Friends</span>
-            <button class="btn btn-outline" id="celebrateBtn" style="padding:9px 18px;">Celebrate ✨</button>
-          </div>
-        </div>
+    <!-- SCENE 5: PEAK CELEBRATION — YOUR NAME IN LIGHTS -->
+    <section class="scene" data-scene="peak">
+      <div class="marquee-sign">
+        <div class="marquee-bulbs" aria-hidden="true"></div>
+        <div class="marquee-top-txt" id="marqueeTop">HAPPY BIRTHDAY</div>
+        <div class="marquee-name" id="marqueeName">BESTIE</div>
+      </div>
+      <p class="script-line"><strong>Wish locked in!</strong> May 2027 be your loudest, brightest, happiest year yet — from all of us.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button class="tape-btn" id="toCardsBtn">Read Wishes From Friends →</button>
+        <button class="gaffer-btn" id="moreFireworksBtn">More Fireworks</button>
       </div>
     </section>
 
-    <!-- 4. ONE SIMPLE FUN MINI-GAME -->
-    <section class="sec" id="game" data-mood="3">
-      <div class="wrap">
-        <div class="head-row reveal">
-          <div class="eyebrow">Quick Mini-Game</div>
-          <h2 class="h2">Catch the wishes,<br /><em>win your treat.</em></h2>
-          <p class="lead">25 second-e Stars (+10), Gifts (+20) ar Crowns (+40) catch kore 100+ score korlei Squad Treat Pass unlock!</p>
+    <!-- SCENE 6: CUE CARDS & SQUAD WISHES -->
+    <section class="scene" data-scene="cards">
+      <div class="cue-card" id="cueCard">
+        <div>
+          <div class="cue-from" id="cueFrom">FROM ALL OF US</div>
+          <h2 class="cue-title" id="cueTitle">Hey Bestie,</h2>
+          <p class="cue-body" id="cueBody"></p>
         </div>
-
-        <div class="game-shell reveal">
-          <div class="game-hud">
-            <div><span class="hud-lbl">Score</span><span class="hud-val" id="gScore">0</span></div>
-            <div><span class="hud-lbl">Time</span><span class="hud-val" id="gTime">25s</span></div>
-            <div><span class="hud-lbl">Best</span><span class="hud-val" id="gBest">0</span></div>
-          </div>
-
-          <div class="game-arena">
-            <canvas id="gameCanvas"></canvas>
-            <div class="game-overlay" id="gameOverlay">
-              <h3 id="gameTitle">Catch <em>Birthday Wishes</em></h3>
-              <p id="gameSub">Finger ba mouse diye golden tray-ta slide koro. Rain clouds dodge koro!</p>
-              <div class="voucher" id="voucherBox">
-                <strong>Official Squad Birthday Treat Pass</strong>
-                <span style="font-size:0.82rem; color:var(--text-soft);">Screenshot this &amp; claim your birthday treat from the gang!</span>
-              </div>
-              <button class="btn" id="startGameBtn">Play Mini-Game</button>
-            </div>
-          </div>
+        <div class="cue-foot">
+          <span id="cueCounter">CARD 01 / 06</span>
+          <span>DEC 29 · BESTIE EDITION</span>
         </div>
       </div>
+      <button class="tape-btn" id="nextCardBtn">Next Note →</button>
     </section>
 
-    <!-- 5. FIREWORKS FINALE -->
-    <section class="sec" id="fireworks" data-mood="4" style="padding-bottom:24px;">
-      <div class="wrap">
-        <div class="fw-stage reveal">
-          <canvas id="fwCanvas"></canvas>
-          <div class="fw-bar"><span class="fw-pill">TAP ANYWHERE TO LAUNCH BIRTHDAY FIREWORKS</span></div>
-          <div class="fw-bar" style="pointer-events:all;">
-            <button class="btn" id="fwShowBtn">Launch Firework Show</button>
-          </div>
-        </div>
+    <!-- SCENE 7: QUIET CLOSING CURTAIN -->
+    <section class="scene" data-scene="curtain">
+      <p class="script-line" id="curtainFrom">From All Your Friends · DEC 29 · 2026</p>
+      <h2 class="curtain-big" id="curtainName">Happy Birthday, Bestie.</h2>
+      <p class="script-line">Keep this link whenever you want to replay tonight — and don’t forget our birthday treat.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+        <button class="tape-btn" id="openGameBtn">Play Bonus Mini-Game</button>
+        <button class="gaffer-btn" id="curtainFwBtn">Fireworks</button>
+        <button class="gaffer-btn" id="replayBtn">Replay From Dark</button>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <div class="footer-big">Happy Birthday.</div>
-      <div class="footer-sub">FROM ALL YOUR FRIENDS · DECEMBER 29, 2026</div>
-    </div>
-  </footer>
+  <!-- Subtle Scene Step Dots -->
+  <nav class="step-dots" id="stepDots" aria-label="Scene navigation"></nav>
 
-  <!-- Friend Wish Reader Modal -->
-  <div class="modal" id="wishModal">
-    <div class="modal-box">
-      <button class="modal-close" id="mClose" aria-label="Close">✕</button>
-      <div class="eyebrow" id="mTag" style="margin-bottom:4px;">FRIEND 01</div>
-      <h3 id="mName">From Friend 01</h3>
-      <p id="mNote"></p>
+  <!-- Optional Bonus Mini-Game Modal (Only on Finale!) -->
+  <div class="game-modal" id="gameModal">
+    <div class="game-panel">
+      <div class="game-top">
+        <span id="miniHud">SCORE 0 · 20s</span>
+        <button class="gaffer-btn" id="closeGameBtn" style="padding:5px 10px; font-size:10px;">Close ✕</button>
+      </div>
+      <div class="game-arena">
+        <canvas id="gameCanvas"></canvas>
+        <div class="game-cover" id="gameCover">
+          <p class="script-line" id="miniResult" style="margin-bottom:14px;">Catch falling stars (+10) &amp; gifts (+20) in 20 seconds. Score 80+ to win a Squad Treat!</p>
+          <button class="tape-btn" id="startMiniBtn">Start Game</button>
+        </div>
+      </div>
     </div>
   </div>
 
+  <!-- Fireworks & Gold Foil Confetti Canvas + Film Grain -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

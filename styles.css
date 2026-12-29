@@ -1,25 +1,27 @@
 /* ==========================================================================
-   HAPPY BIRTHDAY — SIMPLE LUXURY STUDIO EDITION (DEC 29)
-   Zero Clutter · Smooth 4-Mood Scroll-Morph Background · All-Friends Tribute
+   FUSION: "YOUR NAME IN LIGHTS" ROOM CINEMA × STUDIO LUXURY EDITION
+   The room is dark; light is the only colour.
    ========================================================================== */
 
 :root {
-  --font-serif: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --midnight: #090b16;
+  --tungsten: #ffb55e;
+  --wick: #fff2d8;
+  --rose: #e86284;
+  --smoke: #9ba0bb;
+  --tape: #efe3c6;
+  --ink: #1a161e;
+  --brass: #dbb47b;
+  --gold: #e4be7e;
+  --hairline: rgba(255, 242, 216, 0.14);
 
-  --bg: #060609;
-  --surface: rgba(14, 13, 19, 0.64);
-  --text: #f5f0e6;
-  --text-soft: rgba(245, 240, 230, 0.72);
-  --text-dim: rgba(245, 240, 230, 0.45);
-  --gold: #e2be7d;
-  --gold-bright: #fae2b6;
-  --gold-soft: rgba(226, 190, 125, 0.14);
-  --hairline: rgba(245, 240, 230, 0.12);
-  --hairline-gold: rgba(226, 190, 125, 0.36);
-  --mood-accent: #e2be7d;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-retro: 'Shrikhand', Georgia, serif;
+  --font-script: 'Courier Prime', ui-monospace, monospace;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --tear: polygon(0 5%, 3% 0, 6% 6%, 9% 1%, 91% 3%, 94% 0, 97% 6%, 100% 3%, 100% 95%, 97% 100%, 94% 94%, 91% 99%, 9% 96%, 6% 100%, 3% 94%, 0 97%);
 }
 
 *, *::before, *::after {
@@ -29,728 +31,748 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html {
-  scroll-behavior: smooth;
-  background: var(--bg);
-  color: var(--text);
-}
-
-body {
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--midnight);
+  color: var(--wick);
   font-family: var(--font-sans);
-  background: transparent;
-  color: var(--text);
-  overflow-x: hidden;
-  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-img { display: block; max-width: 100%; }
-
-/* Living Scroll-Morph Background + Embers + Subtle Film Grain */
-#bgCanvas {
+/* ==========================================================================
+   THE LIVING ROOM LIGHTING LAYERS (SHIFT SMOOTHLY PER SCENE)
+   ========================================================================== */
+.room {
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
+  background: var(--midnight);
 }
 
-#emberCanvas {
-  position: fixed;
+/* Moonlight 4-pane window cast on the dark wall */
+.room__moon {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%) skewX(-10deg) rotate(-3deg);
+  width: min(76vw, 440px);
+  height: min(56vh, 380px);
+  opacity: 0.24;
+  filter: blur(18px);
+  transition: opacity 1.4s ease;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+}
+.room__moon span {
+  background: linear-gradient(155deg, rgba(130, 158, 240, 0.45), rgba(110, 134, 215, 0.08));
+  border-radius: 6px;
+}
+
+/* Warm tungsten room wash (turns on after pulling cord) */
+.room__warm {
+  position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 90;
-  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(255, 181, 94, 0.26) 0%, transparent 56%),
+    radial-gradient(ellipse at 50% 88%, rgba(232, 98, 132, 0.1) 0%, transparent 55%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
 }
 
+/* Candlelight hearth glow (during cake scene) */
+.room__candle {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 178, 86, 0.3) 0%, rgba(160, 82, 34, 0.08) 42%, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+/* Projector beam glow */
+.room__proj {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, rgba(255, 240, 210, 0.16) 0%, rgba(130, 158, 240, 0.07) 44%, transparent 70%);
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+/* Peak celebration golden burst glow */
+.room__peak {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 198, 110, 0.34) 0%, transparent 54%),
+    radial-gradient(circle at 25% 75%, rgba(232, 98, 132, 0.2) 0%, transparent 52%),
+    radial-gradient(circle at 78% 70%, rgba(228, 190, 126, 0.22) 0%, transparent 52%);
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+body[data-scene="dark"] .room__moon { opacity: 0.34; }
+body[data-scene="record"] .room__warm { opacity: 0.85; }
+body[data-scene="record"] .room__moon { opacity: 0.1; }
+body[data-scene="projector"] .room__proj { opacity: 1; }
+body[data-scene="projector"] .room__warm { opacity: 0.25; }
+body[data-scene="cake"] .room__candle { opacity: 1; }
+body[data-scene="cake"] .room__moon { opacity: 0.08; }
+body[data-scene="peak"] .room__peak { opacity: 1; }
+body[data-scene="peak"] .room__warm { opacity: 0.85; }
+body[data-scene="cards"] .room__warm { opacity: 0.72; }
+body[data-scene="curtain"] .room__moon { opacity: 0.24; }
+body[data-scene="curtain"] .room__warm { opacity: 0.3; }
+
+/* Overhead Curving SVG Festoon String Bulbs */
+.festoon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 92px;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.25;
+  transition: opacity 1.1s ease;
+}
+.festoon.lit { opacity: 1; }
+.festoon.dim { opacity: 0.32; }
+.bulb-halo {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.festoon.lit .bulb-halo {
+  opacity: 1;
+  animation: bulbGlow 3.2s infinite alternate ease-in-out;
+}
+.festoon.lit .bulb-core {
+  fill: #fff3d6;
+}
+@keyframes bulbGlow {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
+}
+
+/* Film Grain & FX Confetti/Fireworks Canvas */
 .grain {
   position: fixed;
   inset: 0;
   z-index: 95;
   pointer-events: none;
-  opacity: 0.035;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-main, footer { position: relative; z-index: 2; }
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
 
 /* ==========================================================================
-   MINIMAL TOPBAR (JUST DATE + SOUND)
+   TOP MINIMAL CHROME (SCENE SLATE + MUSIC TOGGLE)
    ========================================================================== */
-.topbar {
+.chrome {
   position: fixed;
   top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(92vw, 960px);
-  z-index: 80;
+  left: 16px;
+  right: 16px;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px 8px 16px;
+  pointer-events: none;
+}
+.chrome > * { pointer-events: all; }
+
+.slate {
+  font-family: var(--font-script);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--smoke);
+  background: rgba(9, 11, 22, 0.56);
+  backdrop-filter: blur(10px);
+  padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(9, 9, 14, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--hairline);
 }
 
-.brand {
+.chrome-right {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text);
-  text-decoration: none;
+  gap: 8px;
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--mood-accent);
-  box-shadow: 0 0 12px var(--mood-accent);
-}
-
-.sound-btn {
+.music-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 30px;
-  padding: 0 13px;
+  padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--hairline-gold);
-  background: var(--gold-soft);
-  color: var(--gold-bright);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
+  border: 1px solid rgba(255, 181, 94, 0.34);
+  background: rgba(9, 11, 22, 0.62);
+  backdrop-filter: blur(10px);
+  color: var(--wick);
+  font-family: var(--font-script);
+  font-size: 11px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
-
-.eq {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 10px;
+.disc-mini {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tungsten) 0 32%, #222 36% 100%);
 }
-.eq span { width: 2px; height: 3px; background: var(--gold-bright); border-radius: 1px; }
-.sound-btn.playing .eq span { animation: eq 0.85s infinite ease-in-out; }
-.sound-btn.playing .eq span:nth-child(2) { animation-delay: 0.18s; }
-.sound-btn.playing .eq span:nth-child(3) { animation-delay: 0.36s; }
-@keyframes eq { 0%, 100% { height: 3px; } 50% { height: 10px; } }
+.music-pill.playing .disc-mini {
+  animation: spin 2.4s linear infinite;
+}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Progress Step Dots (Bottom-Center Subtle Indicator) */
+.step-dots {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(9, 11, 22, 0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 242, 216, 0.08);
+}
+.step-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 242, 216, 0.22);
+  border: none;
+  cursor: pointer;
+  transition: all 0.35s var(--ease);
+}
+.step-dot.active {
+  width: 18px;
+  border-radius: 99px;
+  background: var(--tungsten);
+  box-shadow: 0 0 10px rgba(255, 181, 94, 0.65);
+}
 
 /* ==========================================================================
-   SHARED LAYOUT & TYPOGRAPHY
+   TACTILE MASKING-TAPE BUTTONS (SIGNATURE FROM REFERENCE!)
    ========================================================================== */
-.wrap {
-  width: min(92vw, 960px);
-  margin: 0 auto;
-}
-
-.sec {
-  padding: clamp(68px, 10vw, 120px) 0;
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--mood-accent);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.eyebrow::before {
-  content: '';
-  width: 22px;
-  height: 1px;
-  background: var(--mood-accent);
-}
-
-.h2 {
-  font-family: var(--font-serif);
-  font-size: clamp(2.4rem, 7vw, 4.3rem);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  margin-bottom: 12px;
-}
-.h2 em { font-style: italic; color: var(--mood-accent); }
-
-.lead {
-  color: var(--text-soft);
-  font-size: 0.95rem;
-  font-weight: 300;
-  max-width: 480px;
-}
-
-.glass {
-  border: 1px solid var(--hairline-gold);
-  border-radius: 26px;
-  background: var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  padding: clamp(22px, 4vw, 44px);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.42);
-}
-
-.btn {
+.tape-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 13px 26px;
-  border-radius: 999px;
-  border: 1px solid var(--gold);
-  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-  color: #07070a;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  padding: 13px 28px;
+  border: none;
+  background: var(--tape);
+  color: var(--ink);
+  font-family: var(--font-script);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-decoration: none;
   cursor: pointer;
-  transition: transform 0.22s var(--ease), box-shadow 0.3s ease;
+  clip-path: var(--tear);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+  transform: rotate(-1.1deg);
+  transition: transform 0.2s var(--ease), filter 0.2s ease;
 }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(226, 190, 125, 0.3); }
-.btn:active { transform: scale(0.97); }
-
-.btn-outline {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text);
-  border-color: var(--hairline-gold);
+.tape-btn:hover {
+  transform: rotate(0deg) translateY(-2px);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
 }
-.btn-outline:hover { background: var(--gold-soft); box-shadow: none; }
+.tape-btn:active {
+  transform: scale(0.96);
+}
 
-.reveal {
+.gaffer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid rgba(255, 242, 216, 0.2);
+  background: rgba(34, 35, 48, 0.84);
+  color: var(--wick);
+  font-family: var(--font-script);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.gaffer-btn:hover {
+  border-color: var(--tungsten);
+  background: rgba(255, 181, 94, 0.14);
+}
+
+/* ==========================================================================
+   CINEMA STAGE — ONE CLEAN SCENE AT A TIME (ZERO SCROLL CONFUSION)
+   ========================================================================== */
+.stage {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 76px 20px 58px;
+  text-align: center;
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 0.75s var(--ease), transform 0.85s var(--ease), visibility 0s linear 0.75s;
+  overflow-y: auto;
 }
-.reveal.in { opacity: 1; transform: translateY(0); }
+
+.scene.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.8s var(--ease) 0.12s, transform 0.85s var(--ease) 0.12s, visibility 0s;
+}
+
+.script-line {
+  font-family: var(--font-script);
+  font-size: clamp(0.88rem, 2.5vw, 1.02rem);
+  color: var(--smoke);
+  max-width: 440px;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+.script-line strong { color: var(--wick); }
 
 /* ==========================================================================
-   1. HERO — FULL-SCREEN SIMPLE BIRTHDAY CINEMA
+   SCENE 1 — DARK MOONLIT ROOM + HANGING BRASS PULL-CORD
    ========================================================================== */
-.hero {
-  position: relative;
-  min-height: 100svh;
+.cord-wrap {
+  position: fixed;
+  top: 0;
+  right: min(16vw, 130px);
+  z-index: 35;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 100px 0 60px;
-  overflow: hidden;
-}
-
-.hero-bg {
-  position: absolute;
-  inset: -3%;
-  z-index: 0;
-  mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
-}
-.hero-bg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.72;
-  animation: drift 22s infinite alternate ease-in-out;
-}
-@keyframes drift {
-  from { transform: scale(1.03); }
-  to { transform: scale(1.1) translate(-1.5%, -1%); }
-}
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(6,6,9,0.9) 0%, rgba(6,6,9,0.52) 55%, rgba(6,6,9,0.22) 100%);
-}
-.hero .wrap { position: relative; z-index: 2; }
-
-.hero-h1 {
-  font-family: var(--font-serif);
-  font-size: clamp(3.8rem, 14vw, 8.2rem);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-  margin-bottom: 22px;
-}
-.hero-h1 em { font-style: italic; color: var(--gold); }
-
-.hero-copy {
-  max-width: 460px;
-  font-size: clamp(0.96rem, 2.4vw, 1.08rem);
-  color: var(--text-soft);
-  font-weight: 300;
-  margin-bottom: 28px;
-}
-.hero-copy strong { color: var(--text); font-weight: 500; }
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* ==========================================================================
-   2. BIRTHDAY CAKE (REAL PHOTO + LIVE PHYSICS FLAMES + MIC BLOW)
-   ========================================================================== */
-.cake-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(24px, 5vw, 48px);
   align-items: center;
-}
-@media (max-width: 760px) {
-  .cake-grid { grid-template-columns: 1fr; text-align: center; }
-}
-
-.cake-frame {
-  position: relative;
-  width: 100%;
-  max-width: 390px;
-  margin: 0 auto;
-  aspect-ratio: 3 / 4;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #060608;
-  border: 1px solid rgba(226, 190, 125, 0.24);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
   cursor: pointer;
+  transform-origin: top center;
+  animation: cordSway 4.2s infinite ease-in-out;
+  transition: transform 0.35s var(--ease), opacity 0.7s ease;
 }
-.cake-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: filter 0.8s ease;
-  filter: brightness(1.06);
+.cord-wrap.pulled {
+  transform: translateY(34px);
 }
-.cake-frame.dim-4 .cake-photo { filter: brightness(0.95); }
-.cake-frame.dim-3 .cake-photo { filter: brightness(0.84); }
-.cake-frame.dim-2 .cake-photo { filter: brightness(0.73); }
-.cake-frame.dim-1 .cake-photo { filter: brightness(0.61); }
-.cake-frame.dim-0 .cake-photo { filter: brightness(0.46) saturate(0.82); }
-
-.cake-glow {
-  position: absolute;
-  inset: 0;
+.cord-wrap.hidden {
+  opacity: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 28%, rgba(255, 200, 110, 0.36) 0%, transparent 64%);
-  mix-blend-mode: screen;
-  transition: opacity 0.6s ease;
 }
-.cake-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 56px 16px #060608;
+@keyframes cordSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
 }
-#cakeCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 4;
-  touch-action: manipulation;
+.cord-string {
+  width: 2px;
+  height: clamp(130px, 24vh, 210px);
+  background: linear-gradient(180deg, rgba(155, 160, 187, 0.25), rgba(219, 180, 123, 0.75));
 }
-
-.cake-info {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: flex-start;
-}
-@media (max-width: 760px) { .cake-info { align-items: center; } }
-
-.blow-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-@media (max-width: 760px) { .blow-row { justify-content: center; } }
-
-.hold-btn {
+.cord-acorn {
+  width: 22px;
+  height: 34px;
+  border-radius: 10px 10px 14px 14px;
+  background: linear-gradient(135deg, #fff0cf 0%, var(--brass) 45%, #7c5b2c 100%);
+  box-shadow: 0 8px 22px rgba(255, 181, 94, 0.38);
   position: relative;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  border: 1px solid var(--hairline-gold);
-  background: rgba(226, 190, 125, 0.1);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  user-select: none;
-  touch-action: none;
 }
-.hold-btn.holding, .hold-btn:active { transform: scale(0.94); background: rgba(226, 190, 125, 0.22); }
-.hold-svg {
-  position: absolute;
-  inset: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 8px);
-  transform: rotate(-90deg);
-  pointer-events: none;
-}
-.hold-svg circle {
-  fill: none;
-  stroke: var(--gold-bright);
-  stroke-width: 2;
-  stroke-dasharray: 377;
-  stroke-dashoffset: 377;
-}
-
-.cake-status {
-  font-family: var(--font-mono);
+.cord-tag {
+  margin-top: 8px;
+  font-family: var(--font-script);
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-bright);
+  color: var(--tungsten);
+  white-space: nowrap;
 }
 
-.wish-box {
-  display: none;
-  width: 100%;
-  padding: 18px 20px;
-  border-radius: 16px;
-  border: 1px solid var(--hairline-gold);
-  background: rgba(226, 190, 125, 0.1);
-}
-.wish-box.show { display: block; animation: fadeUp 0.6s var(--ease); }
-.wish-box h3 {
-  font-family: var(--font-serif);
-  font-size: 1.8rem;
-  font-style: italic;
+.dark-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 11vw, 5.4rem);
   font-weight: 400;
-  color: var(--gold-bright);
-  margin-bottom: 4px;
+  line-height: 0.96;
+  margin-bottom: 16px;
 }
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.dark-title em { font-style: italic; color: var(--tungsten); }
 
 /* ==========================================================================
-   3. WISHES FROM ALL YOUR FRIENDS (5 CLEAN CARDS + GROUP NOTE)
+   SCENE 2 — VINYL RECORD PLAYER
    ========================================================================== */
-.head-row {
-  margin-bottom: 30px;
-}
-
-.wishes-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 24px;
-}
-@media (max-width: 760px) { .wishes-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 480px) { .wishes-grid { grid-template-columns: 1fr; } }
-
-.wish-card {
-  border-radius: 18px;
-  border: 1px solid var(--hairline);
-  background: var(--surface);
-  backdrop-filter: blur(14px);
-  padding: 20px;
-  text-align: left;
-  color: var(--text);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 144px;
-  transition: transform 0.3s var(--ease), border-color 0.3s ease, background 0.3s ease;
-}
-.wish-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--hairline-gold);
-  background: rgba(226, 190, 125, 0.09);
-}
-.wish-card.opened { border-color: var(--gold); }
-
-.wc-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  color: var(--gold);
-}
-.wc-seal {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid var(--hairline-gold);
+.plinth {
+  position: relative;
+  width: min(80vw, 300px);
+  aspect-ratio: 1.08 / 1;
+  margin: 0 auto 22px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #1b1d28, #0c0d14);
+  border: 1px solid rgba(255, 181, 94, 0.28);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 12px;
-  color: var(--gold-bright);
+  cursor: pointer;
 }
-.wish-card h3 {
-  font-family: var(--font-serif);
-  font-size: 1.55rem;
-  font-weight: 400;
-  margin: 12px 0 3px;
+.platter {
+  position: relative;
+  width: 78%;
+  aspect-ratio: 1 / 1;
+  margin-right: 11%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #0c0c10 0 11%, var(--rose) 11.5% 32%, #111 32.5% 34%, transparent 34%),
+    repeating-radial-gradient(circle at center, #111218 0px, #111218 2px, #1e202b 2.6px, #101116 4px);
+  box-shadow: 0 0 0 4px #252736, 0 14px 32px rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.wish-card span.wc-tap { font-size: 0.82rem; color: var(--text-dim); }
+.platter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.16) 35deg, transparent 70deg, transparent 180deg, rgba(255,255,255,0.1) 215deg, transparent 250deg);
+}
+.platter.spinning { animation: spin 4.2s linear infinite; }
+.lp-label {
+  font-family: var(--font-script);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fff2d8;
+  text-align: center;
+  line-height: 1.4;
+}
+.lp-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #fff2d8; margin: 3px auto;
+}
+.arm-pivot {
+  position: absolute;
+  top: 18px; right: 18px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff0cf, var(--brass));
+  z-index: 4;
+}
+.arm-bar {
+  position: absolute;
+  top: 14px; left: 13px;
+  width: 4px; height: 128px;
+  background: linear-gradient(90deg, #9d7a47, #fff0cf, #806033);
+  border-radius: 4px;
+  transform-origin: top center;
+  transform: rotate(5deg);
+  transition: transform 0.75s var(--ease);
+}
+.arm-head {
+  position: absolute; bottom: -4px; left: -4px;
+  width: 11px; height: 20px; border-radius: 3px;
+  background: #232534; border: 1px solid var(--tungsten);
+  transform: rotate(15deg);
+}
+.plinth.playing .arm-bar { transform: rotate(27deg); }
 
-.group-letter {
-  margin-top: 8px;
+/* ==========================================================================
+   SCENE 3 — 35MM SLIDE PROJECTOR (REAL PHOTOGRAPH MEMORIES)
+   ========================================================================== */
+.projector-frame {
+  position: relative;
+  width: min(88vw, 440px);
+  background: #14131c;
+  padding: 12px 12px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 242, 216, 0.16);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 55px rgba(255, 224, 170, 0.12);
+  margin: 0 auto 20px;
 }
-.group-letter p {
-  color: var(--text-soft);
-  font-size: 0.97rem;
-  font-weight: 300;
-  margin-bottom: 12px;
+.slide-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #07080f;
 }
-.group-letter p strong { color: var(--text); font-weight: 500; }
-.group-sign {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--hairline);
+.slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.35s ease, transform 0.6s var(--ease);
+}
+.slide-img.swap { opacity: 0; transform: scale(1.03); }
+.slide-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  margin-top: 12px;
+  font-family: var(--font-script);
+  font-size: 11px;
+  color: var(--tungsten);
+  letter-spacing: 0.12em;
 }
-.group-sign span {
-  font-family: var(--font-serif);
-  font-size: 1.55rem;
+.slide-cap {
+  margin-top: 6px;
+  font-family: var(--font-display);
   font-style: italic;
-  color: var(--gold-bright);
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+  color: var(--wick);
+  text-align: left;
+  line-height: 1.2;
 }
 
 /* ==========================================================================
-   4. ONE SIMPLE FUN MINI-GAME (CATCH BIRTHDAY WISHES)
+   SCENE 4 — REAL STUDIO BIRTHDAY CAKE + PIXEL-LOCKED LIVE FLAMES
    ========================================================================== */
-.game-shell {
-  border: 1px solid var(--hairline-gold);
-  border-radius: 24px;
-  background: rgba(14, 9, 22, 0.72);
-  backdrop-filter: blur(18px);
+.cake-stage {
+  position: relative;
+  width: min(74vw, 310px);
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.45);
+  background: #06060a;
+  border: 1px solid rgba(255, 181, 94, 0.24);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+  margin: 0 auto 18px;
+  cursor: pointer;
+}
+.cake-photo {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: filter 0.7s ease;
+  filter: brightness(1.08);
+}
+.cake-stage.dim-4 .cake-photo { filter: brightness(0.96); }
+.cake-stage.dim-3 .cake-photo { filter: brightness(0.84); }
+.cake-stage.dim-2 .cake-photo { filter: brightness(0.72); }
+.cake-stage.dim-1 .cake-photo { filter: brightness(0.6); }
+.cake-stage.dim-0 .cake-photo { filter: brightness(0.45) saturate(0.8); }
+.cake-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 28%, rgba(255, 200, 110, 0.38) 0%, transparent 64%);
+  mix-blend-mode: screen;
+  transition: opacity 0.6s ease;
+}
+.cake-edge {
+  position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 48px 14px #06060a;
+}
+#cakeCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4;
+  touch-action: manipulation;
+}
+.cake-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cake-hint {
+  font-family: var(--font-script);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--tungsten);
+  margin-bottom: 12px;
 }
 
-.game-hud {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--hairline);
-  background: rgba(8, 5, 14, 0.55);
-  text-align: center;
+/* ==========================================================================
+   SCENE 5 — PEAK CELEBRATION: GLOWING BULB MARQUEE SIGN + FIREWORKS!
+   ========================================================================== */
+.marquee-sign {
+  position: relative;
+  padding: clamp(22px, 5vw, 38px) clamp(24px, 6vw, 48px);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1b1224, #110c19);
+  border: 2px solid var(--rose);
+  box-shadow:
+    0 0 0 5px rgba(232, 98, 132, 0.18),
+    0 0 60px rgba(255, 181, 94, 0.34),
+    0 24px 60px rgba(0, 0, 0, 0.72);
+  margin-bottom: 24px;
+  max-width: 92vw;
 }
-.hud-lbl {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 9px;
+.marquee-bulbs {
+  position: absolute;
+  inset: 7px;
+  border-radius: 10px;
+  border: 3px dotted rgba(255, 232, 178, 0.85);
+  pointer-events: none;
+  animation: marqueeBlink 1.3s infinite alternate ease-in-out;
+}
+@keyframes marqueeBlink {
+  from { opacity: 0.65; filter: drop-shadow(0 0 4px var(--tungsten)); }
+  to { opacity: 1; filter: drop-shadow(0 0 10px var(--tungsten)); }
+}
+.marquee-top-txt {
+  font-family: var(--font-script);
+  font-size: clamp(0.85rem, 2.8vw, 1.1rem);
+  letter-spacing: 0.28em;
+  color: var(--tungsten);
+  margin-bottom: 6px;
+}
+.marquee-name {
+  font-family: var(--font-retro);
+  font-size: clamp(2.6rem, 11vw, 5.2rem);
+  line-height: 1;
+  color: var(--wick);
+  text-shadow: 0 0 24px rgba(255, 181, 94, 0.65), 0 4px 0 var(--rose);
+}
+
+/* ==========================================================================
+   SCENE 6 — CUE CARDS & SQUAD WISHES (FROM ALL FRIENDS)
+   ========================================================================== */
+.cue-card {
+  position: relative;
+  width: min(88vw, 440px);
+  min-height: 270px;
+  background: var(--wick);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 28px 26px 24px;
+  text-align: left;
+  box-shadow: 0 24px 54px -12px rgba(0, 0, 0, 0.78), 0 2px 0 rgba(0, 0, 0, 0.25);
+  transform: rotate(-0.8deg);
+  margin: 0 auto 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.35s var(--ease), opacity 0.28s ease;
+}
+.cue-card::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(1.5deg);
+  width: 84px;
+  height: 22px;
+  background: rgba(232, 98, 132, 0.72);
+  clip-path: var(--tear);
+}
+.cue-card.flip-out {
+  opacity: 0;
+  transform: translateX(-36px) rotate(-4deg);
+}
+.cue-from {
+  font-family: var(--font-script);
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--rose);
+  margin-bottom: 10px;
 }
-.hud-val {
-  font-family: var(--font-serif);
-  font-size: 1.65rem;
-  color: var(--gold-bright);
-  line-height: 1.1;
+.cue-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.3rem);
+  line-height: 1.05;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+.cue-body {
+  font-family: var(--font-script);
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: #2f2833;
+}
+.cue-foot {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(26, 22, 30, 0.2);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-script);
+  font-size: 11px;
+  color: #706576;
 }
 
+/* ==========================================================================
+   SCENE 7 — QUIET CLOSING CURTAIN + OPTIONAL MINI-GAME MODAL
+   ========================================================================== */
+.curtain-big {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(3rem, 11vw, 5.4rem);
+  line-height: 0.96;
+  color: var(--wick);
+  text-shadow: 0 0 32px rgba(255, 181, 94, 0.35);
+  margin-bottom: 12px;
+}
+
+/* Bonus Mini-Game Modal (Optional — Never Clutters the Main Story!) */
+.game-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgba(6, 7, 15, 0.92);
+  backdrop-filter: blur(14px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.game-modal.open { display: flex; }
+.game-panel {
+  width: min(94vw, 480px);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 181, 94, 0.35);
+  background: #101222;
+  overflow: hidden;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+}
+.game-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-script);
+  font-size: 12px;
+  color: var(--tungsten);
+}
 .game-arena {
   position: relative;
   width: 100%;
-  height: clamp(340px, 50vh, 430px);
-  overflow: hidden;
+  height: 350px;
   touch-action: none;
   user-select: none;
 }
-#gameCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: ew-resize;
+#gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.game-cover {
+  position: absolute; inset: 0; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 20px; background: rgba(9, 11, 22, 0.8);
 }
-
-.game-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 22px;
-  background: rgba(8, 5, 14, 0.78);
-  backdrop-filter: blur(8px);
-  transition: opacity 0.35s ease;
-}
-.game-overlay.hidden { opacity: 0; pointer-events: none; }
-.game-overlay h3 {
-  font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 5.5vw, 2.8rem);
-  font-weight: 400;
-  margin-bottom: 8px;
-}
-.game-overlay h3 em { color: var(--gold-bright); font-style: italic; }
-.game-overlay p {
-  max-width: 390px;
-  font-size: 0.88rem;
-  color: var(--text-soft);
-  margin-bottom: 16px;
-}
-
-.voucher {
-  display: none;
-  max-width: 380px;
-  width: 100%;
-  margin-bottom: 14px;
-  padding: 15px 18px;
-  border-radius: 14px;
-  border: 1px dashed var(--gold);
-  background: rgba(226, 190, 125, 0.14);
-}
-.voucher.show { display: block; animation: fadeUp 0.5s var(--ease); }
-.voucher strong {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-style: italic;
-  color: #fff;
-  margin-bottom: 4px;
-}
-
-/* ==========================================================================
-   5. TAP-FOR-FIREWORKS FINALE + SIMPLE FOOTER
-   ========================================================================== */
-.fw-stage {
-  position: relative;
-  min-height: clamp(380px, 58vh, 500px);
-  border-radius: 26px;
-  overflow: hidden;
-  border: 1px solid var(--hairline-gold);
-  background: linear-gradient(180deg, rgba(6, 7, 16, 0.85), rgba(16, 10, 22, 0.92));
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 24px;
-}
-#fwCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
-  touch-action: manipulation;
-}
-.fw-bar {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  pointer-events: none;
-}
-.fw-pill {
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(226, 190, 125, 0.3);
-  background: rgba(6, 7, 16, 0.65);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold-bright);
-}
-
-footer {
-  text-align: center;
-  padding: 64px 0 72px;
-}
-.footer-big {
-  font-family: var(--font-serif);
-  font-size: clamp(2.8rem, 9vw, 5.2rem);
-  font-style: italic;
-  color: var(--gold-bright);
-  line-height: 0.96;
-  margin-bottom: 10px;
-}
-.footer-sub {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-
-/* Modal for Friend Wish Reader */
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  background: rgba(4, 5, 8, 0.82);
-  backdrop-filter: blur(12px);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-}
-.modal.open { display: flex; }
-.modal-box {
-  position: relative;
-  width: min(92vw, 460px);
-  border-radius: 22px;
-  border: 1px solid var(--hairline-gold);
-  background: #0e0e14;
-  padding: 28px 24px;
-  animation: fadeUp 0.35s var(--ease);
-}
-.modal-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--hairline);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text);
-  cursor: pointer;
-}
-.modal-box h3 {
-  font-family: var(--font-serif);
-  font-size: 1.95rem;
-  font-weight: 400;
-  margin: 6px 0 12px;
-}
-.modal-box p {
-  font-size: 0.96rem;
-  color: var(--text-soft);
-  font-weight: 300;
-  line-height: 1.7;
-}
+.game-cover.hidden { display: none; }
