@@ -30,9 +30,8 @@ window.BDAY_CONFIG = {
     ]
   },
 
-  // Optional: drop a real MP3 into assets/ (e.g. "assets/song.mp3") to play it
-  // instead of the built-in warm music-box / Rhodes birthday soundtrack
-  musicSrc: "",
+  // Shizuka's exact Birthday soundtrack (native hardware-decoded MP3 — zero lag!)
+  musicSrc: "assets/hbd.mp3",
 
   // Set an age number (e.g. 21) for number candles, or keep null for 5 classic candles
   age: null,

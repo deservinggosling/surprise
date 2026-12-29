@@ -8,7 +8,7 @@
 window.StageFX = (() => {
   'use strict';
 
-  const MAX = 220;
+  let MAX = 180;
   const AMB = [14, 18, 40];
   const TWO_PI = Math.PI * 2;
   const COLS = [
@@ -81,7 +81,10 @@ window.StageFX = (() => {
     if (!cv) return;
     W = window.innerWidth || 1;
     H = window.innerHeight || 1;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const phone = W < 760;
+    // Cap DPR to 1 on mobile phones -> 36-75% less full-screen GPU fill-rate!
+    dpr = phone ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+    MAX = phone ? 120 : 200;
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
   }
@@ -367,38 +370,39 @@ window.StageFX = (() => {
     const palette = ['#FFF1D6', '#FFB25B', '#E8577B', '#64AEEA', '#FFD166'];
     const c1 = color || palette[Math.floor(Math.random() * palette.length)];
     const c2 = palette[(palette.indexOf(c1) + 2) % palette.length];
-    const outerN = room(24);
+    const phone = W < 760;
+    const outerN = room(phone ? 14 : 22);
     const list = [];
     // Outer chrysanthemum ring
     for (let i = 0; i < outerN; i++) {
       const a = (i / Math.max(1, outerN)) * TWO_PI + (Math.random() - 0.5) * 0.14;
       const sp = 125 + Math.random() * 145;
       list.push({
-        kind: 'fw', age: 0, life: 780 + Math.random() * 480,
+        kind: 'fw', age: 0, life: 740 + Math.random() * 440,
         x: tx, y: ty, px: tx, py: ty,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        r: 1.7 + Math.random() * 1.3,
+        r: phone ? 2.1 + Math.random() * 1.1 : 1.7 + Math.random() * 1.3,
         color: i % 4 === 0 ? '#FFF1D6' : c1,
         tw: Math.random() * 6
       });
     }
     // Inner golden core ring
-    const innerN = room(10);
+    const innerN = room(phone ? 6 : 10);
     for (let i = 0; i < innerN; i++) {
       const a = (i / Math.max(1, innerN)) * TWO_PI;
       const sp = 52 + Math.random() * 46;
       list.push({
-        kind: 'fw', age: 0, life: 520 + Math.random() * 280,
+        kind: 'fw', age: 0, life: 480 + Math.random() * 260,
         x: tx, y: ty, px: tx, py: ty,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        r: 1.4,
+        r: 1.6,
         color: i % 2 === 0 ? '#FFF1D6' : c2,
         tw: Math.random() * 6
       });
     }
     // Brief bright sky illumination halo + center flash ember
-    if (room(1)) list.push({ kind: 'flash', age: 0, life: 360, x: tx, y: ty, r: 92 });
-    if (room(1)) list.push({ kind: 'ember', age: 0, life: 280, x: tx, y: ty });
+    if (room(1)) list.push({ kind: 'flash', age: 0, life: 320, x: tx, y: ty, r: phone ? 76 : 92 });
+    if (room(1)) list.push({ kind: 'ember', age: 0, life: 240, x: tx, y: ty });
     return add(list, makeGroup());
   }
 
@@ -421,7 +425,8 @@ window.StageFX = (() => {
     light(src) { lightSrc = src || null; },
     keepOut(rects) { keep = Array.isArray(rects) && rects.length ? rects : null; },
     confetti(o = {}) {
-      const n = room(o.count || 68);
+      const def = W < 760 ? 40 : 68;
+      const n = room(o.count ? Math.min(o.count, W < 760 ? 44 : o.count) : def);
       const r = rng(o.seed || Math.floor(Math.random() * 9999));
       const power = o.power || 1;
       const v0 = Math.sqrt(2 * 1100 * H);
@@ -498,7 +503,7 @@ window.StageFX = (() => {
       return add(list, makeGroup());
     },
     lemonBurst(x, y) {
-      const n = room(26), list = [];
+      const n = room(W < 760 ? 16 : 24), list = [];
       for (let i = 0; i < n; i++) {
         const a = -Math.PI * 0.88 + Math.random() * Math.PI * 0.76;
         const sp = 220 + Math.random() * 320;

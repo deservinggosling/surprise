@@ -136,15 +136,25 @@
     }, ms);
   }
 
+  let shiftTid = 0;
+  const lightTargets = [roomEl, festoonSvg, shotTable];
   const Room = {
-    set(lv, ms = 1600) {
-      [roomEl, festoonSvg].forEach(n => n.style.setProperty('--t-light', ms + 'ms'));
-      for (const k in lv) rootEl.style.setProperty('--l-' + k, String(clamp(lv[k], 0, 1)));
+    set(lv, ms = 820) {
+      clearTimeout(shiftTid);
+      if (ms > 0) {
+        roomEl.classList.add('is-shifting');
+        shiftTid = setTimeout(() => roomEl.classList.remove('is-shifting'), ms + 80);
+      }
+      lightTargets.forEach(n => {
+        if (!n) return;
+        n.style.setProperty('--t-light', ms + 'ms');
+        for (const k in lv) n.style.setProperty('--l-' + k, String(clamp(lv[k], 0, 1)));
+      });
     },
-    cue(name, ms = 1600) {
+    cue(name, ms = 820) {
       if (CUES[name]) this.set(CUES[name], ms);
     },
-    blend(a, b, k, ms = 300) {
+    blend(a, b, k, ms = 260) {
       const A = CUES[a], B = CUES[b], out = {};
       for (const key in A) out[key] = lerp(A[key], B[key], clamp(k, 0, 1));
       this.set(out, ms);
@@ -154,7 +164,7 @@
         const v = o[pool];
         for (const k in v) {
           const val = typeof v[k] === 'number' ? Math.round(v[k] * 10) / 10 + 'px' : String(v[k]);
-          rootEl.style.setProperty(`--${pool}-${k}`, val);
+          roomEl.style.setProperty(`--${pool}-${k}`, val);
         }
       }
     },
@@ -335,28 +345,10 @@
     });
   }
 
-  // Zero-Lag 3D Tilt / Mouse Parallax Depth (GPU transform only, skips idle)
-  (() => {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let lastX = 0, lastY = 0;
-    function applyParallax(px, py) {
-      const x = clamp(px, -1, 1);
-      const y = clamp(py, -1, 1);
-      if (Math.abs(x - lastX) < 0.025 && Math.abs(y - lastY) < 0.025) return;
-      lastX = x; lastY = y;
-      rootEl.style.setProperty('--px', x.toFixed(3));
-      rootEl.style.setProperty('--py', y.toFixed(3));
-    }
-    window.addEventListener('deviceorientation', e => {
-      if (e.gamma == null || e.beta == null) return;
-      applyParallax(e.gamma / 26, (e.beta - 45) / 28);
-    }, { passive: true });
-    window.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      const w = window.innerWidth || 1, h = window.innerHeight || 1;
-      applyParallax((e.clientX / w - 0.5) * 2, (e.clientY / h - 0.5) * 2);
-    }, { passive: true });
-  })();
+  // Pause CSS animations cleanly when tab goes to background (zero battery/lag)
+  document.addEventListener('visibilitychange', () => {
+    rootEl.classList.toggle('is-hidden', document.hidden);
+  });
 
   /* ------------------------------------------------------------------------
      2B. SCENE 0 — VIP BACKSTAGE LOGIN GATE
@@ -1078,12 +1070,14 @@
     }
     function startDust() {
       stopDust();
+      // Skip continuous full-screen dust canvas loop on mobile phones -> 0% idle GPU!
+      if ((window.innerWidth || 390) < 760) return;
       if (!geo || !geo.w) return;
       const L = geo.L, w = geo.w, lens = geo.mw * (21 / 160), cx = geo.left + geo.Ww / 2, y0 = geo.top + geo.bottom;
       const at = f => w - (w - lens) * f;
       dustHandles = [
-        FX.dust({ x: cx - at(0.45) / 2, y: y0 + 2, w: at(0.45), h: Math.max(12, L * 0.45) }, 8),
-        FX.dust({ x: cx - at(0.85) / 2, y: y0 + L * 0.45, w: at(0.85), h: Math.max(12, L * 0.42) }, 5)
+        FX.dust({ x: cx - at(0.45) / 2, y: y0 + 2, w: at(0.45), h: Math.max(12, L * 0.45) }, 6),
+        FX.dust({ x: cx - at(0.85) / 2, y: y0 + L * 0.45, w: at(0.85), h: Math.max(12, L * 0.42) }, 4)
       ];
     }
 
@@ -1780,20 +1774,33 @@
     strikeBtn.addEventListener('click', strikeMatch);
     lightAllBtn.addEventListener('click', lightAll);
 
-    // Carry the burning match with your finger across wicks!
-    let carryId = null, carryMoved = false, carrySx = 0, carrySy = 0;
+    // Carry the burning match with your finger across wicks! (Cached layout -> ZERO reflows on drag!)
+    let carryId = null, carryMoved = false, carrySx = 0, carrySy = 0, carryBox = null, carryWicks = null;
+    function cacheCarryMetrics() {
+      const b = cakeSlot.getBoundingClientRect();
+      carryBox = { left: b.left, top: b.top, s: b.width / (G.w || b.width || 1) };
+      carryWicks = cands.map(c => ({
+        i: c.i,
+        x: b.left + (c.tipX + UW / 2) / UW * b.width,
+        y: b.top + c.tipY / UH * b.height
+      }));
+    }
     function carryTo(x, y) {
-      const o = offsetFor(x, y - LIFT);
-      matchSet(o.x, o.y);
-      cands.forEach(c => {
-        if (c.lit || c.pending) return;
-        const w = wickAt(c);
+      if (!carryBox) cacheCarryMetrics();
+      const ox = (x - carryBox.left) / carryBox.s - G.held.x;
+      const oy = (y - LIFT - carryBox.top) / carryBox.s + G.fp - G.held.y;
+      matchSet(ox, oy);
+      for (let idx = 0; idx < carryWicks.length; idx++) {
+        const w = carryWicks[idx];
+        const c = cands[w.i];
+        if (c.lit || c.pending) continue;
         if (Math.hypot(w.x - x, w.y - (y - LIFT)) <= CATCH) catchCandle(c.i);
-      });
+      }
     }
     carryEl.addEventListener('pointerdown', e => {
       if (!struck || allDone || blown) return;
       carryId = e.pointerId; carrySx = e.clientX; carrySy = e.clientY; carryMoved = false;
+      cacheCarryMetrics();
       try { carryEl.setPointerCapture(e.pointerId); } catch (_) {}
       carryTo(e.clientX, e.clientY);
     });
@@ -1805,6 +1812,7 @@
     function endCarry(e) {
       if (e.pointerId !== carryId) return;
       carryId = null;
+      carryBox = null;
       if (!carryMoved && !allDone) {
         const nextUnlit = cands.find(c => !c.lit && !c.pending);
         if (nextUnlit) requestLight(nextUnlit.i);
@@ -2010,7 +2018,7 @@
       const cakeW = phone ? Math.min(0.58 * cw, 0.33 * ih, 320) : Math.min(310, Math.max(220, Math.min(0.22 * cw, 0.3 * ih)));
       const room = inner - 0.86 * 1.24 * cakeW - 16;
       if (room > 60 && room / 1.42 < cap) cap *= Math.max(0.62, (room / 1.42) / cap);
-      return { maxWidth: phone ? cw : Math.min(840, cw - 2 * g), maxCap: cap, maxCap2: cap2, minCap: 26, reflection: true, budget: phone ? 160 : 260 };
+      return { maxWidth: phone ? cw : Math.min(840, cw - 2 * g), maxCap: cap, maxCap2: cap2, minCap: 26, reflection: true, budget: phone ? 105 : 240 };
     }
 
     function ensureBuilt(force = false) {
@@ -2084,6 +2092,7 @@
     function writeSign(durationMs, onDone) {
       cancelAnimationFrame(animRaf);
       const t0 = performance.now();
+      let lastPaint = 0;
       const T = durationMs / 1000;
       const step = now => {
         const u = (now - t0) / 1000;
@@ -2092,7 +2101,11 @@
           if (onDone) onDone();
           return;
         }
-        marquee.writeFrame(u, T);
+        // ~30fps crisp bulb ignition cuts mobile canvas CPU in HALF!
+        if (now - lastPaint >= 32) {
+          lastPaint = now;
+          marquee.writeFrame(u, T);
+        }
         animRaf = requestAnimationFrame(step);
       };
       animRaf = requestAnimationFrame(step);
@@ -2103,10 +2116,14 @@
       if (!marquee || !built) return Promise.resolve();
       return new Promise(resolve => {
         const t0 = performance.now(), T = durationMs / 1000;
+        let lastPaint = 0;
         const step = now => {
           const u = (now - t0) / 1000;
           if (u >= T) { marquee.blank(); resolve(); return; }
-          marquee.unwriteFrame(u, T);
+          if (now - lastPaint >= 32) {
+            lastPaint = now;
+            marquee.unwriteFrame(u, T);
+          }
           animRaf = requestAnimationFrame(step);
         };
         animRaf = requestAnimationFrame(step);
@@ -2866,20 +2883,16 @@
         revealLine(playbillEl, 2950);
         revealLine(noteEl, 3200);
 
-        // 3. GRAND FINALE FIREWORKS SHOW!
+        // 3. GRAND FINALE FIREWORKS SHOW! (Clean 5-shell volley -> then 0% idle GPU until tapped!)
         cTimers.push(setTimeout(() => {
           if (currentScene !== 'curtain') return;
           Audio.fanfare();
-          launchFinaleVolley(6);
+          launchFinaleVolley(5);
         }, 2600));
 
         cTimers.push(setTimeout(() => {
           [replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(b => showFade(b, true));
           layoutLamp();
-          // Gentle ambient sky fireworks every ~2.8s while she stays on the finale
-          fwLoop = setInterval(() => {
-            if (currentScene === 'curtain' && overlayEl.hidden) launchOne(null, null, 0.24);
-          }, 2800);
         }, 3550));
       },
       exit() {
@@ -2912,8 +2925,6 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (currentScene === 'dark' && scenes.dark.resize) scenes.dark.resize();
-      // Pre-warm the 3D marquee offscreen once fonts load so Peak transition has ZERO freeze!
-      setTimeout(() => { PeakAPI.ensureBuilt(true); PeakAPI.showHidden(); }, 400);
     });
   }
 

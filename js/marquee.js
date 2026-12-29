@@ -18,7 +18,7 @@ window.BulbMarquee = (() => {
     head: 0.42, lineGap: 0.2, reflect: 0.42
   };
   const FONT = { family: '"Bungee Hairline", "Helvetica Neue", Roboto, sans-serif', weight: '400', sx: 0.64 };
-  const SAMPLE = 2;
+  const SAMPLE = 1;
   const FACE = ['#ff93ac', '#E8577B', '#b8395c'];
 
   function mkCanvas(w, h) {
@@ -82,24 +82,30 @@ window.BulbMarquee = (() => {
 
     for (let i = 0; i < N; i++) ink[i] = px[i * 4 + 3] > 90 ? 1 : 0;
 
-    // Connected-component BFS traversal for clean stroke-order lighting!
+    // Connected-component BFS traversal with typed-array queue (zero GC lag!)
+    const qBuf = new Int32Array(N);
     for (let s = 0; s < N; s++) {
       if (!ink[s] || dist[s] >= 0) continue;
-      const q = [s];
-      let qi = 0;
+      let qi = 0, qLen = 0;
+      qBuf[qLen++] = s;
       dist[s] = 0;
-      while (qi < q.length) {
-        const c = q[qi++], x0 = c % W, y0 = (c / W) | 0;
+      while (qi < qLen) {
+        const c = qBuf[qi++], x0 = c % W, y0 = (c / W) | 0;
         for (let dy = -1; dy <= 1; dy++) {
+          const ny = y0 + dy;
+          if (ny < 0 || ny >= Hh) continue;
+          const row = ny * W;
           for (let dx = -1; dx <= 1; dx++) {
-            const nx = x0 + dx, ny = y0 + dy, nb = ny * W + nx;
-            if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= W || ny >= Hh || !ink[nb] || dist[nb] >= 0) continue;
+            const nx = x0 + dx;
+            if ((!dx && !dy) || nx < 0 || nx >= W) continue;
+            const nb = row + nx;
+            if (!ink[nb] || dist[nb] >= 0) continue;
             dist[nb] = dist[c] + (dx && dy ? 1.414 : 1);
-            q.push(nb);
+            qBuf[qLen++] = nb;
           }
         }
       }
-      comps.push(q);
+      comps.push(qBuf.slice(0, qLen));
     }
     comps.sort((a, b) => b.length - a.length);
 
@@ -194,7 +200,8 @@ window.BulbMarquee = (() => {
       this.lit = {};
       this.H = H;
       this.lines = lay.lines;
-      this.dpr = Math.min(o.dprCap || 1.5, window.devicePixelRatio || 1);
+      const phone = (window.innerWidth || 390) < 760;
+      this.dpr = phone ? 1 : Math.min(o.dprCap || 1.5, window.devicePixelRatio || 1);
 
       const reflH = o.reflection ? H * R.reflect : 0;
       const top = H * R.head;
@@ -251,7 +258,7 @@ window.BulbMarquee = (() => {
       });
 
       const spacing = Math.max(4.6, H * R.spacing);
-      const budget = o.budget || (window.innerWidth < 760 ? 160 : 260);
+      const budget = o.budget || (phone ? 105 : 240);
       let total = 0, widen = 1;
       const sampleAll = k => {
         total = 0;
@@ -267,12 +274,18 @@ window.BulbMarquee = (() => {
       }
 
       const bulbs = [];
+      const cxInit = this.cv.getContext('2d');
       letters.forEach((L, li) => {
         L.maxD = Math.max(1, L.bulbs.reduce((m, p) => Math.max(m, p.d), 0));
         L.denseMax = Math.max(1, L.dense.reduce((m, p) => Math.max(m, p.d), 0));
         L.i = li;
         L.bulbs.forEach(b => { b.li = li; b.k = bulbs.length; bulbs.push(b); });
         L.path = this.facePath(L, Infinity);
+        const gr = cxInit.createLinearGradient(0, L.base - L.g.A, 0, L.base + L.g.D);
+        gr.addColorStop(0, FACE[0]);
+        gr.addColorStop(0.45, FACE[1]);
+        gr.addColorStop(1, FACE[2]);
+        L.faceGrad = gr;
       });
 
       this.letters = letters;
@@ -293,7 +306,7 @@ window.BulbMarquee = (() => {
         ])
       };
       this.bloomLayer();
-      this.letterBloom();
+      if (!phone) this.letterBloom();
     }
 
     facePath(L, upTo) {
@@ -331,11 +344,7 @@ window.BulbMarquee = (() => {
         }
         if (lit > 0) {
           const part = lit >= 1 ? L.path : this.facePath(L, lit * L.denseMax * 1.02);
-          const gr = cx.createLinearGradient(0, L.base - L.g.A, 0, L.base + L.g.D);
-          gr.addColorStop(0, FACE[0]);
-          gr.addColorStop(0.45, FACE[1]);
-          gr.addColorStop(1, FACE[2]);
-          cx.strokeStyle = gr;
+          cx.strokeStyle = L.faceGrad || FACE[1];
           cx.lineWidth = H * R.face;
           cx.stroke(part);
           cx.strokeStyle = 'rgba(124,31,61,.52)';
@@ -370,8 +379,8 @@ window.BulbMarquee = (() => {
         cx.drawImage(s.halo, b.x - r, b.y - r, r * 2, r * 2);
       });
 
-      if (st.bloomL) {
-        this.letterBloom().forEach((e, i) => {
+      if (st.bloomL && this.cache.lb) {
+        this.cache.lb.forEach((e, i) => {
           const k = e ? st.bloomL(this.letters[i]) : 0;
           if (k > 0) { cx.globalAlpha = Math.min(1, k); cx.drawImage(e.c, e.x, e.y, e.w, e.h); }
         });
@@ -463,13 +472,15 @@ window.BulbMarquee = (() => {
       const n = this.letters.length, per = Math.min(0.45, T * 0.6);
       const start = i => n <= 1 ? 0 : i * (T - per) / (n - 1);
       const lit = L => Math.max(0, Math.min(1, (t - start(L.i)) / per));
+      const frac = Math.max(0, Math.min(1, t / Math.max(0.01, T)));
       this.paint({
         lit,
         level: b => {
           const u = t - (start(b.li) + b.d / this.letters[b.li].maxD * per);
           return u < 0 ? 0 : u < 0.05 ? 1 : u < 0.09 ? 0.25 : 1;
         },
-        bloomL: L => 0.48 * lit(L)
+        bloomL: this.cache.lb ? (L => 0.48 * lit(L)) : null,
+        bloom: this.cache.lb ? 0 : 0.42 * frac
       });
     }
     unwriteFrame(t, T) { this.writeFrame(Math.max(0, T - t), T); }
