@@ -3,814 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy Birthday — December 29 Interactive World</title>
+  <title>Happy Birthday — December 29</title>
 
-  <!-- Rich Link Preview for WhatsApp / Messenger / Instagram DM -->
-  <meta name="description" content="A birthday surprise world crafted by all your friends for December 29, 2026 — candlelight wishes, 3D lantern sky, birthday arcade, squad wishes &amp; fireworks." />
+  <meta name="description" content="Happy Birthday — a simple birthday surprise made by all your friends for December 29." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="December 29 · A Surprise From All Of Us" />
-  <meta property="og:description" content="From the whole squad — blow out the candles, play birthday mini-games, read our wishes &amp; launch midnight fireworks." />
+  <meta property="og:title" content="Happy Birthday · December 29" />
+  <meta property="og:description" content="From all of us — blow out the candles, read our wishes &amp; launch midnight fireworks." />
   <meta property="og:image" content="https://deservinggosling.github.io/surprise/assets/hero-backdrop.jpg" />
-  <meta name="theme-color" content="#06060a" />
+  <meta name="theme-color" content="#060609" />
 
-  <!-- Custom Engraved Gold "29" Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307070c'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23e2be7d' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23fae2b6' font-family='Georgia,serif' font-style='italic' font-size='27'%3E29%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Continuous 10-Mood Scroll-Morph Living Atmosphere + Film Grain + Embers -->
-  <canvas id="morphBgCanvas"></canvas>
-  <div class="film-grain" aria-hidden="true"></div>
-  <div class="scroll-rail" id="scrollRail"></div>
+  <canvas id="bgCanvas"></canvas>
   <canvas id="emberCanvas"></canvas>
+  <div class="grain" aria-hidden="true"></div>
 
-  <!-- Floating Global Stamp / Clue / Easter-Egg Toast -->
-  <div class="studio-toast" id="studioToast" role="status" aria-live="polite">
-    <span class="toast-star"></span>
-    <span id="studioToastText">PASSPORT UPDATED</span>
-  </div>
-
-  <!-- Cinematic Birthday Opening Curtain -->
-  <div class="preloader" id="preloader" aria-hidden="true">
-    <div class="preloader-half preloader-top"></div>
-    <div class="preloader-half preloader-bot"></div>
-    <div class="preloader-content">
-      <div class="preloader-kicker">Interactive Birthday World · Dec 29, 2026</div>
-      <div class="preloader-num" id="preNum">00</div>
-      <div class="preloader-sub">Preparing 10 chapters &amp; 4 secret clues…</div>
-      <div class="preloader-bar"><div class="preloader-fill" id="preFill"></div></div>
-    </div>
-  </div>
-
-  <!-- Minimal Floating Glass Topbar -->
+  <!-- Minimal Topbar -->
   <header class="topbar">
-    <a href="#top" class="brand-mark">
-      <span class="mood-dot"></span>
-      <span class="mood-label" id="moodLabel">01 · MIDNIGHT EVE</span>
+    <a href="#top" class="brand">
+      <span class="dot"></span>
+      <span>DEC 29 · HAPPY BIRTHDAY</span>
     </a>
-    <div class="nav-controls">
-      <button class="nav-chip passport-badge" id="mapOpenBtn" title="Open Constellation Map &amp; Passport">
-        <span>MAP</span>
-        <span id="navStampCount">0/9</span>
-      </button>
-      <button class="nav-chip" id="lockOpenBtn" title="Preview Midnight Lock">LOCK</button>
-      <button class="nav-chip" id="audioToggleBtn" aria-label="Toggle birthday soundtrack">
-        <span class="eq-wave" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span id="audioLabel">SOUND</span>
-      </button>
-    </div>
+    <button class="sound-btn" id="soundBtn" aria-label="Toggle birthday melody">
+      <span class="eq" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span id="soundLbl">SOUND</span>
+    </button>
   </header>
 
-  <!-- Full-Screen Constellation Map & Birthday Passport Drawer -->
-  <div class="passport-drawer" id="passportDrawer" role="dialog" aria-label="Birthday Passport and Map">
-    <div class="passport-inner">
-      <div class="passport-top">
-        <div>
-          <div class="eyebrow" style="margin-bottom:4px;">December 29 · Explorer Passport</div>
-          <h2 class="h2-display" style="font-size:clamp(1.9rem, 5vw, 2.8rem);">Your Birthday <em>World Map</em></h2>
-        </div>
-        <button class="lux-btn lux-btn-outline" id="mapCloseBtn" style="padding:9px 18px;">Close ✕</button>
-      </div>
-
-      <div class="passport-stats">
-        <div class="p-stat"><strong id="pStatStamps">00 / 09</strong><span>Stamps Earned</span></div>
-        <div class="p-stat"><strong id="pStatStars">00 / 05</strong><span>Hidden Stars</span></div>
-        <div class="p-stat"><strong id="pStatPct">0%</strong><span>World Explored</span></div>
-      </div>
-
-      <div class="particle-picker">
-        <span>Sky Atmosphere:</span>
-        <button class="filter-pill active" data-particle-mode="gold">Gold Dust</button>
-        <button class="filter-pill" data-particle-mode="fireflies">Fireflies</button>
-        <button class="filter-pill" data-particle-mode="petals">Rose Petals</button>
-        <button class="filter-pill" data-particle-mode="stars">Starfall</button>
-      </div>
-
-      <div class="map-grid">
-        <a href="#act-candlelight" class="map-item">
-          <div><div class="map-item-num">01 · CLUE #1</div><div class="map-item-title">Birthday Cake Ritual</div></div>
-          <span class="stamp-pill" data-stamp-badge="cake">UNEXPLORED</span>
-        </a>
-        <a href="#act-archive" class="map-item">
-          <div><div class="map-item-num">02 · 35MM FILM</div><div class="map-item-title">Memory Archive</div></div>
-          <span class="stamp-pill" data-stamp-badge="archive">UNEXPLORED</span>
-        </a>
-        <a href="#act-lanterns" class="map-item">
-          <div><div class="map-item-num">03 · 3D SKY</div><div class="map-item-title">Wish Lantern Sky</div></div>
-          <span class="stamp-pill" data-stamp-badge="lantern">UNEXPLORED</span>
-        </a>
-        <a href="#act-arcade" class="map-item">
-          <div><div class="map-item-num">04 · 4 GAMES · CLUE #2</div><div class="map-item-title">Birthday Arcade Suite</div></div>
-          <span class="stamp-pill" data-stamp-badge="arcade">UNEXPLORED</span>
-        </a>
-        <a href="#act-swipe" class="map-item">
-          <div><div class="map-item-num">05 · SWIPE DECK</div><div class="map-item-title">This or That Archetype</div></div>
-          <span class="stamp-pill" data-stamp-badge="swipe">UNEXPLORED</span>
-        </a>
-        <a href="#act-capsules" class="map-item">
-          <div><div class="map-item-num">06 · 5 FRIENDS · CLUE #3</div><div class="map-item-title">Squad Wishes Wall</div></div>
-          <span class="stamp-pill" data-stamp-badge="capsules">UNEXPLORED</span>
-        </a>
-        <a href="#act-booth" class="map-item">
-          <div><div class="map-item-num">07 · ANALOG CAM</div><div class="map-item-title">35mm Photo Booth</div></div>
-          <span class="stamp-pill" data-stamp-badge="booth">UNEXPLORED</span>
-        </a>
-        <a href="#act-vinyl" class="map-item">
-          <div><div class="map-item-num">08 · LO-FI MIXER</div><div class="map-item-title">Midnight Vinyl Lounge</div></div>
-          <span class="stamp-pill earned">OPEN</span>
-        </a>
-        <a href="#act-letter" class="map-item">
-          <div><div class="map-item-num">09 · CLUE #4</div><div class="map-item-title">Letter &amp; Time Capsule</div></div>
-          <span class="stamp-pill" data-stamp-badge="letter">UNEXPLORED</span>
-        </a>
-        <a href="#act-vault" class="map-item">
-          <div><div class="map-item-num">10 · GRAND FINALE</div><div class="map-item-title">Secret Vault &amp; Fireworks</div></div>
-          <span class="stamp-pill" data-stamp-badge="capsule2027">LOCKED</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pre-Midnight Dec 29 Lock Curtain Preview -->
-  <div class="lock-curtain" id="lockCurtain">
-    <div class="lock-halo"></div>
-    <div class="wrap" style="max-width:540px; position:relative; z-index:2;">
-      <div class="eyebrow" style="justify-content:center; color:#e2be7d;">SEALED UNTIL DECEMBER 29 · 00:00 BD</div>
-      <h2 class="h2-display" style="color:#f5f0e6; margin-bottom:10px;">Not just <em>yet.</em></h2>
-      <p style="color:rgba(245,240,230,0.66); font-size:0.94rem; font-weight:300;">
-        Ektu dhorjo dhoro — 29 tarik raat 12:00 AM bajei tomar 10-chapter birthday world-ta unlock hoye jabe.
-      </p>
-      <div class="lock-clock" id="lockClock">00:00:00:00</div>
-      <button class="lux-btn" id="unlockCurtainBtn">Preview Birthday World</button>
-    </div>
-  </div>
-
   <main id="top">
-    <!-- ====================================================================
-         MOOD 0 — FULL-BLEED BIRTHDAY HERO (MIDNIGHT VELVET CHAMPAGNE)
-         ==================================================================== -->
+    <!-- 1. HERO -->
     <section class="hero" data-mood="0">
-      <div class="hero-bg-wrap" aria-hidden="true">
-        <img class="hero-bg-img" src="assets/hero-backdrop.jpg" alt="" />
-        <div class="hero-vignette"></div>
+      <div class="hero-bg" aria-hidden="true">
+        <img src="assets/hero-backdrop.jpg" alt="" />
+        <div class="hero-scrim"></div>
       </div>
 
       <div class="wrap">
-        <div class="hero-meta-bar">
-          <span>DEC 29 · BIRTHDAY WORLD</span>
-          <span>10 CHAPTERS · 4 GAMES · 1 VAULT</span>
-          <button class="hidden-star-btn" data-hidden-star="1" title="Hidden Star 1/5">✦</button>
-        </div>
-      </div>
-
-      <div class="wrap hero-stage">
-        <div class="bday-seal-stamp" id="bdaySealStamp" title="Tap for birthday sparks">
-          <svg class="seal-spin" viewBox="0 0 120 120" aria-hidden="true">
-            <defs><path id="sealPath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" /></defs>
-            <circle cx="60" cy="60" r="56" fill="none" stroke="rgba(226,190,125,0.28)" stroke-width="0.8" />
-            <circle cx="60" cy="60" r="32" fill="none" stroke="rgba(226,190,125,0.22)" stroke-width="0.8" />
-            <text fill="#e2be7d" font-family="JetBrains Mono, monospace" font-size="7.4" letter-spacing="2.8">
-              <textPath href="#sealPath">HAPPY BIRTHDAY • DEC TWENTY-NINE • 2026 •</textPath>
-            </text>
-          </svg>
-          <div class="seal-center-num">29</div>
-        </div>
-
-        <div class="hero-kicker">December 29, 2026 · From All Your Friends</div>
-        <h1 class="hero-h1">
-          <span class="mask-line"><span>Happy</span></span>
-          <span class="mask-line"><span><em>Birthday,</em></span></span>
-          <span class="mask-line"><span>Bestie.</span></span>
-        </h1>
-        <div class="hero-bottom-flex">
-          <p class="hero-copy">
-            <strong>Amader shobar torof theke</strong> — ekta special birthday surprise shudhu tomar jonno. Candles blow koro, mini-games khelo, amader shobar wishes poro, ar scroll kore puro night-ta enjoy koro!
-          </p>
-          <div class="hero-cta-row">
-            <a href="#act-candlelight" class="lux-btn">Begin Celebration</a>
-            <a href="#act-capsules" class="lux-btn lux-btn-outline">Squad Wishes</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="wrap">
-        <div class="hero-dock">
-          <div class="cd-row" aria-label="Countdown to December 29 Midnight">
-            <div class="cd-item"><div class="cd-num" data-cd="d">00</div><div class="cd-unit">Days</div></div>
-            <div class="cd-item"><div class="cd-num" data-cd="h">00</div><div class="cd-unit">Hours</div></div>
-            <div class="cd-item"><div class="cd-num" data-cd="m">00</div><div class="cd-unit">Minutes</div></div>
-            <div class="cd-item"><div class="cd-num" data-cd="s">00</div><div class="cd-unit">Seconds</div></div>
-          </div>
-          <a href="#act-candlelight" class="scroll-hint">
-            <span class="scroll-hint-bar"></span>
-            <span>Scroll To Explore</span>
-          </a>
+        <div class="eyebrow">December 29 · From All Your Friends</div>
+        <h1 class="hero-h1">Happy<br /><em>Birthday.</em></h1>
+        <p class="hero-copy">
+          <strong>Amader shobar torof theke</strong> — wishing you the happiest birthday. Niche scroll koro, tomar jonno choto ekta surprise wait korche.
+        </p>
+        <div class="hero-actions">
+          <a href="#cake" class="btn">Blow The Candles ↓</a>
+          <a href="#wishes" class="btn btn-outline">Read Wishes</a>
         </div>
       </div>
     </section>
 
-    <!-- Birthday Quest Tracker Strip -->
-    <div class="quest-ribbon">
+    <!-- 2. BLOW OUT THE BIRTHDAY CANDLES -->
+    <section class="sec" id="cake" data-mood="1">
       <div class="wrap">
-        <div class="stats-grid">
-          <div><div class="stat-val">10</div><div class="stat-lbl">Living Chapters</div></div>
-          <div><div class="stat-val">04</div><div class="stat-lbl">Playable Mini-Games</div></div>
-          <div><div class="stat-val" id="statClues">00 / 04</div><div class="stat-lbl">Vault Clues Found</div></div>
-          <div><div class="stat-val">05</div><div class="stat-lbl">Hidden Gold Stars</div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ====================================================================
-         MOOD 1 — CHAPTER 01: BIRTHDAY CAKE & LIVE PHYSICS CANDLES
-         ==================================================================== -->
-    <section class="act" id="act-candlelight" data-mood="1">
-      <div class="wrap">
-        <div class="glass-panel cake-exhibit engraved-frame reveal">
-          <div class="cake-col">
-            <div class="cake-stage-frame" id="cakeStageFrame">
-              <img class="cake-photo" src="assets/cake-studio.jpg" alt="Artisan birthday cake with five slender ivory candles" />
-              <div class="cake-warm-overlay" id="cakeWarmOverlay"></div>
-              <div class="cake-edge-fade"></div>
-              <canvas id="cakeFlameCanvas"></canvas>
-            </div>
-            <div class="brass-plaque">DEC 29 · MAKE A BIRTHDAY WISH</div>
+        <div class="glass cake-grid reveal">
+          <div class="cake-frame" id="cakeFrame">
+            <img class="cake-photo" src="assets/cake-studio.jpg" alt="Birthday cake with five glowing candles" />
+            <div class="cake-glow" id="cakeGlow"></div>
+            <div class="cake-vignette"></div>
+            <canvas id="cakeCanvas"></canvas>
           </div>
 
-          <div class="cake-controls">
+          <div class="cake-info">
             <div>
-              <div class="eyebrow">Chapter 01 · The Birthday Cake</div>
-              <h2 class="h2-display">Make a wish,<br /><em>blow the candles.</em></h2>
+              <div class="eyebrow">Make A Wish</div>
+              <h2 class="h2">Blow out<br /><em>the candles.</em></h2>
             </div>
-            <p>
-              Chokh bondho kore wish koro — tarpor circle-ta hold koro, direct flame-e tap koro, ba <strong>phone-er mic-e fuu diye</strong> shob candle nibhao! Shob nibhale <strong>Vault Clue #1</strong> unlock hobe.
+            <p class="lead">
+              Chokh bondho kore ekta wish koro — tarpor niche circle-ta hold koro, flame-e tap koro, ba <strong>phone-e fuu diye</strong> candle-gulo nibhao!
             </p>
-            <div class="blow-dock">
-              <button class="hold-ring-btn" id="holdBlowBtn" aria-label="Hold to blow out birthday candles">
-                <svg class="hold-ring-svg" viewBox="0 0 128 128"><circle cx="64" cy="64" r="62" id="holdRingCircle"></circle></svg>
+
+            <div class="blow-row">
+              <button class="hold-btn" id="holdBtn" aria-label="Hold to blow candles">
+                <svg class="hold-svg" viewBox="0 0 124 124">
+                  <circle cx="62" cy="62" r="60" id="holdCircle"></circle>
+                </svg>
                 <span style="font-size:11px; color:#fae2b6;">HOLD</span>
                 <span style="font-size:8.5px; opacity:0.75;">TO BLOW</span>
               </button>
-              <div class="cake-sub-actions">
-                <button class="lux-btn lux-btn-outline" id="micBlowBtn" style="padding:10px 18px;">Use Mic To Blow</button>
-                <button class="lux-btn lux-btn-outline" id="relightBtn" style="opacity:0.78; padding:10px 18px;">Relight Candles</button>
-              </div>
-            </div>
-            <div class="cake-status-line" id="cakeStatusLine">05 / 05 FLAMES LIT · TAP FLAMES, HOLD CIRCLE, OR USE MIC</div>
-            <div class="cake-wish-card" id="cakeWishCard">
-              <h3>Birthday Wish Sealed.</h3>
-              <p style="margin:0; font-size:0.9rem;">May 2027 bring you quiet mornings, fearless wins, endless chai talks, ar tomar shob dream reality howar shujog.</p>
-              <span class="clue-pill">VAULT DIGIT #1 UNLOCKED: 2</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 2 — CHAPTER 02: 35MM BIRTHDAY MEMORY ARCHIVE
-         ==================================================================== -->
-    <section class="act" id="act-archive" data-mood="2">
-      <div class="wrap">
-        <div class="act-head reveal">
-          <div>
-            <div class="eyebrow">Chapter 02 · Memory Archive</div>
-            <h2 class="h2-display">Moments worth<br /><em>celebrating today.</em></h2>
-          </div>
-          <p class="act-lead">
-            Jekono 2-ta cinema frame open kore story porlei tomar Archive Stamp unlock hoye jabe.
-            <button class="hidden-star-btn" data-hidden-star="2" title="Hidden Star 2/5" style="margin-left:8px; vertical-align:middle;">✦</button>
-          </p>
-        </div>
-
-        <div class="gallery-mosaic">
-          <article class="photo-card card-a reveal" data-story="0">
-            <img class="photo-parallax-img" src="assets/mem-01-chai.jpg" alt="Two cups of steaming masala chai on a rooftop at twilight" />
-            <div class="photo-scrim"></div><div class="photo-sheen"></div>
-            <div class="photo-top"><span>FRAME 01 / 04</span><span class="film-badge">PORTRA 400</span></div>
-            <div class="photo-caption"><h3>Two Cups of Cha &amp; Three Hours</h3><div class="photo-caption-sub"><span>Unfiltered evening therapy</span><span>OPEN →</span></div></div>
-          </article>
-
-          <article class="photo-card card-b reveal" data-story="1">
-            <img class="photo-parallax-img" src="assets/mem-02-twilight.jpg" alt="Twilight rooftop terrace overlooking amber city lights" />
-            <div class="photo-scrim"></div><div class="photo-sheen"></div>
-            <div class="photo-top"><span>FRAME 02 / 04</span><span class="film-badge">ANAMORPHIC 35MM</span></div>
-            <div class="photo-caption"><h3>Rooftop Evenings &amp; City Lights</h3><div class="photo-caption-sub"><span>Best plans are never scheduled</span><span>OPEN STORY →</span></div></div>
-          </article>
-
-          <article class="photo-card card-c reveal" data-story="2">
-            <img class="photo-parallax-img" src="assets/mem-03-analog.jpg" alt="Vintage film camera and instant photo frames in golden sunbeams" />
-            <div class="photo-scrim"></div><div class="photo-sheen"></div>
-            <div class="photo-top"><span>FRAME 03 / 04</span><span class="film-badge">ANALOG ARCHIVE</span></div>
-            <div class="photo-caption"><h3>Inside Jokes Only We Understand</h3><div class="photo-caption-sub"><span>Zero-filter laughter on film</span><span>OPEN STORY →</span></div></div>
-          </article>
-
-          <article class="photo-card card-d reveal" data-story="3">
-            <img class="photo-parallax-img" src="assets/mem-04-lanterns.jpg" alt="Golden glowing sky lanterns drifting over calm water at night" />
-            <div class="photo-scrim"></div><div class="photo-sheen"></div>
-            <div class="photo-top"><span>FRAME 04 / 04</span><span class="film-badge">CHAPTER 2027</span></div>
-            <div class="photo-caption"><h3>Every Chapter Still Unwritten</h3><div class="photo-caption-sub"><span>Keep shining bright</span><span>OPEN →</span></div></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 3 — CHAPTER 03: INTERACTIVE 3D BIRTHDAY WISH SKY
-         ==================================================================== -->
-    <section class="act" id="act-lanterns" data-mood="3">
-      <div class="wrap">
-        <div class="act-head reveal">
-          <div>
-            <div class="eyebrow">Chapter 03 · 3D Wish Sky</div>
-            <h2 class="h2-display">Send your wish<br /><em>into the stars.</em></h2>
-          </div>
-          <p class="act-lead">Sky-ta drag kore 3D camera orbit koro — ar 2027-er wish likhe nijer ekta glowing sky lantern akashe chere dao.</p>
-        </div>
-
-        <div class="sky-stage engraved-frame reveal">
-          <img class="sky-photo-bg" src="assets/mem-04-lanterns.jpg" alt="" aria-hidden="true" />
-          <canvas id="lantern3DCanvas"></canvas>
-          <div class="sky-overlay-top">
-            <span class="sky-hint">DRAG SKY TO ORBIT 3D CAMERA</span>
-            <span class="sky-hint">DEC 29 · WISH CONSTELLATION</span>
-          </div>
-          <div class="sky-composer">
-            <div class="wish-presets">
-              <button class="preset-pill" data-wish="Quiet mornings &amp; big wins in 2027">Quiet mornings &amp; big wins</button>
-              <button class="preset-pill" data-wish="Zero stress, endless cha &amp; travels">Zero stress &amp; endless cha</button>
-              <button class="preset-pill" data-wish="Every silent dream coming true">Every silent dream coming true</button>
-            </div>
-            <div class="wish-input-row">
-              <input type="text" class="wish-input" id="wishInput" maxlength="44" placeholder="Write your 2027 birthday wish…" />
-              <button class="lux-btn" id="releaseLanternBtn">Release Lantern</button>
-            </div>
-            <div class="sky-toast" id="skyToast">TAP A PRESET OR TYPE YOUR OWN WISH TO LAUNCH A 3D LANTERN</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 4 — CHAPTER 04: THE 4-GAME BIRTHDAY ARCADE SUITE
-         ==================================================================== -->
-    <section class="act" id="act-arcade" data-mood="4">
-      <div class="wrap">
-        <div class="act-head reveal">
-          <div>
-            <div class="eyebrow">Chapter 04 · Birthday Arcade Suite</div>
-            <h2 class="h2-display">Four games,<br /><em>one VIP voucher.</em></h2>
-          </div>
-          <p class="act-lead">
-            4-ta playable birthday mini-game ekshathe! Catch Wishes-e <strong>150+ score</strong> korle <strong>VIP Treat Voucher PNG + Vault Clue #2</strong> unlock hobe.
-          </p>
-        </div>
-
-        <div class="arcade-tabs reveal">
-          <button class="arcade-tab active" data-arcade-tab="catch">01 · Catch Wishes</button>
-          <button class="arcade-tab" data-arcade-tab="piano">02 · Glass Piano</button>
-          <button class="arcade-tab" data-arcade-tab="memory">03 · Memory Flip</button>
-          <button class="arcade-tab" data-arcade-tab="constellation">04 · Star Connect</button>
-        </div>
-
-        <!-- TAB 1: CATCH WISHES -->
-        <div class="arcade-pane active" id="pane-catch">
-          <div class="arcade-shell engraved-frame">
-            <div class="arcade-hud">
-              <div><span class="hud-lbl">Score</span><span class="hud-val" id="hudScore">0</span></div>
-              <div><span class="hud-lbl">Time</span><span class="hud-val" id="hudTime">30s</span></div>
-              <div><span class="hud-lbl">Combo</span><span class="hud-val" id="hudCombo">x1</span></div>
-              <div><span class="hud-lbl">Best</span><span class="hud-val" id="hudBest">0</span></div>
-            </div>
-            <div class="arcade-arena">
-              <canvas id="arcadeCanvas"></canvas>
-              <div class="arcade-overlay" id="arcadeOverlay">
-                <div class="eyebrow" style="margin-bottom:6px;">30-SECOND BIRTHDAY RUSH</div>
-                <h3 id="arcadeTitle">Catch The <em>Birthday Wishes</em></h3>
-                <p id="arcadeSub">Slide the golden tray to catch Stars (+10), Gifts (+25) &amp; Crowns (+50). Dodge Rain Clouds (-15)!</p>
-                <div class="voucher-ticket" id="voucherTicket">
-                  <div class="voucher-top"><span>VOUCHER #29-12-26</span><span id="voucherScore">VERIFIED</span></div>
-                  <div class="voucher-title">Official Squad Birthday Treat Pass</div>
-                  <div style="font-size:0.8rem; color:var(--text-soft); margin-bottom:10px;">Redeemable for Kacchi, Cafe Coffee, or Dessert with the whole gang — plus Vault Digit #2 is “9”!</div>
-                  <button class="lux-btn" id="saveVoucherBtn" style="padding:8px 16px; font-size:9.5px;">Save Voucher PNG</button>
-                </div>
-                <button class="lux-btn" id="arcadeStartBtn">Start Mini-Game</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: MIDNIGHT GLASS PIANO -->
-        <div class="arcade-pane" id="pane-piano">
-          <div class="arcade-shell piano-stage engraved-frame">
-            <div class="piano-top">
-              <div>
-                <div class="eyebrow" style="margin-bottom:4px;">Interactive Grand Synth</div>
-                <div class="piano-prompt" id="pianoPrompt">TAP THE GLOWING KEY TO PLAY HAPPY BIRTHDAY</div>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button class="lux-btn lux-btn-outline" id="pianoDemoBtn" style="padding:8px 14px;">Auto Demo</button>
-                <button class="lux-btn lux-btn-outline" id="pianoResetBtn" style="padding:8px 14px;">Reset</button>
-              </div>
-            </div>
-            <div class="piano-progress-bar"><div class="piano-progress-fill" id="pianoProgressFill"></div></div>
-            <div class="piano-keys" id="pianoKeys"></div>
-          </div>
-        </div>
-
-        <!-- TAB 3: 35MM POLAROID MEMORY FLIP -->
-        <div class="arcade-pane" id="pane-memory">
-          <div class="arcade-shell memory-stage engraved-frame">
-            <div class="memory-hud">
-              <span id="memMoves">MOVES: 0</span>
-              <span id="memPairs">PAIRS: 0 / 8</span>
-              <button class="lux-btn lux-btn-outline" id="memResetBtn" style="padding:7px 14px;">Shuffle Deck</button>
-            </div>
-            <div class="memory-grid" id="memoryGrid"></div>
-          </div>
-        </div>
-
-        <!-- TAB 4: STAR CONSTELLATION CONNECT -->
-        <div class="arcade-pane" id="pane-constellation">
-          <div class="arcade-shell const-stage engraved-frame">
-            <div class="const-canvas-wrap">
-              <canvas id="constCanvas"></canvas>
-            </div>
-            <div class="const-bar">
-              <span id="constStatus">TAP STAR #2 TO TRACE THE BIRTHDAY CROWN</span>
-              <button class="lux-btn lux-btn-outline" id="constNextBtn" style="padding:8px 16px;">Next Constellation →</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 5 — CHAPTER 05: SWIPEABLE "THIS OR THAT" BESTIE DECK
-         ==================================================================== -->
-    <section class="act" id="act-swipe" data-mood="5">
-      <div class="wrap">
-        <div class="swipe-layout">
-          <div class="reveal">
-            <div class="eyebrow">Chapter 05 · Swipe Deck</div>
-            <h2 class="h2-display" style="margin-bottom:14px;">This or that,<br /><em>2027 edition.</em></h2>
-            <p class="act-lead" style="margin-bottom:16px;">
-              Card-gulo bame ba dane drag kore swipe koro (or button tap koro) — 6-ta choice sheshe tomar official <strong>2027 Birthday Archetype Card</strong> generate hobe, jeita PNG save korte parbe!
-            </p>
-            <button class="hidden-star-btn" data-hidden-star="3" title="Hidden Star 3/5">✦</button>
-          </div>
-
-          <div class="reveal">
-            <div class="swipe-deck-wrap" id="swipeDeck"></div>
-            <div class="archetype-result" id="archetypeResult">
-              <div class="eyebrow" style="justify-content:center; margin-bottom:6px;">YOUR 2027 BIRTHDAY ARCHETYPE</div>
-              <h3 id="archTitle">The Midnight Poet</h3>
-              <p id="archDesc" style="font-size:0.9rem; color:var(--text-soft); margin-bottom:18px;"></p>
-              <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-                <button class="lux-btn" id="saveArchBtn">Save Card PNG</button>
-                <button class="lux-btn lux-btn-outline" id="swipeReplayBtn">Swipe Again</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 6 — CHAPTER 06: COMPACT SQUAD WISHES WALL (FROM ALL FRIENDS)
-         ==================================================================== -->
-    <section class="act" id="act-capsules" data-mood="6">
-      <div class="wrap">
-        <div class="act-head reveal">
-          <div>
-            <div class="eyebrow">Chapter 06 · From The Whole Squad</div>
-            <h2 class="h2-display">Wishes from<br /><em>all of us.</em></h2>
-          </div>
-          <p class="act-lead">
-            Amader prottek bondhur torof theke alada wax-sealed birthday note — tap kore shobar wish poro! (One note hides <strong>Vault Clue #3</strong>!)
-          </p>
-        </div>
-
-        <div class="capsule-grid reveal">
-          <button class="capsule-card" data-cap="0">
-            <div class="cap-top"><span>FRIEND 01</span><span class="cap-seal">01</span></div>
-            <div><h3>The Late-Night Storyteller</h3><span class="cap-sub">Tap to read birthday wish →</span></div>
-          </button>
-          <button class="capsule-card" data-cap="1">
-            <div class="cap-top"><span>FRIEND 02</span><span class="cap-seal">02</span></div>
-            <div><h3>The 2 AM Group-Chat Chaos</h3><span class="cap-sub">Tap to read birthday wish →</span></div>
-          </button>
-          <button class="capsule-card" data-cap="2">
-            <div class="cap-top"><span>FRIEND 03</span><span class="cap-seal">03</span></div>
-            <div><h3>The Permanent Cha Partner</h3><span class="cap-sub">Tap to read birthday wish →</span></div>
-          </button>
-          <button class="capsule-card" data-cap="3">
-            <div class="cap-top"><span>FRIEND 04</span><span class="cap-seal">04</span></div>
-            <div><h3>The Hype Squad Captain</h3><span class="cap-sub">Tap to read birthday wish →</span></div>
-          </button>
-          <button class="capsule-card" data-cap="4">
-            <div class="cap-top"><span>FRIEND 05</span><span class="cap-seal">05</span></div>
-            <div><h3>The Roast &amp; Sweet One</h3><span class="cap-sub">Tap to read birthday wish →</span></div>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 7 — CHAPTER 07: 35MM VINTAGE BIRTHDAY PHOTO BOOTH
-         ==================================================================== -->
-    <section class="act" id="act-booth" data-mood="7">
-      <div class="wrap">
-        <div class="glass-panel booth-grid engraved-frame reveal">
-          <div class="booth-preview-wrap">
-            <canvas id="boothCanvas" width="720" height="900"></canvas>
-          </div>
-          <div class="booth-controls">
-            <div>
-              <div class="eyebrow">Chapter 07 · 35mm Photo Booth</div>
-              <h2 class="h2-display">Develop your<br /><em>birthday Polaroid.</em></h2>
-            </div>
-            <p class="act-lead">Phone theke jekono birthday selfie/photo select koro, live 35mm analog film filter &amp; caption dao, ar crisp Polaroid PNG save kore nao!</p>
-
-            <label class="file-upload-label">
-              <span>+ Upload Your Photo / Selfie</span>
-              <input type="file" id="boothUpload" accept="image/*" />
-            </label>
-
-            <div>
-              <div style="font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.16em; color:var(--text-dim); margin-bottom:8px;">FILM STOCK FILTER</div>
-              <div class="filter-pills">
-                <button class="filter-pill active" data-booth-filter="portra">Portra 400</button>
-                <button class="filter-pill" data-booth-filter="noir">Midnight Noir</button>
-                <button class="filter-pill" data-booth-filter="gold">Champagne Gold</button>
-                <button class="filter-pill" data-booth-filter="rose">Vintage Rose</button>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="btn btn-outline" id="micBtn" style="padding:10px 18px;">Use Mic</button>
+                <button class="btn btn-outline" id="relightBtn" style="opacity:0.75; padding:10px 18px;">Relight</button>
               </div>
             </div>
 
-            <input type="text" class="tc-input" id="boothCaption" maxlength="34" placeholder="Write Polaroid caption (e.g. Dec 29 Magic)…" />
+            <div class="cake-status" id="cakeStatus">05 / 05 CANDLES LIT · TAP FLAMES, HOLD CIRCLE, OR USE MIC</div>
 
-            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-              <button class="lux-btn" id="boothSaveBtn">Save 35mm Polaroid PNG</button>
-              <button class="hidden-star-btn" data-hidden-star="4" title="Hidden Star 4/5">✦</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 8 — CHAPTER 08: HI-FI VINYL TURNTABLE + LO-FI AMBIENT MIXER
-         ==================================================================== -->
-    <section class="act" id="act-vinyl" data-mood="8">
-      <div class="wrap">
-        <div class="glass-panel turntable-deck engraved-frame reveal">
-          <div class="plinth" id="turntablePlinth">
-            <div class="platter" id="vinylPlatter" title="Tap vinyl to play or pause">
-              <div class="vinyl-label-text">
-                <div>SIDE A</div>
-                <div class="vinyl-spindle"></div>
-                <div>BDAY · 29</div>
-              </div>
-            </div>
-            <div class="tonearm-pivot" aria-hidden="true">
-              <div class="tonearm-stick"><div class="tonearm-head"></div></div>
-            </div>
-            <div class="plinth-led"><span class="led-dot"></span><span>33⅓ RPM · HI-FI</span></div>
-          </div>
-
-          <div>
-            <div class="eyebrow">Chapter 08 · Midnight Vinyl &amp; Lo-Fi Mixer</div>
-            <h2 class="h2-display" style="margin-bottom:10px;">Mix your own<br /><em>birthday vibe.</em></h2>
-            <p class="act-lead" style="margin-bottom:0;">Needle drop kore music chalao, ar niche real-time Rain, Vinyl Crackle &amp; Fireplace sliders diye nijer cozy soundscape mix koro!</p>
-
-            <div class="track-list">
-              <button class="track-row active" data-track="0">
-                <div><span class="track-row-num">01</span><span>Midnight Birthday (Celeste)</span></div>
-                <span class="track-row-mood">MUSIC BOX</span>
-              </button>
-              <button class="track-row" data-track="1">
-                <div><span class="track-row-num">02</span><span>Dhaka Rooftop Lo-Fi</span></div>
-                <span class="track-row-mood">MAJ9 CHORDS</span>
-              </button>
-              <button class="track-row" data-track="2">
-                <div><span class="track-row-num">03</span><span>Golden Hour Horizon</span></div>
-                <span class="track-row-mood">AMBIENT PAD</span>
-              </button>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-              <button class="lux-btn" id="vinylPlayBtn">Drop Needle &amp; Play</button>
-              <canvas id="vinylViz" width="128" height="28" aria-hidden="true"></canvas>
-            </div>
-
-            <div class="mixer-box">
-              <div class="mix-slider">
-                <label for="mix-rain"><span>Rooftop Rain</span><span id="mix-val-rain">0%</span></label>
-                <input type="range" id="mix-rain" min="0" max="100" value="0" />
-              </div>
-              <div class="mix-slider">
-                <label for="mix-vinyl"><span>Vinyl Crackle</span><span id="mix-val-vinyl">0%</span></label>
-                <input type="range" id="mix-vinyl" min="0" max="100" value="0" />
-              </div>
-              <div class="mix-slider">
-                <label for="mix-fire"><span>Warm Fire</span><span id="mix-val-fire">0%</span></label>
-                <input type="range" id="mix-fire" min="0" max="100" value="0" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="ornament-divider" aria-hidden="true"><svg class="ornament-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
-
-    <!-- ====================================================================
-         MOOD 9 — CHAPTER 09 & 10: LETTER, GOLD FOIL, TIME CAPSULE, VAULT & FIREWORKS
-         ==================================================================== -->
-    <section class="act" id="act-letter" data-mood="9">
-      <div class="wrap">
-        <div class="letter-grid">
-          <div class="reveal">
-            <div class="eyebrow">Chapter 09 · Group Birthday Letter</div>
-            <h2 class="h2-display">Words we rarely<br /><em>say out loud.</em></h2>
-            <blockquote class="editorial-quote">“Amader group-ta honestly half-empty lagto tumi na thakle — thank you for being our favorite human.”</blockquote>
-            <p class="act-lead">Wax seal-e tap kore amader shobar group letter-ta unfold koro.</p>
-          </div>
-
-          <div class="glass-panel stationery engraved-frame reveal" id="stationeryCard">
-            <div class="stationery-watermark" aria-hidden="true">29</div>
-            <div class="seal-cover" id="sealTrigger" role="button" tabindex="0">
-              <div class="wax-badge">29</div>
-              <h3>Tap to break the seal</h3>
-              <p>FROM ALL OF US · DECEMBER 29, 2026</p>
-            </div>
-            <div class="stationery-letter">
-              <div class="letter-stamp">DECEMBER 29, 2026 · FROM THE WHOLE SQUAD</div>
-              <div class="letter-copy">
-                <p><strong>Hey Bestie,</strong></p>
-                <p>Normally amra group-e shudhu roast ar meme share kori — kintu ajke tomar birthday, so shobar torof theke ektu real appreciation toh banta hai.</p>
-                <p>Thank you for always keeping our gang alive — spontaneous cha plans theke shuru kore raat 2tar group call, serious advice ar endless laughter, sob kichui tomar karone aro special hoye othe.</p>
-                <p>Notun bochor-e amader shobar ekta-i wish: tumi always happy thako, nijeke niye proud feel koro, ar tomar shob dream puron hok. Never change — our squad wouldn’t be the same without you.</p>
-              </div>
-              <div class="letter-end">
-                <span class="letter-sign">— Always cheering, Your Friends</span>
-                <button class="lux-btn lux-btn-outline" id="toastBtn" style="padding:9px 18px;"><span id="toastLabel">Raise Squad Toast</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Brushed Gold-Leaf Scratch Cards (Vault Digit #4) -->
-        <div style="margin-top:clamp(54px, 8vw, 90px);">
-          <div class="act-head reveal" style="margin-bottom:24px;">
-            <div>
-              <div class="eyebrow">Four Unspoken Truths · Clue #4</div>
-              <h2 class="h2-display" style="font-size:clamp(2rem, 5.4vw, 3.4rem);">Scratch the <em>gold leaf.</em></h2>
-            </div>
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span id="foilStatus" style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.14em; color:var(--gold-bright);">00 / 04 UNCOVERED</span>
-              <button class="lux-btn lux-btn-outline" id="revealAllFoilBtn" style="padding:8px 14px;">Uncover All</button>
-            </div>
-          </div>
-
-          <div class="foil-grid reveal">
-            <div class="foil-box"><div class="foil-secret"><span class="foil-idx">TRUTH 01</span><div><div class="foil-h">The 2 AM Listener</div><div class="foil-p">Jekono shomoy random drama shonar jonno always ready thako.</div></div></div><canvas class="foil-cv" data-foil-label="01 · SCRATCH GOLD LEAF"></canvas></div>
-            <div class="foil-box"><div class="foil-secret"><span class="foil-idx">TRUTH 02</span><div><div class="foil-h">10/10 Presence</div><div class="foil-p">Tumi thakle boring adda-o instantly memorable hoye jay.</div></div></div><canvas class="foil-cv" data-foil-label="02 · SCRATCH GOLD LEAF"></canvas></div>
-            <div class="foil-box"><div class="foil-secret"><span class="foil-idx">TRUTH 03</span><div><div class="foil-h">Quietly Intuitive</div><div class="foil-p">Kotha charai bujhe jao kar mood kharap ache.</div></div></div><canvas class="foil-cv" data-foil-label="03 · SCRATCH GOLD LEAF"></canvas></div>
-            <div class="foil-box"><div class="foil-secret"><span class="foil-idx">TRUTH 04</span><div><div class="foil-h">Unstoppable 2027</div><div class="foil-p">Tomar shob silent effort pay off korbe — this year is yours.</div></div></div><canvas class="foil-cv" data-foil-label="04 · SCRATCH GOLD LEAF"></canvas></div>
-          </div>
-        </div>
-
-        <!-- 2027 Time Capsule -->
-        <div class="glass-panel engraved-frame reveal" style="margin-top:clamp(54px, 8vw, 90px);">
-          <div class="eyebrow">Bonus Keepsake · Open Next Year on Dec 29, 2027</div>
-          <h2 class="h2-display" style="font-size:clamp(2rem, 5.5vw, 3.5rem); margin-bottom:10px;">Seal your <em>2027 Time Capsule.</em></h2>
-          <p class="act-lead" style="max-width:560px;">Tomar 2027-er word, ekta big dream, ar nijeke deya ekta promise likhe seal koro — tomar phone-e saved thakbe ar luxury PNG certificate download korte parbe!</p>
-          <div class="capsule-form-grid">
-            <input type="text" class="tc-input" id="tcWord" maxlength="24" placeholder="1 Word for 2027 (e.g. Fearless, Soft, Golden)…" />
-            <input type="text" class="tc-input" id="tcGoal" maxlength="64" placeholder="1 Big Dream you want to achieve in 2027…" />
-          </div>
-          <input type="text" class="tc-input" id="tcPromise" maxlength="80" placeholder="1 Promise to your future self…" style="margin-top:12px;" />
-          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="lux-btn" id="sealCapsuleBtn">Seal Time Capsule</button>
-            <button class="lux-btn lux-btn-outline" id="saveCapsulePngBtn">Save Certificate PNG</button>
-          </div>
-          <div class="tc-sealed-box" id="tcSealedBox">
-            <div style="font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.18em; color:var(--gold-bright); margin-bottom:4px;">CAPSULE SEALED · SAVED FOR DEC 29, 2027</div>
-            <div id="tcSummary" style="font-family:var(--font-serif); font-style:italic; font-size:1.35rem;"></div>
-          </div>
-        </div>
-
-        <!-- CHAPTER 10: THE SECRET MIDNIGHT VAULT (2-9-1-2) -->
-        <div id="act-vault" style="margin-top:clamp(70px, 10vw, 110px);">
-          <div class="glass-panel vault-box engraved-frame reveal">
-            <div class="eyebrow" style="justify-content:center;">Chapter 10 · The Secret Midnight Vault</div>
-            <h2 class="h2-display" style="font-size:clamp(2.2rem, 6vw, 3.8rem);">Crack the <em>4-digit code.</em></h2>
-            <p class="act-lead" style="margin:10px auto 18px;">Puro website-e lukano 4-ta secret digit miliye niche gold dial-gulo set koro ar Midnight Crown Vault-ta khulo!</p>
-
-            <div class="vault-clues">
-              <span class="v-clue" data-clue-slot="1">DIGIT 1: BLOW CAKE</span>
-              <span class="v-clue" data-clue-slot="2">DIGIT 2: WIN ARCADE</span>
-              <span class="v-clue" data-clue-slot="3">DIGIT 3: SQUAD WISHES</span>
-              <span class="v-clue" data-clue-slot="4">DIGIT 4: SCRATCH FOIL</span>
-            </div>
-
-            <div class="dial-row">
-              <div class="dial-slot"><button class="dial-btn" data-dial-step="0,1">▲</button><div class="dial-num" data-dial-val="0">0</div><button class="dial-btn" data-dial-step="0,-1">▼</button></div>
-              <div class="dial-slot"><button class="dial-btn" data-dial-step="1,1">▲</button><div class="dial-num" data-dial-val="1">0</div><button class="dial-btn" data-dial-step="1,-1">▼</button></div>
-              <div class="dial-slot"><button class="dial-btn" data-dial-step="2,1">▲</button><div class="dial-num" data-dial-val="2">0</div><button class="dial-btn" data-dial-step="2,-1">▼</button></div>
-              <div class="dial-slot"><button class="dial-btn" data-dial-step="3,1">▲</button><div class="dial-num" data-dial-val="3">0</div><button class="dial-btn" data-dial-step="3,-1">▼</button></div>
-            </div>
-
-            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-              <button class="lux-btn" id="vaultTryBtn">Unlock Vault</button>
-              <button class="lux-btn lux-btn-outline" id="vaultHintBtn">Need A Hint?</button>
-            </div>
-            <div id="vaultMsg" style="margin-top:12px; font-family:var(--font-mono); font-size:10px; letter-spacing:0.15em; color:var(--gold-bright); min-height:16px;"></div>
-
-            <div class="vault-unlocked" id="vaultUnlocked">
-              <div class="eyebrow" style="justify-content:center; margin-bottom:6px;">THE MIDNIGHT CROWN CHAMBER</div>
-              <h3>You Found Everything.</h3>
-              <p style="font-size:0.95rem; color:var(--text-soft);">
-                Thank you for exploring every tiny detail we put together for you. Real gift-ta website-er cheyeo boro — amader ei friendship ar bondhutto. Wishing you the most unforgettable year ahead from all of us. Happy Birthday!
+            <div class="wish-box" id="wishBox">
+              <h3>Wish Made!</h3>
+              <p style="font-size:0.9rem; color:var(--text-soft);">
+                May this new year bring you endless laughs, peace, ar tomar shob dream puron howar shujog. Happy Birthday!
               </p>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- INTERACTIVE FIREWORKS FINALE CONDUCTOR -->
-          <div class="fireworks-stage engraved-frame reveal">
-            <canvas id="fireworksCanvas"></canvas>
-            <div class="fw-top">
-              <span class="sky-hint">GRAND FINALE · TAP ANYWHERE TO LAUNCH FIREWORKS</span>
-              <button class="hidden-star-btn" data-hidden-star="5" title="Hidden Star 5/5" style="pointer-events:all;">✦</button>
-            </div>
-            <div class="fw-bottom">
-              <button class="lux-btn" id="grandShowBtn">Launch Grand Firework Show</button>
+    <!-- 3. WISHES FROM ALL YOUR FRIENDS -->
+    <section class="sec" id="wishes" data-mood="2">
+      <div class="wrap">
+        <div class="head-row reveal">
+          <div class="eyebrow">From All Of Us</div>
+          <h2 class="h2">Wishes from<br /><em>your friends.</em></h2>
+          <p class="lead">Prottek card-e tap kore amader shobar birthday wish poro.</p>
+        </div>
+
+        <div class="wishes-grid reveal">
+          <button class="wish-card" data-friend="0">
+            <div class="wc-top"><span>FRIEND 01</span><span class="wc-seal">01</span></div>
+            <div><h3>From Friend 01</h3><span class="wc-tap">Tap to open →</span></div>
+          </button>
+          <button class="wish-card" data-friend="1">
+            <div class="wc-top"><span>FRIEND 02</span><span class="wc-seal">02</span></div>
+            <div><h3>From Friend 02</h3><span class="wc-tap">Tap to open →</span></div>
+          </button>
+          <button class="wish-card" data-friend="2">
+            <div class="wc-top"><span>FRIEND 03</span><span class="wc-seal">03</span></div>
+            <div><h3>From Friend 03</h3><span class="wc-tap">Tap to open →</span></div>
+          </button>
+          <button class="wish-card" data-friend="3">
+            <div class="wc-top"><span>FRIEND 04</span><span class="wc-seal">04</span></div>
+            <div><h3>From Friend 04</h3><span class="wc-tap">Tap to open →</span></div>
+          </button>
+          <button class="wish-card" data-friend="4">
+            <div class="wc-top"><span>FRIEND 05</span><span class="wc-seal">05</span></div>
+            <div><h3>From Friend 05</h3><span class="wc-tap">Tap to open →</span></div>
+          </button>
+        </div>
+
+        <div class="glass group-letter reveal">
+          <div class="eyebrow">One Last Note Together</div>
+          <p><strong>Hey Bestie,</strong></p>
+          <p>
+            Normally amra group-e shudhu roast ar meme share kori — kintu ajke tomar birthday, tai shobar torof theke ekta simple thank you. Thank you for always being there for chaotic cha plans, late-night talks, and endless laughter.
+          </p>
+          <p>
+            Notun bochor-ta jeno tomar jiboner shobcheye shundor bochor hoy — always stay happy, proud, and exactly who you are.
+          </p>
+          <div class="group-sign">
+            <span>— Always cheering, All Your Friends</span>
+            <button class="btn btn-outline" id="celebrateBtn" style="padding:9px 18px;">Celebrate ✨</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ONE SIMPLE FUN MINI-GAME -->
+    <section class="sec" id="game" data-mood="3">
+      <div class="wrap">
+        <div class="head-row reveal">
+          <div class="eyebrow">Quick Mini-Game</div>
+          <h2 class="h2">Catch the wishes,<br /><em>win your treat.</em></h2>
+          <p class="lead">25 second-e Stars (+10), Gifts (+20) ar Crowns (+40) catch kore 100+ score korlei Squad Treat Pass unlock!</p>
+        </div>
+
+        <div class="game-shell reveal">
+          <div class="game-hud">
+            <div><span class="hud-lbl">Score</span><span class="hud-val" id="gScore">0</span></div>
+            <div><span class="hud-lbl">Time</span><span class="hud-val" id="gTime">25s</span></div>
+            <div><span class="hud-lbl">Best</span><span class="hud-val" id="gBest">0</span></div>
+          </div>
+
+          <div class="game-arena">
+            <canvas id="gameCanvas"></canvas>
+            <div class="game-overlay" id="gameOverlay">
+              <h3 id="gameTitle">Catch <em>Birthday Wishes</em></h3>
+              <p id="gameSub">Finger ba mouse diye golden tray-ta slide koro. Rain clouds dodge koro!</p>
+              <div class="voucher" id="voucherBox">
+                <strong>Official Squad Birthday Treat Pass</strong>
+                <span style="font-size:0.82rem; color:var(--text-soft);">Screenshot this &amp; claim your birthday treat from the gang!</span>
+              </div>
+              <button class="btn" id="startGameBtn">Play Mini-Game</button>
             </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Grand Credits Footer -->
-      <footer class="credits-finale">
-        <div class="wrap reveal">
-          <div class="eyebrow" style="justify-content:center; margin-bottom:14px;">End Credits · December 29, 2026</div>
-          <div class="credits-big">Happy Birthday.</div>
-          <p style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.2em; color:var(--text-dim); margin-bottom:22px;">
-            STARRING OUR FAVORITE HUMAN · CRAFTED WITH LOVE BY ALL YOUR FRIENDS
-          </p>
-          <button class="lux-btn lux-btn-outline" id="replayOpeningBtn">Replay Opening Curtain</button>
+    <!-- 5. FIREWORKS FINALE -->
+    <section class="sec" id="fireworks" data-mood="4" style="padding-bottom:24px;">
+      <div class="wrap">
+        <div class="fw-stage reveal">
+          <canvas id="fwCanvas"></canvas>
+          <div class="fw-bar"><span class="fw-pill">TAP ANYWHERE TO LAUNCH BIRTHDAY FIREWORKS</span></div>
+          <div class="fw-bar" style="pointer-events:all;">
+            <button class="btn" id="fwShowBtn">Launch Firework Show</button>
+          </div>
         </div>
-      </footer>
+      </div>
     </section>
   </main>
 
-  <!-- Photo Story Lightbox -->
-  <div class="modal-layer" id="storyLightbox">
-    <div class="lightbox-card">
-      <div class="lightbox-media">
-        <img id="lbImg" src="" alt="" />
-        <button class="lightbox-close" id="lbClose" aria-label="Close">✕</button>
-      </div>
-      <div class="lightbox-body">
-        <div class="eyebrow" id="lbMeta" style="margin-bottom:4px;">FRAME 01</div>
-        <h3 id="lbTitle">Title</h3>
-        <p id="lbBody"></p>
-      </div>
+  <footer>
+    <div class="wrap">
+      <div class="footer-big">Happy Birthday.</div>
+      <div class="footer-sub">FROM ALL YOUR FRIENDS · DECEMBER 29, 2026</div>
+    </div>
+  </footer>
+
+  <!-- Friend Wish Reader Modal -->
+  <div class="modal" id="wishModal">
+    <div class="modal-box">
+      <button class="modal-close" id="mClose" aria-label="Close">✕</button>
+      <div class="eyebrow" id="mTag" style="margin-bottom:4px;">FRIEND 01</div>
+      <h3 id="mName">From Friend 01</h3>
+      <p id="mNote"></p>
     </div>
   </div>
 
-  <!-- "Open When…" Capsule Reader Modal -->
-  <div class="modal-layer" id="capsuleModal">
-    <div class="lightbox-card">
-      <div class="lightbox-body" style="position:relative;">
-        <button class="lightbox-close" id="capModalClose" aria-label="Close" style="top:18px; right:18px;">✕</button>
-        <div class="eyebrow" id="capModalTag" style="margin-bottom:6px;">CAPSULE 01</div>
-        <h3 id="capModalTitle">Title</h3>
-        <p id="capModalBody" style="line-height:1.7;"></p>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/engine.js"></script>
-  <script src="js/worlds.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
