@@ -370,10 +370,10 @@
       if (unlocked) return;
       Audio.unlock();
 
-      const u = userInput.value.trim().toLowerCase();
-      const p = passInput.value.trim().toLowerCase();
-      const expU = String(auth.username || 'limu').trim().toLowerCase();
-      const expP = String(auth.password || 'dec29').trim().toLowerCase();
+      const u = userInput.value.trim().toLowerCase().replace(/\s+/g, '');
+      const p = passInput.value.trim().toLowerCase().replace(/\s+/g, '');
+      const expU = String(auth.username || 'limu🍋').trim().toLowerCase().replace(/\s+/g, '');
+      const expP = String(auth.password || 'dec29').trim().toLowerCase().replace(/\s+/g, '');
 
       if (u === expU && p === expP) {
         unlocked = true;
