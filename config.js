@@ -1,48 +1,49 @@
 /* ==========================================================================
-   config.js — Easy Personalization (Bestie & All-Friends Edition)
-   Just edit the text inside quotes whenever you're ready to personalize!
+   config.js — Single-File Personalization (Bestie & All-Friends Edition)
+   Edit only the words inside quotes — everything updates automatically!
    ========================================================================== */
 
 window.BDAY_CONFIG = {
   // Birthday Girl's Name / Nickname
   name: "Bestie",
-  // Text that lights up on the glowing bulb Marquee Sign at the big moment!
-  marqueeTop: "HAPPY BIRTHDAY",
-  marqueeName: "BESTIE",
-  // Who it's from (100% All-Friends / Squad vibe — NOT romantic)
-  fromLine: "From All Your Friends",
-  dateLabel: "DEC 29 · 2026",
+  // Letters that physically light up as individual glowing bulbs on the wall!
+  // (Keep 3–14 letters for the sharpest, biggest bulb typography)
+  marqueeText: "BESTIE",
+  // Who it's from (100% Bestie + Whole Squad vibe — NOT romantic/gf)
+  from: "All Your Friends",
+  dateLine: "DEC 29, 2026",
 
-  // 35mm Slide Projector Memories (swap with real group photos anytime)
+  // Opening dark-room screenplay lines
+  darkLine1: "INT. MIDNIGHT ROOM — DECEMBER 29.",
+  darkLine2: "It’s quiet in here. Sound on, if you can.",
+  darkLine3: "A little surprise from all of us.",
+
+  // 35mm Slide Projector memories (swap with real group photos anytime)
   slides: [
     {
       src: "assets/mem-01-chai.jpg",
-      tag: "SLIDE 01 / 04",
       caption: "Cha, endless gossip & the best therapy sessions."
     },
     {
       src: "assets/mem-02-twilight.jpg",
-      tag: "SLIDE 02 / 04",
-      caption: "Unplanned evening hangouts that somehow beat every big plan."
+      caption: "Unplanned evening hangouts that always beat the big plans."
     },
     {
       src: "assets/mem-03-analog.jpg",
-      tag: "SLIDE 03 / 04",
       caption: "Zero-filter laughs & inside jokes only our gang gets."
     },
     {
       src: "assets/mem-04-lanterns.jpg",
-      tag: "SLIDE 04 / 04",
-      caption: "To every crazy, iconic chapter waiting in 2027."
+      caption: "Here’s to every unforgettable chapter waiting in 2027."
     }
   ],
 
-  // Cue Cards & Squad Wishes (100% platonic Bestie + Whole Squad energy!)
+  // Physical Cue-Card Stack from All Your Friends (100% platonic Bestie + Squad!)
   cards: [
     {
       from: "FROM ALL OF US",
       title: "Hey Bestie,",
-      body: "Normally amra group-e shudhu roast ar meme share kori — kintu ajke tomar birthday, so shobar torof theke ekta proper tribute toh banta hai."
+      body: "Normally amra group-e shudhu roast ar meme share kori — kintu ajke tomar birthday, tai amader shobar torof theke ekta proper tribute toh banta hai."
     },
     {
       from: "FRIEND 01",
@@ -57,17 +58,17 @@ window.BDAY_CONFIG = {
     {
       from: "FRIEND 03",
       title: "Permanent Cha Partner",
-      body: "Ek cup gorom cha ar tomar shathe 3 ghonta adda — undefeated combo. May this year bring calm mornings & unforgettable trips with the gang."
+      body: "Ek cup gorom cha ar tomar shathe 3 ghonta adda — undefeated combo. May this year bring peaceful mornings & unforgettable trips with the gang."
     },
     {
       from: "FRIEND 04",
       title: "Your Hype Squad",
-      body: "Always proud of who you are becoming. Never doubt yourself for a second — amra shobai always tomar pashe achi. Keep shining!"
+      body: "Always proud of the person you’re becoming. Never doubt yourself for a second — amra shobai always tomar pashe achi. Keep shining!"
     },
     {
       from: "FRIEND 05",
       title: "The Roast & Sweet One",
-      body: "Roast korleo truth holo — genuinely one of the best friends anyone could ever ask for. Never change, legend. Happy Birthday!"
+      body: "Jotoi roast kori, truth holo — genuinely one of the best friends anyone could ever ask for. Never change, legend. Happy Birthday!"
     }
   ]
 };
