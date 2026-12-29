@@ -380,6 +380,13 @@ window.RoomAudio = (() => {
     });
   }
 
+  function getProgress() {
+    if (!usingFile || !audioEl) return null;
+    const cur = isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
+    const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 237;
+    return { cur, dur, pct: Math.max(0, Math.min(1, cur / dur)) };
+  }
+
   return {
     init,
     unlock,
@@ -396,6 +403,7 @@ window.RoomAudio = (() => {
     isRainOn: () => rainOn,
     onRainChange: fn => rainListeners.push(fn),
     isPlaying: () => playing && !userPaused,
+    getProgress,
     onChange: fn => listeners.push(fn)
   };
 })();

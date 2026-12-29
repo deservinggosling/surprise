@@ -242,7 +242,8 @@
     cake: '03 · MAKE A WISH',
     peak: '04 · IN LIGHTS',
     card: '05 · FROM ' + (CFG.from || 'NOBEL').toUpperCase(),
-    curtain: 'FINALE · ONE LIGHT STAYS ON'
+    curtain: 'FINALE · ONE LIGHT STAYS ON',
+    night: 'ENDLESS NIGHT · TUMI — LEVEL FIVE'
   };
 
   function setChrome(mode) {
@@ -2605,14 +2606,15 @@
     const noteEl = el('p', { class: 'note curtain-wait', text: CFG.curtainNote });
     const bill = el('div', { class: 'curtain-bill' }, dirEl, titleEl, playbillEl, noteEl);
 
-    const replayBtn = el('button', { type: 'button', class: 'tape', text: 'Start from the top', hidden: true });
+    const nightBtn = el('button', { type: 'button', class: 'tape', text: 'Stay in the rainy night 🌧️', hidden: true });
     const fwBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Fireworks 🎆', hidden: true });
     const readBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Read all wishes', hidden: true });
     const relightBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Light candles again', hidden: true });
+    const replayBtn = el('button', { type: 'button', class: 'tape tape--gaffer', text: 'Start from the top', hidden: true });
     const miniBtn = el('button', { type: 'button', class: 'ghost', text: 'Bonus: catch a falling star', hidden: true });
     const acts = el('div', { class: 'curtain-acts' },
-      el('div', { class: 'dock__row' }, replayBtn),
-      el('div', { class: 'dock__row' }, fwBtn, readBtn, relightBtn),
+      el('div', { class: 'dock__row' }, nightBtn),
+      el('div', { class: 'dock__row' }, fwBtn, readBtn, relightBtn, replayBtn),
       miniBtn
     );
     dock.append(bill, acts);
@@ -2799,6 +2801,13 @@
       raf = requestAnimationFrame(frame);
     }
 
+    nightBtn.addEventListener('click', () => {
+      Audio.unlock();
+      haptic(12);
+      if (!Audio.isPlaying()) Audio.toggle();
+      Audio.duck(1, 1200);
+      goScene('night', { via: 'dip' });
+    });
     replayBtn.addEventListener('click', () => {
       Audio.sfx('click');
       Audio.stopMusic();
@@ -2826,7 +2835,7 @@
         if (lemonBtn) lemonBtn.hidden = false;
         [lampEl, lGlow, lBulb, lLit].forEach(n => { n.style.opacity = '0'; });
         [dirEl, titleEl, playbillEl, noteEl].forEach(n => n.classList.add('curtain-wait'));
-        [replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(n => { n.hidden = true; });
+        [nightBtn, replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(n => { n.hidden = true; });
 
         playbillEl.textContent = `${CFG.dateLine} · WISH MADE AT ${fmtTime(wishTime)} · ${CFG.from.toUpperCase()}`;
 
@@ -2868,7 +2877,7 @@
         }, 2600));
 
         cTimers.push(setTimeout(() => {
-          [replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(b => showFade(b, true));
+          [nightBtn, replayBtn, fwBtn, readBtn, relightBtn, miniBtn].forEach(b => showFade(b, true));
           layoutLamp();
         }, 3550));
       },
@@ -2878,6 +2887,112 @@
         fwLoop = 0;
       },
       resize() { if (currentScene === 'curtain') layoutLamp(); }
+    };
+  })();
+
+  /* ------------------------------------------------------------------------
+     9B. SCENE 8 — ENDLESS RAINY COLD DECEMBER NIGHT (30 SCENARIOS + FULL SONG)
+     ------------------------------------------------------------------------ */
+  (() => {
+    const RN = window.RainNight;
+    const root = document.querySelector('[data-root="night"]');
+    const ui = document.querySelector('[data-ui="night"]');
+    if (!RN || !root || !ui) return;
+    const dock = ui.querySelector('.dock');
+
+    const canvas = el('canvas', { class: 'night-canvas', 'aria-label': 'Endless rainy December night scenes' });
+    root.appendChild(canvas);
+
+    const metaEl = el('div', { class: 'night-meta', text: 'SCENE 01 / 30 · 12:00 AM' });
+    const titleEl = el('h3', { class: 'night-title', text: '' });
+    const lineEl = el('p', { class: 'night-line', text: '' });
+
+    const songTimeEl = el('span', { text: '00:00 / 03:57' });
+    const songFillEl = el('div', { class: 'night-song__fill' });
+    const songBox = el('div', { class: 'night-song' },
+      el('div', { class: 'night-song__row' },
+        el('span', { text: '♪ Tumi — Level Five' }),
+        songTimeEl
+      ),
+      el('div', { class: 'night-song__bar' }, songFillEl)
+    );
+
+    const prevBtn = el('button', { type: 'button', class: 'night-pill', text: '‹ Prev' });
+    const autoBtn = el('button', { type: 'button', class: 'night-pill', text: 'Auto: On' });
+    const nextBtn = el('button', { type: 'button', class: 'night-pill', text: 'Next ›' });
+    const backBtn = el('button', { type: 'button', class: 'night-pill', text: '← Finale' });
+    dock.append(metaEl, titleEl, lineEl, songBox, el('div', { class: 'night-ctrl-row' }, prevBtn, autoBtn, nextBtn, backBtn));
+
+    const fmtMMSS = sec => {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60), r = s % 60;
+      return `${m < 10 ? '0' + m : m}:${r < 10 ? '0' + r : r}`;
+    };
+
+    RN.init(canvas, (sc, idx, total) => {
+      const num = idx + 1;
+      metaEl.textContent = `SCENE ${num < 10 ? '0' + num : num} / ${total} · ${sc.time}`;
+      titleEl.textContent = sc.title;
+      lineEl.textContent = sc.line;
+      anim(titleEl, [{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'ease-out' });
+      anim(lineEl, [{ opacity: 0, translate: '0 4px' }, { opacity: 1, translate: '0 0' }], { duration: 480, easing: 'ease-out' });
+    });
+
+    prevBtn.addEventListener('click', () => { RN.prev(); haptic(8); });
+    nextBtn.addEventListener('click', () => { RN.next(); haptic(8); });
+    autoBtn.addEventListener('click', () => {
+      const on = RN.toggleAuto();
+      autoBtn.textContent = on ? 'Auto: On' : 'Paused';
+      haptic(8);
+    });
+    backBtn.addEventListener('click', () => {
+      Audio.sfx('click');
+      goScene('curtain', { via: 'dip' });
+    });
+
+    // Swipe left/right or tap on rainy night canvas to browse all 30 scenarios
+    let nx = 0, ndown = false;
+    canvas.addEventListener('pointerdown', e => { nx = e.clientX; ndown = true; });
+    canvas.addEventListener('pointerup', e => {
+      if (!ndown || currentScene !== 'night') return;
+      ndown = false;
+      const dx = e.clientX - nx;
+      if (dx < -40) { RN.next(); haptic(8); }
+      else if (dx > 40) { RN.prev(); haptic(8); }
+      else { RN.next(); haptic(8); }
+    });
+
+    let progTimer = 0;
+    function updateSongBar() {
+      const p = Audio.getProgress && Audio.getProgress();
+      if (!p) return;
+      songTimeEl.textContent = `${fmtMMSS(p.cur)} / ${fmtMMSS(p.dur)}`;
+      songFillEl.style.transform = `scaleX(${p.pct.toFixed(4)})`;
+    }
+
+    scenes.night = {
+      root, ui,
+      enter() {
+        FX.clear();
+        setChrome('dim');
+        musicBtn.hidden = false;
+        if (rainBtn) rainBtn.hidden = false;
+        if (lemonBtn) lemonBtn.hidden = false;
+        Room.cue('black', 400);
+        // Swell "Tumi" to full lush volume + gentle midnight rain ambience!
+        Audio.duck(1, 1400);
+        if (!Audio.isRainOn()) Audio.setRain(true, 1.2);
+        autoBtn.textContent = 'Auto: On';
+        RN.start(0);
+        updateSongBar();
+        clearInterval(progTimer);
+        progTimer = setInterval(updateSongBar, 1000);
+      },
+      exit() {
+        RN.stop();
+        clearInterval(progTimer);
+        progTimer = 0;
+      }
     };
   })();
 
