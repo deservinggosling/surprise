@@ -3227,8 +3227,11 @@
       introTimers = [];
       inIntro = false;
       introOverlay.hidden = true;
+      introOverlay.classList.remove('is-fade');
       introCard1.hidden = true;
+      introCard1.classList.remove('is-in');
       introCard2.hidden = true;
+      introCard2.classList.remove('is-in');
     }
 
     function setBuffering(on) {
@@ -3274,57 +3277,51 @@
       setBuffering(false);
       document.body.classList.add('hud-hidden');
       introOverlay.hidden = false;
-      introOverlay.style.opacity = '1';
 
-      // Beat 1: "one last unnecessary thing…" (0.15s -> 2.45s)
+      // Beat 1: "one last unnecessary thing…" (0.12s -> 2.35s)
       introTimers.push(setTimeout(() => {
         if (!inIntro) return;
         introCard1.hidden = false;
-        anim(introCard1, [
-          { opacity: 0, transform: 'translateY(10px) scale(0.97)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
-        ], { duration: 680, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'forwards' });
-      }, 150));
+        void introCard1.offsetWidth;
+        introCard1.classList.add('is-in');
+      }, 120));
 
       introTimers.push(setTimeout(() => {
         if (!inIntro) return;
-        anim(introCard1, [
-          { opacity: 1, transform: 'translateY(0) scale(1)' },
-          { opacity: 0, transform: 'translateY(-6px) scale(0.985)' }
-        ], { duration: 480, easing: 'ease-in', fill: 'forwards' }).then(() => {
-          introCard1.hidden = true;
-        });
-      }, 2150));
+        introCard1.classList.remove('is-in');
+      }, 2100));
 
-      // Beat 2: Video Title Slate — “Tumi” / তুমি · Level Five · for Limu 🌸 (2.75s -> 5.35s)
+      introTimers.push(setTimeout(() => {
+        if (!inIntro) return;
+        introCard1.hidden = true;
+      }, 2600));
+
+      // Beat 2: Video Title Slate — “Tumi” / তুমি · Level Five · for Limu 🌸 (2.70s -> 5.20s)
       introTimers.push(setTimeout(() => {
         if (!inIntro) return;
         introCard2.hidden = false;
+        void introCard2.offsetWidth;
+        introCard2.classList.add('is-in');
         Audio.playNote(523.25, 0.7, 0.04);
-        anim(introCard2, [
-          { opacity: 0, transform: 'translateY(12px) scale(0.97)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
-        ], { duration: 760, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'forwards' });
-      }, 2750));
+      }, 2700));
 
       introTimers.push(setTimeout(() => {
         if (!inIntro) return;
-        anim(introCard2, [
-          { opacity: 1, transform: 'translateY(0)' },
-          { opacity: 0, transform: 'translateY(-6px)' }
-        ], { duration: 480, easing: 'ease-in', fill: 'forwards' }).then(() => {
-          introCard2.hidden = true;
-        });
-      }, 5050));
+        introCard2.classList.remove('is-in');
+      }, 4950));
 
-      // Beat 3: Smooth fade straight into Frame 0 of the 1080p film!
+      // Beat 3: Smooth fade straight into Frame 0 of the 1080p film (zero WebAnim dependency!)
       introTimers.push(setTimeout(() => {
         if (!inIntro) return;
+        introCard2.hidden = true;
         inIntro = false;
         startVideoPlayback();
-        anim(introOverlay, [{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: 'ease-out', fill: 'forwards' })
-          .then(() => { introOverlay.hidden = true; });
-      }, 5550));
+        introOverlay.classList.add('is-fade');
+        introTimers.push(setTimeout(() => {
+          introOverlay.hidden = true;
+          introOverlay.classList.remove('is-fade');
+        }, 480));
+      }, 5450));
     }
 
     function togglePlay() {

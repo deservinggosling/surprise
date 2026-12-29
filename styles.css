@@ -2246,6 +2246,12 @@ body[data-scene="night"].hud-hidden .chrome { opacity: 0; pointer-events: none; 
   background:
     radial-gradient(62% 48% at 50% 48%, rgba(255, 178, 91, 0.08), transparent 72%),
     #060812;
+  opacity: 1;
+  transition: opacity 460ms var(--ease-out);
+}
+.night-intro.is-fade {
+  opacity: 0;
+  pointer-events: none;
 }
 .night-intro[hidden] { display: none; }
 .night-card {
@@ -2257,6 +2263,12 @@ body[data-scene="night"].hud-hidden .chrome { opacity: 0; pointer-events: none; 
   justify-content: center;
   gap: 12px;
   opacity: 0;
+  transform: translateY(10px) scale(0.975);
+  transition: opacity 560ms var(--ease-expo), transform 640ms var(--ease-expo);
+}
+.night-card.is-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 .night-card[hidden] { display: none; }
 .night-card__rule {
