@@ -722,7 +722,7 @@
     const stage = el('div', { class: 'record-stage' });
     const vinylDisc = el('div', { class: 'vinyl' },
       el('div', { class: 'vinyl-lbl' },
-        el('div', { text: 'SIDE A' }),
+        el('div', { text: 'TUMI · L5' }),
         el('div', { class: 'vinyl-hole' }),
         el('div', { text: 'DEC 29' })
       )

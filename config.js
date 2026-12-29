@@ -30,8 +30,8 @@ window.BDAY_CONFIG = {
     ]
   },
 
-  // Shizuka's exact Birthday soundtrack (hardware-decoded native MP3 — zero lag!)
-  musicSrc: "assets/hbd.mp3",
+  // Soundtrack: "Tumi" by Level Five (hardware-decoded native MP3 — zero lag!)
+  musicSrc: "assets/tumi.mp3",
 
   // 5 classic striped candles (set age number anytime if you ever want digits)
   age: null,
