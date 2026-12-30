@@ -3117,9 +3117,14 @@
     if (!root || !ui) return;
     const dock = ui.querySelector('.dock');
 
+    // Use Range-capable (HTTP 206) video CDN on *.pages.dev so seeking works instantaneously on iOS & Android!
+    const localVideoUrl = CFG.lyricVideoSrc || 'assets/tumi-lyric-video.mp4';
+    const isPagesHost = /\.pages\.dev$/i.test(location.hostname);
+    const primaryVideoUrl = (isPagesHost && CFG.lyricVideoCdnSrc) ? CFG.lyricVideoCdnSrc : localVideoUrl;
+
     const videoEl = el('video', {
       class: 'night-video',
-      src: CFG.lyricVideoSrc || 'assets/tumi-lyric-video.mp4',
+      src: primaryVideoUrl,
       poster: CFG.lyricPosterSrc || 'assets/tumi-poster.jpg',
       preload: 'metadata',
       playsinline: '',
@@ -3127,11 +3132,28 @@
     });
     videoEl.playsInline = true;
 
-    const playBadgeLbl = el('span', { class: 'night-play-badge__lbl', text: 'Tap to play' });
-    const playBadge = el('button', { type: 'button', class: 'night-play-badge', 'aria-label': 'Play or resume video', hidden: true },
-      el('span', { class: 'night-play-badge__ring', text: '▶', 'aria-hidden': 'true' }),
-      playBadgeLbl
+    let fellBackToLocal = false;
+    videoEl.addEventListener('error', () => {
+      if (!fellBackToLocal && videoEl.getAttribute('src') !== localVideoUrl) {
+        fellBackToLocal = true;
+        videoEl.src = localVideoUrl;
+        try { videoEl.load(); } catch (_) {}
+      }
+    });
+
+    const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>';
+    const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.5" height="15" rx="1.4"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.4"/></svg>';
+
+    const skipBackBtn = el('button', { type: 'button', class: 'night-skip-btn', 'aria-label': 'Back 10 seconds', text: '-10s' });
+    const centerPlayBtn = el('button', { type: 'button', class: 'night-play-btn', 'aria-label': 'Play or pause video' });
+    centerPlayBtn.innerHTML = ICON_PLAY;
+    const skipFwdBtn = el('button', { type: 'button', class: 'night-skip-btn', 'aria-label': 'Forward 10 seconds', text: '+10s' });
+    const ctrlStatusLbl = el('span', { class: 'night-controls__lbl', text: 'Tap to pause' });
+    const centerControls = el('div', { class: 'night-controls', hidden: true },
+      el('div', { class: 'night-controls__row' }, skipBackBtn, centerPlayBtn, skipFwdBtn),
+      ctrlStatusLbl
     );
+
     const bufferEl = el('div', { class: 'night-buffer', hidden: true, 'aria-live': 'polite' },
       el('span', { class: 'night-buffer__ring', 'aria-hidden': 'true' }),
       el('span', { class: 'night-buffer__lbl', text: 'Loading…' })
@@ -3152,11 +3174,11 @@
     );
     const introOverlay = el('div', { class: 'night-intro', hidden: true }, introCard1, introCard2);
 
-    const screenBox = el('div', { class: 'night-screen' }, videoEl, bufferEl, playBadge, introOverlay);
+    const screenBox = el('div', { class: 'night-screen' }, videoEl, bufferEl, centerControls, introOverlay);
     const cinemaWrap = el('div', { class: 'night-cinema' }, screenBox);
     root.appendChild(cinemaWrap);
 
-    // Minimal controls + smooth drag-to-scrub seekbar shown ONLY when paused or finished — ZERO HUD while playing!
+    // Sleek auto-hiding Cinema HUD (ZERO HUD while playing; tap once to reveal controls/seekbar!)
     const fmtClock = s => {
       if (!isFinite(s) || s < 0) return '0:00';
       const m = Math.floor(s / 60);
@@ -3165,62 +3187,156 @@
     };
     const timeCurEl = el('span', { text: '0:00' });
     const timeTotEl = el('span', { text: '3:57' });
+    const seekBuf = el('div', { class: 'night-song__buf' });
     const seekFill = el('div', { class: 'night-song__fill' });
-    const seekTrack = el('div', { class: 'night-seek', role: 'slider', 'aria-label': 'Seek video' },
-      el('div', { class: 'night-song__bar' }, seekFill)
+    const seekThumb = el('span', { class: 'night-song__thumb', 'aria-hidden': 'true' });
+    const seekTrack = el('div', {
+      class: 'night-seek',
+      role: 'slider',
+      tabindex: '0',
+      'aria-label': 'Seek video',
+      'aria-valuemin': '0',
+      'aria-valuemax': '237',
+      'aria-valuenow': '0'
+    },
+      el('div', { class: 'night-song__bar' }, seekBuf, seekFill),
+      seekThumb
     );
     const songBox = el('div', { class: 'night-song' },
       el('div', { class: 'night-song__row' }, el('span', { text: 'TUMI · LEVEL FIVE' }), el('span', {}, timeCurEl, ' / ', timeTotEl)),
       seekTrack
     );
+    const muteBtn = el('button', { type: 'button', class: 'night-pill', text: '🔊 Sound' });
+    const fsBtn = el('button', { type: 'button', class: 'night-pill', text: '⛶ Full' });
     const replayBtn = el('button', { type: 'button', class: 'night-pill', text: '↺ Replay' });
     const dlLink = el('a', {
       class: 'night-pill night-pill--dl',
-      href: CFG.lyricVideoSrc || 'assets/tumi-lyric-video.mp4',
+      href: primaryVideoUrl,
       download: 'Happy-Birthday-Limu-Tumi.mp4',
       text: '⬇ Save MP4'
     });
     const backBtn = el('button', { type: 'button', class: 'night-pill', text: '← Back' });
-    dock.append(songBox, el('div', { class: 'night-ctrl-row' }, replayBtn, dlLink, backBtn));
+    dock.append(songBox, el('div', { class: 'night-ctrl-row' }, muteBtn, fsBtn, replayBtn, dlLink, backBtn));
 
     let scrubbing = false;
-    function updateSeekVisual() {
-      const dur = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 237.3;
-      const cur = clamp(videoEl.currentTime || 0, 0, dur);
-      seekFill.style.transform = `scaleX(${cur / dur})`;
+    let scrubWasPlaying = false;
+    let scrubTargetSec = 0;
+    let hudVisible = false;
+    let hudHideTimer = 0;
+    let introTimers = [];
+    let inIntro = false;
+    let priming = false;
+
+    function getDuration() {
+      return isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 237.27;
+    }
+
+    function updateBufferedVisual() {
+      try {
+        const dur = getDuration();
+        if (videoEl.buffered && videoEl.buffered.length) {
+          const cur = videoEl.currentTime || 0;
+          let end = 0;
+          for (let i = 0; i < videoEl.buffered.length; i++) {
+            if (videoEl.buffered.start(i) <= cur + 1 && videoEl.buffered.end(i) > end) {
+              end = videoEl.buffered.end(i);
+            }
+          }
+          if (!end) end = videoEl.buffered.end(videoEl.buffered.length - 1);
+          seekBuf.style.transform = `scaleX(${clamp(end / dur, 0, 1)})`;
+        }
+      } catch (_) {}
+    }
+
+    function updateSeekVisual(overrideSec = null) {
+      const dur = getDuration();
+      const cur = clamp(overrideSec !== null ? overrideSec : (videoEl.currentTime || 0), 0, dur);
+      const frac = dur > 0 ? cur / dur : 0;
+      seekFill.style.transform = `scaleX(${frac})`;
+      seekThumb.style.left = `${(frac * 100).toFixed(3)}%`;
       timeCurEl.textContent = fmtClock(cur);
       timeTotEl.textContent = fmtClock(dur);
+      seekTrack.setAttribute('aria-valuemax', String(Math.round(dur)));
+      seekTrack.setAttribute('aria-valuenow', String(Math.round(cur)));
+      updateBufferedVisual();
     }
-    function seekAtClientX(clientX) {
+
+    function clearHudTimer() {
+      clearTimeout(hudHideTimer);
+      hudHideTimer = 0;
+    }
+
+    function scheduleHudAutoHide() {
+      clearHudTimer();
+      if (inIntro || scrubbing || videoEl.paused || videoEl.ended) return;
+      hudHideTimer = setTimeout(() => {
+        if (!scrubbing && !videoEl.paused && !videoEl.ended && currentScene === 'night') {
+          hudVisible = false;
+          syncCinemaUi();
+        }
+      }, 2800);
+    }
+
+    function showHudTemporarily() {
+      hudVisible = true;
+      syncCinemaUi();
+      scheduleHudAutoHide();
+    }
+
+    function seekToSeconds(sec) {
+      const dur = getDuration();
+      const target = clamp(sec, 0, Math.max(0, dur - 0.05));
+      try {
+        videoEl.currentTime = target;
+      } catch (_) {}
+      updateSeekVisual(target);
+    }
+
+    function fracFromClientX(clientX) {
       const rect = seekTrack.getBoundingClientRect();
-      if (!rect.width) return;
-      const frac = clamp((clientX - rect.left) / rect.width, 0, 1);
-      const dur = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 237.3;
-      videoEl.currentTime = frac * dur;
-      updateSeekVisual();
+      if (!rect.width) return 0;
+      return clamp((clientX - rect.left) / rect.width, 0, 1);
     }
+
     seekTrack.addEventListener('pointerdown', e => {
       e.stopPropagation();
+      e.preventDefault();
+      clearHudTimer();
       scrubbing = true;
+      scrubWasPlaying = !videoEl.paused && !videoEl.ended;
+      seekTrack.classList.add('is-scrubbing');
       try { seekTrack.setPointerCapture(e.pointerId); } catch (_) {}
-      seekAtClientX(e.clientX);
+      if (scrubWasPlaying) {
+        try { videoEl.pause(); } catch (_) {}
+      }
+      scrubTargetSec = fracFromClientX(e.clientX) * getDuration();
+      seekToSeconds(scrubTargetSec);
     });
+
     seekTrack.addEventListener('pointermove', e => {
       if (!scrubbing) return;
       e.stopPropagation();
-      seekAtClientX(e.clientX);
+      scrubTargetSec = fracFromClientX(e.clientX) * getDuration();
+      updateSeekVisual(scrubTargetSec);
+      try { videoEl.currentTime = scrubTargetSec; } catch (_) {}
     });
+
     const endScrub = e => {
       if (!scrubbing) return;
       e.stopPropagation();
       scrubbing = false;
+      seekTrack.classList.remove('is-scrubbing');
+      seekToSeconds(scrubTargetSec);
+      if (scrubWasPlaying) {
+        const pr = videoEl.play();
+        if (pr && pr.catch) pr.catch(() => {});
+      }
+      syncCinemaUi();
+      scheduleHudAutoHide();
     };
     seekTrack.addEventListener('pointerup', endScrub);
     seekTrack.addEventListener('pointercancel', endScrub);
     songBox.addEventListener('click', e => e.stopPropagation());
-
-    let introTimers = [];
-    let inIntro = false;
 
     function clearIntro() {
       introTimers.forEach(clearTimeout);
@@ -3241,39 +3357,57 @@
     function syncCinemaUi() {
       if (currentScene !== 'night') return;
       if (inIntro) {
-        playBadge.hidden = true;
+        centerControls.hidden = true;
         setBuffering(false);
         document.body.classList.add('hud-hidden');
         return;
       }
       const paused = videoEl.paused || videoEl.ended;
-      playBadge.hidden = !paused;
-      playBadgeLbl.textContent = videoEl.ended ? 'Watch again' : 'Tap to resume';
+      const showControls = paused || hudVisible || scrubbing;
+      centerControls.hidden = false;
+      centerPlayBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+      centerPlayBtn.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
+      ctrlStatusLbl.textContent = videoEl.ended ? 'Watch again' : (paused ? 'Paused · tap ▶ to resume' : 'Playing');
+      muteBtn.textContent = (videoEl.muted || videoEl.volume === 0) ? '🔇 Muted' : '🔊 Sound';
+      const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.textContent = inFs ? '⤫ Exit' : '⛶ Full';
       if (paused) setBuffering(false);
-      document.body.classList.toggle('hud-hidden', !paused);
-      updateSeekVisual();
+      document.body.classList.toggle('hud-hidden', !showControls);
+      if (!scrubbing) updateSeekVisual();
     }
 
     videoEl.addEventListener('timeupdate', () => { if (!scrubbing) updateSeekVisual(); });
+    videoEl.addEventListener('progress', updateBufferedVisual);
     videoEl.addEventListener('loadedmetadata', updateSeekVisual);
-    videoEl.addEventListener('waiting', () => { if (!videoEl.paused && !inIntro) setBuffering(true); });
-    videoEl.addEventListener('stalled', () => { if (!videoEl.paused && !inIntro && videoEl.readyState < 3) setBuffering(true); });
+    videoEl.addEventListener('waiting', () => { if (!videoEl.paused && !inIntro && !scrubbing) setBuffering(true); });
+    videoEl.addEventListener('stalled', () => { if (!videoEl.paused && !inIntro && !scrubbing && videoEl.readyState < 3) setBuffering(true); });
     ['playing', 'canplay', 'seeked'].forEach(ev => videoEl.addEventListener(ev, () => setBuffering(false)));
 
     function startVideoPlayback() {
+      priming = false;
       Audio.useTrack('finale', false);
-      videoEl.currentTime = 0;
+      Audio.setRain(false, 0.2);
+      hudVisible = false;
+      clearHudTimer();
+      try { videoEl.currentTime = 0; } catch (_) {}
       videoEl.muted = false;
       videoEl.volume = 1;
       const pr = videoEl.play();
-      if (pr && pr.catch) pr.catch(() => syncCinemaUi());
+      if (pr && pr.catch) {
+        pr.catch(() => {
+          hudVisible = true;
+          syncCinemaUi();
+        });
+      }
       syncCinemaUi();
     }
 
     function runTitleCardPremiere() {
       clearIntro();
       inIntro = true;
-      playBadge.hidden = true;
+      hudVisible = false;
+      clearHudTimer();
+      centerControls.hidden = true;
       setBuffering(false);
       document.body.classList.add('hud-hidden');
       introOverlay.hidden = false;
@@ -3326,6 +3460,7 @@
 
     function togglePlay() {
       if (inIntro) return;
+      priming = false;
       Audio.useTrack('finale', false);
       if (videoEl.paused || videoEl.ended) {
         if (videoEl.ended) videoEl.currentTime = 0;
@@ -3333,17 +3468,86 @@
         videoEl.volume = 1;
         const pr = videoEl.play();
         if (pr && pr.catch) pr.catch(() => {});
+        hudVisible = false;
+        clearHudTimer();
       } else {
         videoEl.pause();
+        hudVisible = true;
+        clearHudTimer();
       }
       syncCinemaUi();
       haptic(8);
     }
 
-    screenBox.addEventListener('click', togglePlay);
+    // Tap video surface: toggle clean overlay HUD (if paused, resume or show controls cleanly!)
+    screenBox.addEventListener('click', e => {
+      if (inIntro) return;
+      if (e.target.closest('button, a, .night-seek')) return;
+      if (videoEl.paused || videoEl.ended) {
+        togglePlay();
+      } else if (hudVisible) {
+        hudVisible = false;
+        clearHudTimer();
+        syncCinemaUi();
+      } else {
+        showHudTemporarily();
+      }
+    });
+
+    centerPlayBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      togglePlay();
+    });
+
+    skipBackBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      seekToSeconds((videoEl.currentTime || 0) - 10);
+      showHudTemporarily();
+      haptic(6);
+    });
+
+    skipFwdBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      seekToSeconds((videoEl.currentTime || 0) + 10);
+      showHudTemporarily();
+      haptic(6);
+    });
+
+    muteBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      videoEl.muted = !videoEl.muted;
+      if (!videoEl.muted && videoEl.volume === 0) videoEl.volume = 1;
+      syncCinemaUi();
+      scheduleHudAutoHide();
+      haptic(6);
+    });
+
+    fsBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const targetEl = cinemaWrap;
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else if (targetEl.requestFullscreen) {
+          targetEl.requestFullscreen().catch(() => {});
+        } else if (targetEl.webkitRequestFullscreen) {
+          targetEl.webkitRequestFullscreen();
+        } else if (videoEl.webkitEnterFullscreen) {
+          videoEl.webkitEnterFullscreen();
+        }
+      } catch (_) {}
+      scheduleHudAutoHide();
+    });
+
+    document.addEventListener('fullscreenchange', syncCinemaUi);
+    document.addEventListener('webkitfullscreenchange', syncCinemaUi);
+
     replayBtn.addEventListener('click', e => {
       e.stopPropagation();
+      priming = false;
       Audio.useTrack('finale', false);
+      hudVisible = false;
+      clearHudTimer();
       videoEl.currentTime = 0;
       videoEl.muted = false;
       videoEl.volume = 1;
@@ -3352,14 +3556,41 @@
       syncCinemaUi();
       haptic(8);
     });
+
     backBtn.addEventListener('click', e => {
       e.stopPropagation();
       Audio.sfx('click');
       goScene('record', { via: 'dip' });
     });
 
+    document.addEventListener('keydown', e => {
+      if (currentScene !== 'night' || inIntro) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+      if (e.code === 'Space' || e.key === 'k' || e.key === 'K') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        seekToSeconds((videoEl.currentTime || 0) - 5);
+        showHudTemporarily();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        seekToSeconds((videoEl.currentTime || 0) + 5);
+        showHudTemporarily();
+      } else if (e.key === 'm' || e.key === 'M') {
+        videoEl.muted = !videoEl.muted;
+        showHudTemporarily();
+      } else if (e.key === 'f' || e.key === 'F') {
+        fsBtn.click();
+      }
+    });
+
     ['play', 'playing', 'pause', 'ended'].forEach(ev => {
-      videoEl.addEventListener(ev, syncCinemaUi);
+      videoEl.addEventListener(ev, () => {
+        if (ev === 'playing') scheduleHudAutoHide();
+        if (ev === 'ended') { hudVisible = true; clearHudTimer(); }
+        syncCinemaUi();
+      });
     });
 
     // Shared bridge invoked directly inside Scene 7 Vinyl needle-drop tap!
@@ -3369,24 +3600,33 @@
       },
       primeFromGesture() {
         // Synchronously unlock unmuted mobile playback inside the vinyl click gesture,
-        // then pause at 0:00 while the 2-beat centered title cards play!
+        // safely guarded by `priming` so slow mobile loads NEVER pause after Beat 3 starts!
         try {
+          priming = true;
           videoEl.muted = false;
           videoEl.volume = 0;
           videoEl.currentTime = 0;
           const pr = videoEl.play();
           if (pr && pr.then) {
             pr.then(() => {
-              videoEl.pause();
-              videoEl.currentTime = 0;
+              if (!priming) return;
+              priming = false;
+              if (inIntro || currentScene === 'record') {
+                videoEl.pause();
+                videoEl.currentTime = 0;
+              }
               videoEl.volume = 1;
-            }).catch(() => { videoEl.volume = 1; });
+            }).catch(() => {
+              priming = false;
+              videoEl.volume = 1;
+            });
           } else {
+            priming = false;
             videoEl.pause();
             videoEl.currentTime = 0;
             videoEl.volume = 1;
           }
-        } catch (_) {}
+        } catch (_) { priming = false; }
       }
     };
 
@@ -3395,12 +3635,14 @@
       enter(opts = {}) {
         FX.clear();
         clearIntro();
+        clearHudTimer();
         setChrome('off');
         musicBtn.hidden = true;
         if (rainBtn) rainBtn.hidden = true;
         if (lemonBtn) lemonBtn.hidden = true;
         Room.cue('black', 400);
         Audio.useTrack('finale', false);
+        Audio.setRain(false, 0.25);
 
         document.body.classList.add('hud-hidden');
         if (opts && opts.withIntro) {
@@ -3411,7 +3653,9 @@
         }
       },
       exit() {
+        priming = false;
         clearIntro();
+        clearHudTimer();
         document.body.classList.remove('hud-hidden');
         try { videoEl.pause(); } catch (_) {}
       }

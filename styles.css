@@ -2154,20 +2154,16 @@ body[data-scene="night"].hud-hidden .chrome { opacity: 0; pointer-events: none; 
   cursor: pointer;
   touch-action: manipulation;
 }
-/* Full-screen edge-to-edge on portrait mobile phones; crisp centered 9:16 full-height reel on wide desktop */
+/* Zero cropping on ANY phone or desktop aspect ratio — full 9:16 cinema frame & lyrics always intact */
 .night-video {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   background: #000;
 }
-@media (min-aspect-ratio: 3/4) {
-  .night-video {
-    object-fit: contain;
-  }
-}
-.night-play-badge {
+/* Center Transport Controls (auto-hide completely when playing & hud-hidden!) */
+.night-controls {
   position: absolute;
   inset: 0;
   z-index: 5;
@@ -2175,32 +2171,64 @@ body[data-scene="night"].hud-hidden .chrome { opacity: 0; pointer-events: none; 
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  background: rgba(6, 9, 20, 0.36);
-  border: 0;
-  color: #FFF6E6;
-  cursor: pointer;
-  transition: opacity 220ms ease;
+  gap: 12px;
+  background: rgba(6, 9, 20, 0.34);
+  opacity: 1;
+  transition: opacity 260ms ease;
+  pointer-events: auto;
 }
-.night-play-badge[hidden] { display: none; }
-.night-play-badge__ring {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 224, 176, 0.85);
-  background: rgba(12, 16, 32, 0.72);
+.night-controls[hidden] { display: none; }
+body[data-scene="night"].hud-hidden .night-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+.night-controls__row {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 26px;
-  padding-left: 4px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+  gap: 24px;
 }
-.night-play-badge__lbl {
-  font: 700 11px/1.2 var(--font-script);
+.night-skip-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 236, 204, 0.34);
+  background: rgba(12, 16, 32, 0.68);
+  color: #FFF6E6;
+  font: 700 11px/1 var(--font-script);
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52);
+  transition: transform 140ms ease, border-color 160ms ease, background 160ms ease;
+}
+.night-skip-btn:active { transform: scale(0.92); background: rgba(24, 30, 54, 0.9); }
+.night-play-btn {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 176, 0.88);
+  background: rgba(12, 16, 32, 0.78);
+  color: #FFF6E6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.68), 0 0 24px rgba(255, 178, 91, 0.16);
+  transition: transform 140ms ease, border-color 160ms ease, background 160ms ease;
+}
+.night-play-btn:active { transform: scale(0.93); }
+.night-play-btn svg { width: 26px; height: 26px; fill: currentColor; }
+.night-controls__lbl {
+  font: 700 10.5px/1.2 var(--font-script);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 241, 214, 0.94);
+  color: rgba(255, 241, 214, 0.88);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
 }
 .night-buffer {
   position: absolute;
@@ -2363,24 +2391,53 @@ body[data-scene="night"].hud-hidden .scene-ui--night * {
   color: rgba(232, 238, 255, 0.88);
 }
 .night-seek {
+  position: relative;
   width: 100%;
-  padding: 9px 0;
+  padding: 12px 0;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
+  user-select: none;
 }
 .night-song__bar {
+  position: relative;
   width: 100%;
-  height: 4px;
+  height: 5px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.22);
   overflow: hidden;
 }
+.night-song__buf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: rgba(255, 241, 214, 0.26);
+}
 .night-song__fill {
+  position: relative;
+  z-index: 1;
   height: 100%;
   width: 100%;
   transform-origin: 0 50%;
   transform: scaleX(0);
   background: linear-gradient(90deg, #ff9ab5, #FFB25B);
+}
+.night-song__thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #FFF6E6;
+  border: 2px solid #FFB25B;
+  box-shadow: 0 0 12px rgba(255, 178, 91, 0.72);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 140ms ease;
+  pointer-events: none;
+}
+.night-seek.is-scrubbing .night-song__thumb {
+  transform: translate(-50%, -50%) scale(1.32);
 }
 .night-ctrl-row {
   display: flex;
